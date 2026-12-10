@@ -111,7 +111,7 @@ G.finWeek=()=>{const S=G.S;if(!S||S.fired)return;const f=F();G.mktWeek();
   // trust-fund family pressure
   if(f.bg==='trust'&&chance(0.035))G.queueDyn(G.famPressureCard(),null,false);
   // insider tip temptation
-  if(G.stkVal()+S.cash>0.01&&chance(0.012)&&!f.tipWk)G.queueDyn(G.insiderCard(),null,false);
+  if(G.stkVal()+S.cash>0.01&&f.tipS!==S.season&&chance(0.01)){f.tipS=S.season;G.queueDyn(G.insiderCard(),null,false);}
   if(f.tipWk&&S.week>=f.tipWk+1)f.tipWk=0;
   f.nwh.push(+G.netWorth().toFixed(4));f.nwh=f.nwh.slice(-30);};
 const nw0=G.nextWeek;G.nextWeek=(...a)=>{const r=nw0(...a);try{G.finWeek();}catch(e){console.error(e);}return r;};
@@ -177,7 +177,7 @@ G.insiderCard=()=>{const x=pick(G.STOCKS.filter(s=>s.s!=='IDX'));return {ti:'A T
 G.ACT.insider=a=>{const S=G.S,f=F(),m=S.mkt[a.s],amt=r5(S.cash*a.pct);if(amt<=0)return 'You had nothing to bet.';const q=amt*1e6/m.p;S.cash=r5(S.cash-amt);f.stk[a.s]=(f.stk[a.s]||0)+q;f.cb[a.s]=(f.cb[a.s]||0)+amt;f.tipWk=S.week;
   if(chance(0.6)){m.p=+(m.p*1.3).toFixed(2);G.news('📈',`${a.s} jumps 30% on buyout news.`);}else{m.p=+(m.p*0.92).toFixed(2);G.news('📉',`${a.s} buyout rumor was wrong.`);}
   if(chance(a.pct>0.1?0.3:0.12)){const fine=r5(Math.max(0.002,amt*0.6));S.cash=r5(S.cash-fine);
-    if(chance(0.25)&&G.S.role!=='owner'){G.queueDyn({ti:'SEC... LEAGUE PROBE',ic:'🚨',tx:`Regulators flagged your ${a.s} trade. The team can't have this.`,o:[['Clean out your desk',{fire:'insider trading',md:-6},'You are fired. The fine was '+G.$(fine)+'.']]},null,true);}
+    if(a.pct>0.1&&chance(0.35)&&G.S.role!=='owner'){G.queueDyn({ti:'LEAGUE PROBE',ic:'🚨',tx:`Regulators flagged your ${a.s} trade. The team can't have this.`,o:[['Clean out your desk',{fire:'insider trading',md:-6},'You are fired. The fine was '+G.$(fine)+'.']]},null,true);}
     else G.info('INSIDER TRADING PROBE',`Regulators flagged your ${a.s} trade. Fine: ${G.$(fine)}. The story is everywhere.`,'🚨','Media −6, Reputation −5.');G.fx({md:-6,rp:-5});}return '';};
 G.coinScandal=()=>{const S=G.S,p=G.roster(S.tid).sort((a,b)=>b.ovr-a.ovr)[ri(0,6)];if(!p)return;const held=(F().cry.PUCKC||0)>0;
   G.queueDyn({ti:'PUCKCOIN SCANDAL',ic:'🪙',tx:`${p.n} promoted PuckCoin to his followers. It just rug-pulled. Fans lost money.${held?' Reporters also want to know if YOU owned it.':''}`,

@@ -23,9 +23,9 @@ for(let r=0;r<+runs;r++){const w=boot();const G=w.G;
      let q=0;while(S().queue.length&&q++<20){const it=S().queue.shift();const c=G.getCard(it);G.choose(it,Math.floor(Math.random()*c.o.length));out.cards++;}
      if(S().fired&&!S().fired.season){out.firedMid++;break;}
    }
-   if(S().fired&&!S().fired.season){out.fired++;break;}
+   if(S().fired&&!S().fired.season){out.fired++;(out.why=out.why||[]).push(String(S().fired.reason).slice(0,40));break;}
    const rv=G.review();out[rv.res]++;if(rv.res==='promoted'&&!fp){fp=season+1;}if(rv.effort){out.revN++;for(const k in out.eff)out.eff[k]+=rv.effort[k];}out.grades[rv.grade.letter]=(out.grades[rv.grade.letter]||0)+1;out.gsum=(out.gsum||0)+rv.grade.score;(out.glist=out.glist||[]).push(rv.grade.score);out.osum=(out.osum||0)+rv.grade.obj;out.esum=(out.esum||0)+(rv.grade.eff||0);out.gN=(out.gN||0)+1;if(S().notice)out.notice++;
-   if(rv.res==='fired'){out.fired++;break;}
+   if(rv.res==='fired'){out.fired++;(out.why=out.why||[]).push('review:'+rv.grade.letter);break;}
    G.continueSeason();let q=0;while(S().queue.length&&q++<20){const it=S().queue.shift();const c=G.getCard(it);G.choose(it,Math.floor(Math.random()*c.o.length));}
   }
   out.tierSum+=G.tier();if(fp)out.firstPromo.push(fp);else out.neverPromo++;out.top=Math.max(out.top,G.tier());(out.nw=out.nw||[]).push(G.netWorth());out.cashGrowth.push(+(G.S.cash-s0).toFixed(3));if(G.S.role==='owner')out.owner++;if(G.S.love.status==='married')out.married++;if(G.S.love.status!=='single')out.dating++;

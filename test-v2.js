@@ -111,6 +111,12 @@ const {chromium}=require('playwright-core');const {execSync}=require('child_proc
  ok('netWorthConsistent',r,r);
  r=await ev(()=>{const S=G.S;S.pq=[];S.role='headCoach';S.queue=[];G.pressConf();const a=S.queue.map(q=>q.dyn.tx);S.queue=[];G.pressConf();const b=S.queue.map(q=>q.dyn.tx);S.queue=[];return {a,b,overlap:a.filter(x=>b.includes(x)).length};});
  ok('pressVaried',r.overlap===0,r);
+
+ r=await ev(()=>{G.newGame({name:'T',role:'gm',age:40,god:false});const S=G.S;const p=G.roster(S.tid)[0],sal=p.sal,cap0=G.cap(),pay0=G.ROLES.gm.pay,h0=G.HOMES[1][1];const caps=[];
+   for(let i=0;i<5;i++){caps.push(G.ecoYear().cap1);}return {cap0,caps,mono:caps.every((c,i)=>c>=(i?caps[i-1]:cap0)),salSame:p.sal===sal,payUp:G.ROLES.gm.pay>pay0,homeUp:G.HOMES[1][1]>h0,news:/Salary cap/.test(S.ecoNews)};});
+ ok('economyGrows',r.mono&&r.caps[4]>r.cap0*1.08&&r.salSame&&r.payUp&&r.homeUp&&r.news,r);
+ r=await ev(()=>{G.newGame({name:'T',role:'headCoach',age:40,god:false});G.uiH.tab='trade';G.uiH.tsub='roster';G.render();const n=document.querySelectorAll('#main .ob').length;G.uiH.tsub='lines';G.render();const o=document.querySelector('[data-a2=lineSet] option');return {n,opt:o&&o.textContent};});
+ ok('ovrBadges',r.n>=20&&/^\d{2} /.test(r.opt||''),r);
  console.log(JSON.stringify({res,errs:errs.slice(0,6)},null,1));await b.close();
  process.exit(errs.length||Object.values(res).some(v=>v!=='PASS')?2:0);
 })().catch(e=>{console.error('TESTFAIL',e.message);process.exit(1);});

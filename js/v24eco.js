@@ -29,9 +29,9 @@ G.ecoYear=()=>{const S=G.S,e=G.ecoEnsure(S);const inf=0.02+G.rnd()*0.02;let g,wh
   (S.fa||[]).forEach(p=>{if(p.ask)p.ask=Math.round(p.ask*(1+g)*40)/40;});
   G.ecoApply();const cap1=G.cap();e.hist.push({s:S.season,cap:cap1,inf:+(inf*100).toFixed(1),g:+(g*100).toFixed(1)});e.hist=e.hist.slice(-12);
   const m=`Salary cap ${G.$(cap1)} (${g?'+'+(g*100).toFixed(1)+'%':'flat'}: ${why}), floor ${G.$(G.capFloor())}. Inflation ${(inf*100).toFixed(1)}%: prices and pay move with it; existing contracts keep their dollar values.`;
-  S.ecoNews=m;return {cap0:cap0v,cap1,inf,g,m};};
+  S.ecoNews=m;return {cap0:cap0v,cap1,inf,g,m,why};};
 const cs0=G.continueSeason;G.continueSeason=(...a)=>{const S=G.S;G.ecoEnsure(S);let r0=null;if(S.phase==='review'||S.rev)r0=G.ecoYear();const r=cs0(...a);
-  if(r0){(S.alog=S.alog||[]).unshift({w:0,t:'📈 New season economics',m:r0.m});G.queueDyn({ti:'NEW SEASON ECONOMICS',ic:'📈',tx:r0.m,o:[['Noted',{},'The spreadsheets update themselves. Mostly.']]},null,false);}return r;};
+  if(r0){const c=G.cap(),h=S.eco.hist[S.eco.hist.length-1];if(h)h.cap=c;r0.m=`Salary cap ${G.$(c)} (${r0.g?'+'+(r0.g*100).toFixed(1)+'%':'flat'}: ${r0.why}), floor ${G.$(G.capFloor())}. Inflation ${(r0.inf*100).toFixed(1)}%: prices and pay move with it; existing contracts keep their dollar values.`;S.ecoNews=r0.m;(S.alog=S.alog||[]).unshift({w:0,t:'📈 New season economics',m:r0.m});G.queueDyn({ti:'NEW SEASON ECONOMICS',ic:'📈',tx:r0.m,o:[['Noted',{},'The spreadsheets update themselves. Mostly.']]},null,false);}return r;};
 const ng0=G.newGame;G.newGame=o=>{G.S=null;for(const r in R)R[r].pay=PAY0[r];const S=ng0(o);G.ecoEnsure(S);G.ecoApply();return S;};
 const ve0=G.v2ensure;G.v2ensure=S=>{const r=ve0(S);G.ecoEnsure(S||G.S);return r;};
 const ld0=G.load;G.load=(...a)=>{const r=ld0(...a);if(G.S){G.ecoEnsure(G.S);G.ecoApply();}return r;};

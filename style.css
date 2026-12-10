@@ -194,3 +194,4 @@ html[data-ts=xl] .lrow:not(.g):has(select),html[data-ts=xl] .lrow:not(.g):has(se
 .ovs{display:inline-block;min-width:1.7rem;text-align:center;font-weight:900;border-radius:.35rem;padding:0 .2rem}.ovs.t9{background:#f3c53d;color:#231a00}.ovs.t8{background:#1f8f5f}.ovs.t7{background:#2b5fd6}.ovs.t6{background:#4a5170}.ovs.t5{background:#262b40;color:#8b92ad}
 .prow{align-items:center}.advt{display:flex;align-items:center}.kv .ob{margin-right:.4rem}
 .pk.pkr{display:flex;align-items:center;text-align:left}.pk.pkr>span{display:flex;flex-direction:column}
+.modal .tchips{max-height:12.5rem;overflow-y:auto;padding:.2rem;border:1px solid #1f2a5a;border-radius:.6rem}

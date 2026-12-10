@@ -12,8 +12,8 @@ G.weeksTogether=()=>{const S=G.S,p=G.partner();return p?Math.max(0,S.season*30+S
 G.loveHit=(d,why)=>{const S=G.S,p=G.partner();if(!p)return;let m=d;if(p.trait==='Career-driven'&&d>0)m+=2;if(p.trait==='Family-first'&&d<0)m-=2;p.rel=cl(p.rel+m,0,100);if(why&&S.ss)S.ss.love=(S.ss.love||[]).concat(`${p.n.split(' ')[0]} ${m>0?'loved':'hated'} ${why} (${m>0?'+':''}${m})`).slice(-8);};
 A.loveD=a=>{G.loveHit(a.d);return '';};
 G.meet=src=>{const S=G.S;const c=G.mkPerson(src);if(src==='friends')c.look=Math.max(c.look,60);S.love.cand=c;return c;};
-G.loveAct=(k,arg)=>{const S=G.S,L=S.love,p=G.partner(),sc=G.cashScale(),need=(ap,en,cost)=>{if(S.ap<ap)return 'No time left this week (AP). Advance the week.';if(S.energy<en)return 'Too tired.';if(cost&&S.cash<cost)return `That costs ${G.$(cost)}. You have ${G.$(S.cash)}.`;return null;};
-  const pay=(ap,en,cost)=>{S.ap-=ap;S.energy=cl(S.energy-en,0,100);if(cost)S.cash=+(S.cash-cost).toFixed(5);L.lastDate=S.week;L.wk=S.week;};
+G.loveAct=(k,arg)=>{const S=G.S,L=S.love,p=G.partner(),sc=G.cashScale(),need=(ap,en,cost)=>{if(cost&&S.cash<cost)return `That costs ${G.$(cost)}. You have ${G.$(S.cash)}.`;return null;};
+  const pay=(ap,en,cost)=>{S.energy=cl(S.energy-en,0,100);if(cost)S.cash=+(S.cash-cost).toFixed(5);L.lastDate=S.week;L.wk=S.week;};
   const charm=()=>(S.h.rep+S.h.conn)/400+Math.min(0.15,Math.log10(1+S.fol)/30)+(S.stress>70?-0.1:0);let e;
   G.resetD();
   switch(k){

@@ -10,10 +10,11 @@ A text-first NHL-style front-office career sim. Plain HTML/CSS/JS, no build step
 | `js/cards.js` | The card deck (`G.DECK`), effect actions (`G.ACT`), context fill, card draw |
 | `js/career.js` | Career state machine: offers/job market, poaching + permission flow, weekly events, boss review, season rollover |
 | `js/v2data.js` | v2 tables: team colours (`G.TC`), scouting regions, injury types, concession contractors, upgrades, partner jobs/traits |
-| `js/v2core.js` | v2 engine: 23-man rosters + AHL/ECHL farm, lines/chemistry, real cap (LTIR, buried salary, dead cap), waivers, negotiation, arbitration/offer sheets, ELC slide, phone trades + leaks, scouting network + live draft, development, morale/promises, board objectives, owner control (cap table, 51%, loans, investors), business (tickets, concessions, budget, upgrades), AP action registry `G.AX`, softer meter checks, body-of-work review |
+| `js/v2core.js` | v2 engine: 23-man rosters + AHL/ECHL farm, lines/chemistry, real cap (LTIR, buried salary, dead cap), waivers, negotiation, arbitration/offer sheets, ELC slide, phone trades + leaks, scouting network + live draft, development, morale/promises, board objectives, owner control (cap table, 51%, loans, investors), business (tickets, concessions, budget, upgrades), action registry `G.AX`, softer meter checks, body-of-work review |
 | `js/v2cards.js` | v2 card plugins: owner/business, slumps/streaks, agents, LTIR, leaked rumors, relationship cards |
 | `js/v2life.js` | BitLife-style dating: meet (bar/friends/app), dates, move in, propose, wedding + prenup, kids, breakups/divorce |
 | `js/ui.js` | V1 rendering, overlays, God Mode editor, delegated click handling (`data-a`); exports `G.uiH` hooks for v2 |
+| `js/v2sandbox.js` | v2.2 sandbox rules: diminishing returns, cooldowns, soft fatigue, skip-ahead (`G.skip`) |
 | `js/v2ui.js` | v2 UI: dashboard, crests, action phase, Team sub-tabs (roster/lines/pipeline/FA/scouting), draft room, love panel, cap table, business, recap, Android back (History API), swipe tabs/cards, haptics |
 | `tools/sim.js` | Headless balance harness: `node tools/sim.js <role> <runs> <seasons> [age]` |
 | `test.js`, `test-flows.js` | Playwright (system Chrome) full-season and targeted-flow tests |
@@ -41,15 +42,15 @@ State is one JSON object `G.S` stored in `localStorage` (`nhlsim_v2`; a V1 `nhls
 10. **God Mode** (V1): `ui.js:godOpen` edits any state field live and marks `S.ss.godUsed` (shows a "God Mode" badge on the season). v2: Owner start is open to everyone.
 
 ## v2 model (summary)
-* **Action phase.** Each week `G.apReset()` gives 5 AP (±energy/stress/health, max 4 in playoffs). `G.AX` entries `{id,ic,t,d,ap,ok(S),pick?,ui?,nav?,run}`; `G.doAX(id,k)` runs one. Add an action by pushing to `G.AX`. Random deck draws are rare (≈0.28/week); most cards are consequences queued by actions (`G.queueDyn`).
+* **Sandbox actions (v2.2).** No weekly action cap. `G.AX` entries `{id,ic,t,d,en,ok(S),pick?,ui?,nav?,run}`; `G.doAX(id,k)` runs one. Per-action rules live in `js/v2sandbox.js`: repeats in one week get diminishing returns (`G.DIM` = 1, .6, .35, .15 on positive gains; side effects stay full), big actions have cooldowns in weeks (`G.CD`, `S.cd`), low energy halves effects and adds stress, and 3+ repeats add a little stress. Per-week counters are `S.wa`, reset by `G.apReset()` (legacy name; also advances `S.tk`). Time only moves when the player advances; `G.skip(mode)` (event / 4w / deadline / regEnd / season) stops early for cards, important injuries, offers, hot seat, warnings, dating events, deadline week, phase changes and the board review. Random deck draws are rare (~0.28/week); most cards are consequences queued by actions (`G.queueDyn`).
 * **Balance.** `G.choose` scales card meter effects ×0.7 and clamps to −8..+10. Owner ≤15 → warning talk + hot seat; firing mid-season needs 3+ weeks at ≤3 *and* bad results. Season review uses body of work (60% this season, 40% last three) + objectives grade; first miss = "on notice", second = fired. Owners are never fired (control is lost via the cap table instead).
 * **Rosters.** `p.lvl` = NHL/AHL/ECHL/JR. 23-man max, C5/W9/D7/G2 floors (`G.comp`). Waivers: `G.wvExempt` (age/games); claims by AI teams. LTIR excludes salary up to `G.ltirRelief`. Buried AHL salary over $1.15M counts. Buyouts: week 0 only, ⅓ salary for 2× years.
 * **Sim.** Team rating = weighted lines (F .55 / D .25 / G .20) + chemistry (`S.chem`) + morale + form; Poisson goals.
 * **Owner.** `G.control()` = your % + investor group + family trust. 51% → owner via board vote card; below 51% → back to president.
 * **Life.** `S.love = {status, deck, ...}`; partner is a contact with `k:'partner'`. Divorce costs 35% cash (15% with prenup).
-* **God Mode** edits AP, special teams, ticket price, budget, investor group, debt, partner relationship; buttons reveal prospects, max morale, heal, ensure control, meet someone, refill AP, pass objectives.
+* **God Mode** edits special teams, ticket price, budget, investor group, debt, partner relationship; buttons reveal prospects, max morale, heal, ensure control, meet someone, clear cooldowns, pass objectives.
 
 ## Balance knobs
 `G.revLines` (revenue), `G.val/base` (player value), `G.authority`, `G.review` thresholds, `G.makeOffers`, card `fx` numbers. All in plain code; no tuning tables to hunt.
 
-`tools/sim.js` prints fired/promoted rates per start level; `G.choose` scale/clamp, `G.checkMeters` thresholds, `G.review` body-of-work weights, `G.apReset`, `G.pollCards` draw rate, `G.cashScale`.
+`tools/sim.js` prints fired/promoted rates per start level; `G.choose` scale/clamp, `G.checkMeters` thresholds, `G.review` body-of-work weights, `G.DIM`/`G.CD` (sandbox rules), the low-rung promotion pace (2 seasons per rung) in `G.review`, `G.pollCards` draw rate, `G.cashScale`.

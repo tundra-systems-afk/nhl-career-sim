@@ -59,7 +59,7 @@ G.v2ensure=S=>{
     if(!t.ct.grp)t.ct.grp=0;
     if(G.roster(t.id).length<20){const mu=avg(G.roster(t.id).map(p=>p.ovr))||66;const core=G.roster(t.id).slice();const add=G.fillTeam(t,mu);
       if(S.v===1){const coreSum=core.reduce((a,p)=>a+p.sal,0);G.scalePay(t.id,Math.min(86,coreSum+38),add);}else G.scalePay(t.id,ri(74,85)); }});
-  if(S.ap==null){S.ap=5;S.apMax=5;}
+  S.wa=S.wa||{};S.cd=S.cd||{};S.tk=S.tk||0;delete S.ap;delete S.apMax;
   S.alog=S.alog||[];S.dead=S.dead||[];S.promises=S.promises||[];S.expiring=S.expiring||[];S.bow=S.bow||[];
   S.st=S.st||{pp:50,pk:50};S.prac=S.prac||'normal';S.tac=S.tac||'bal';S.gRot=S.gRot||'ride';S.chem=S.chem||{};
   S.vc=S.vc||{tape:0,tend:null,adopt:0,cr:50};
@@ -440,6 +440,8 @@ const rv1=G.review;
 G.review=()=>{const S=G.S;if(S.rev&&S.rev.season===S.season)return S.rev;G.v2ensure(S);if(!S.dr||!S.dr.done)G.autoDraft();
   const grade=G.objGrade();const r=rv1();const prev=S.bow||[];const bow=prev.length?0.6*r.stats.boss+0.4*avg(prev.slice(-3)):r.stats.boss;const adj=Math.round(bow+(grade.score-0.5)*20);
   const floor=G.tier()<=1?22:G.tier()<=3?30:36;r.grade=grade;r.bow=adj;
+  if(r.res==='promoted'&&G.tier()<=2&&S.role!=='heir'){const rn=R[S.role].t;let c=0;for(let i=S.seasonHist.length-1;i>=0&&S.seasonHist[i].role===rn;i--)c++;
+    if(c<2){r.res='kept';r.txt='Good year, but the front office wants to see a second season before moving you up. You\'re kept on with a raise. Stay the course.';r.extra=(r.extra||[]);r.extra.push('📈 Promotion pace: low rungs take about two seasons.');}}
   r.lines.push({t:`Board objectives grade: ${grade.letter} (${Math.round(grade.score*100)}%)`,ok:grade.score>=0.5});
   if(r.res==='fired'&&S.role==='owner'){S.fired=null;r.res='kept';r.txt='Owners don\'t get fired. But the partners grumbled all through the board meeting.';G.fx({ow:-5});}
   else if(r.res==='fired'){if(!S.notice&&adj>=floor-14){S.fired=null;r.res='kept';S.notice=true;r.txt=`On notice. The season fell short, but your body of work (${adj}) bought you one more year. Hit your objectives or you're done.`;r.extra.push('⚠️ ON NOTICE: next season\'s review is a must-pass.');G.makeOffers(true);}}
@@ -567,9 +569,8 @@ G.axFor=S=>G.AX.filter(a=>{try{return a.ok(S);}catch(e){return false;}});
 G.doAX=(id,k)=>{const S=G.S,a=G.AX.find(x=>x.id===id);if(!a||!a.ok(S))return {ok:0,m:'Not available in your role.'};
   if(S.phase==='review'||S.fired)return {ok:0,m:'Not now.'};
   if((a.pick||a.ui)&&k==null)return {ok:0,need:a.pick?'pick':a.ui};
-  const ap=a.ap||0;if(S.ap<ap)return {ok:0,m:`Out of time this week (${S.ap} AP left). Advance the week.`};if(S.energy<(a.en||0))return {ok:0,m:'Too tired. Rest, or advance the week.'};
   if(a.can){const c=a.can(S,k);if(c)return {ok:0,m:c};}
   G.resetD();const r=a.run(k,S);if(r&&r.fail)return {ok:0,m:r.m};
-  S.ap-=ap;S.energy=cl(S.energy-(a.en||0),0,100);const m=typeof r==='string'?r:(r&&r.m)||'Done.';S.alog.unshift({w:S.week,t:a.t,m});S.alog=S.alog.slice(0,14);G.checkMeters();
+  S.energy=cl(S.energy-(a.en||0),0,100);const m=typeof r==='string'?r:(r&&r.m)||'Done.';S.alog.unshift({w:S.week,t:a.t,m});S.alog=S.alog.slice(0,14);G.checkMeters();
   return {ok:1,m,ui:r&&r.ui};};
 })(window.G=window.G||{});

@@ -154,3 +154,23 @@ main,header,nav{padding-left:max(1.5rem,env(safe-area-inset-left));padding-right
 .lrow.g,.lrow.g:has(select){grid-template-columns:1.8rem repeat(2,minmax(0,1fr))!important}
 .lrow.g .chem{display:none}
 @media(max-width:600px){html[data-ts=xl] .lrow.g{grid-template-columns:1.8rem minmax(0,1fr)!important}html[data-ts=xl] .lrow.g select{grid-column:2}}
+/* v2.2 sandbox UI */
+.advbar{position:sticky;bottom:calc(4.9rem + env(safe-area-inset-bottom));z-index:4;display:flex;gap:.6rem;margin:.6rem 0;padding:.5rem;background:#0b1020ee;backdrop-filter:blur(8px);border:1px solid #2a3668;border-radius:1rem;box-shadow:0 -6px 18px #000a}
+.advbar .big{margin:0;flex:1;font-size:1.15rem}
+.skipb{flex:none;min-width:4.4rem;border-radius:.9rem;background:#223172;border:1px solid #3b52b0;color:#fff;font-size:1.4rem;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;padding:.2rem .6rem}.skipb small{font-size:.7rem;color:var(--m)}
+.ap{font-size:.9rem}
+/* lines: label cell holds the chemistry stars above the selects */
+.lrow{grid-template-columns:1fr 1fr 1fr!important;gap:.35rem .3rem}
+.lrow>b{grid-column:1/-1;display:flex;align-items:baseline;gap:.6rem}.lrow>b .chem{font-size:.8rem;font-weight:400}
+.lrow:not(:has(select:nth-of-type(3))){grid-template-columns:1fr 1fr!important}
+.lrow.g,.lrow.g:has(select){grid-template-columns:1fr 1fr!important}
+.lrow select{padding:.3rem .15rem .3rem .4rem;font-size:.84rem}
+html[data-ts=xl] .lrow,html[data-ts=xl] .lrow.g{grid-template-columns:1fr!important}
+/* header: single-line rows with ellipsis instead of wrapping */
+header .hl{flex-wrap:nowrap;min-width:0;flex:1}header .hl>div{min-width:0;flex:1}
+header .hl>div>*{white-space:nowrap}
+header .hl>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .hl .sm{display:block;overflow:hidden;text-overflow:ellipsis}
+.lrow:not(.g):has(select:nth-of-type(2):last-of-type){grid-template-columns:1fr 1fr!important}
+.lrow:not(.g):has(select:nth-of-type(3)){grid-template-columns:1fr 1fr 1fr!important}
+html[data-ts=xl] .lrow:not(.g):has(select),html[data-ts=xl] .lrow:not(.g):has(select:nth-of-type(3)){grid-template-columns:1fr!important}

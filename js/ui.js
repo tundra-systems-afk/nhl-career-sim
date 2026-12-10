@@ -17,8 +17,8 @@ const S=()=>G.S;
 /* ---------- header / nav ---------- */
 function header(){
   const s=S();if(!s){$('#hd').innerHTML='';return;}const t=G.my();
-  $('#hd').innerHTML=`<div class="hl">${G.crest?G.crest(t,36):''}<div><b>${esc(s.name)}</b> <span class="mut nw">· ${R[s.role].t}</span><span class="mut role2">${s.flags.interim?' (interim)':''}</span><br><span class="mut sm"><span class="nw">${t.city} ${t.nick}</span> · <span class="nw">Age ${s.age}</span> · <span class="nw">Season ${s.season}</span>${s.ss&&s.ss.godUsed?' <span class="god">God Mode</span>':''}</span></div></div>
-   <div class="hr"><b class="gold">${G.$(s.cash)}</b><br><span class="mut sm">${s.phase==='po'?'Playoffs':s.phase==='review'?'Review':'Wk '+s.week+'/'+G.REG} · ⏱️${s.ap||0}</span></div>`;
+  $('#hd').innerHTML=`<div class="hl">${G.crest?G.crest(t,36):''}<div><b>${esc(s.name)}</b> <span class="mut nw">· ${R[s.role].t}</span><span class="mut role2">${s.flags.interim?' (interim)':''}</span><br><span class="mut sm"><span class="nw">${t.nick}</span> · <span class="nw">Age ${s.age}</span> · <span class="nw">S${s.season}</span>${s.ss&&s.ss.godUsed?' <span class="god">God Mode</span>':''}</span></div></div>
+   <div class="hr"><b class="gold">${G.$(s.cash)}</b><br><span class="mut sm">${s.phase==='po'?'Playoffs':s.phase==='review'?'Review':'Wk '+s.week+'/'+G.REG}</span></div>`;
 }
 const TABS=[['hub','🏠','Hub'],['trade','🏒','Team'],['life','❤️','Life'],['chirp','🐦','Chirp'],['league','🏆','League'],['me','👤','Me']];
 function nav(){$('#nav').innerHTML=S()?TABS.map(([k,i,l])=>`<button data-a="tab" data-k="${k}" class="${tab===k?'on':''}"><span>${i}</span>${l}</button>`).join(''):'';}
@@ -98,7 +98,7 @@ function life(){
   const fr=G.FREE.map(f=>`<button class="free" data-a="free" data-id="${f.id}"><span class="fi">${f.ic}</span><span><b>${f.t}</b><br><span class="mut sm">⚡${f.en} · ${G.$(G.freeCost(f))}</span></span></button>`).join('');
   const ct=s.contacts.map(c=>`<div class="kv"><span>${{friend:'🍻',partner:'💞',agent:'🕴️',reporter:'🎙️'}[c.k]||'👤'} ${esc(c.n)} <span class="mut sm">${c.k}</span></span><b>${bar(c.rel)}</b>${c.rel>=55&&!(c.cd>s.week)?`<button class="sm2" data-a="favor" data-k="${c.k}">Favor</button>`:`<span class="sm mut" style="width:52px;text-align:right">${c.rel}</span>`}</div>`).join('');
   const riv=s.teams.filter(x=>x.id!==s.tid&&Math.abs(x.rel)>=4).sort((a,b)=>Math.abs(b.rel)-Math.abs(a.rel)).slice(0,4).map(x=>`<div class="kv"><span>📞 ${esc(x.gm)} <span class="mut sm">${x.ab} GM</span></span><b class="${x.rel>0?'g':'r'}">${x.rel>0?'+':''}${x.rel}</b></div>`).join('');
-  return `${G.v2love?G.v2love():''}<section class="panel"><h3>Free time <span class="mut sm">(1 AP each · ${s.ap} AP left)</span></h3><div class="grid2">${fr}</div>${ui.lifeMsg?`<div class="msg">${esc(ui.lifeMsg)}</div>`:''}</section>
+  return `${G.v2love?G.v2love():''}<section class="panel"><h3>Free time <span class="mut sm">(as often as you like; repeats pay less)</span></h3><div class="grid2">${fr}</div>${ui.lifeMsg?`<div class="msg">${esc(ui.lifeMsg)}</div>`:''}</section>
   <section class="panel"><h3>Contacts</h3>${ct}<div class="mut sm">At 55+ a contact will do you a favor (reporter, agent, friend, partner). Rival GMs below remember how you treated them.</div>${riv||'<div class="mut sm">No rival relationships yet.</div>'}</section>
   <section class="panel"><h3>Equity</h3><div class="kv"><span>Valuation (${t.nick})</span><b>${G.$(t.val)}</b></div><div class="kv"><span>Your stake</span><b>${stake.pct}% (${G.$(G.stakeVal())})</b></div><div class="mut sm">Buy a 0.1% slice at the current valuation (${G.$(t.val*0.001)}). Winning, TV deals and fans move the price.</div>
   <div class="row"><button class="big2" data-a="buyStake">Buy 0.1%</button><button class="big2 ghost" data-a="sellStake" ${stake.pct>0?'':'disabled'}>Sell stake</button></div></section>`;}
@@ -246,6 +246,8 @@ function act(a,d,el){
   case 'newgame':if(!s||s.over||s.phase==='review'||confirm('Start a new career? Current save will be replaced.')){G.clear();G.hasSave=false;closeOv();render();}break;
   case 'close':closeOv();render();break;
   case 'godOpen':godOpen();if(G.navPush)G.navPush();break;
+  case 'skipOpen':if(G.skipModal)G.skipModal();break;
+  case 'skip':{closeOv();const r=G.skip(d.k);ui.lifeMsg='';ui.tradeMsg='';G.save();render();pump();toast(r.msg);break;}
   case 'tsize':G.setTextSize(d.k);render();break;
   default:if(G.act2)G.act2(a,d,el);break;
   case 'godTeam':{godMark();G.S.teams[+$('#gt').value].adj+=+$('#gtv').value;toast('Rating adjusted.');break;}

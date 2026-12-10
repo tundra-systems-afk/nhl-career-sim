@@ -28,32 +28,32 @@ G.v2hub=()=>{const s=S(),t=G.my(),rk=s.teams.filter(x=>x.conf===t.conf).sort((a,
   const lw=(s.ss&&s.ss.lastWeek||[]).map(g=>`<span class="chip ${g.won?'g':'r'}">${g.won?'W':g.ot?'OTL':'L'} ${g.sc} ${g.opp}${g.ot?' OT':''}</span>`).join('');
   const adv=s.phase==='review'?'Season review ▶':s.phase==='po'?`Play ${G.RN[Math.min(3,po.round)]} ▶`:s.week===0?'Start the season ▶':`End week ${s.week+1} ▶`;
   const ax=G.axFor(s).slice().sort((a,b)=>COMMON.includes(a.id)-COMMON.includes(b.id));
-  const dots='<i class="on"></i>'.repeat(Math.max(0,s.ap))+'<i></i>'.repeat(Math.max(0,s.apMax-s.ap));
+  const done=G.weekCount();
   const log=(s.alog||[]).filter(x=>x.w===s.week).slice(0,5).map(x=>`<div class="alog"><b>${esc(x.t)}</b> ${esc(x.m)}</div>`).join('');
   const gr=G.objGrade();
   return `${G.dash()}
-  <section class="panel"><div class="sm mut">${status}</div><div class="chips">${lw||'<span class="mut sm">No games yet. Use your time, then advance.</span>'}</div>${(s.ss&&s.ss.lastWeek||[]).filter(g=>g.note).slice(0,1).map(g=>`<div class="mut sm">🥅 ${esc(g.note)}</div>`).join('')}</section>
-  <section class="panel actp"><div class="acth"><h3>Your move</h3><span class="ap">⏱️ <b>${s.ap}</b>/${s.apMax} AP <span class="dots">${dots}</span></span></div>
-   <div class="mut sm">Each week you get time (AP). Spend it on work or life, then end the week. What you do drives what happens.</div>
-   <div class="axg">${ax.map(a=>`<button class="ax" data-a="ax" data-id="${a.id}" ${((a.ap||0)>s.ap||s.phase==='review')?'disabled':''}><span class="axi">${a.ic}</span><span class="axt"><b>${a.t}</b><small>${a.d}</small></span><em>${a.ap?a.ap+' AP':'free'}</em></button>`).join('')}</div>
-   ${log?`<h4>This week</h4>${log}`:''}
-   <button class="big" data-a="advance">${adv}</button></section>
+  <section class="panel"><div class="sm mut">${status}</div><div class="chips">${lw||'<span class="mut sm">No games yet. Do what you like, then advance.</span>'}</div>${(s.ss&&s.ss.lastWeek||[]).filter(g=>g.note).slice(0,1).map(g=>`<div class="mut sm">🥅 ${esc(g.note)}</div>`).join('')}</section>
+  <section class="panel actp"><div class="acth"><h3>Your move</h3><span class="ap">${done?`<b>${done}</b> done this week`:'Free play'}</span></div>
+   <div class="mut sm">Do as much or as little as you like. Time only moves when you press End week. Repeating the same thing pays less, and big moves need a cooldown.</div>
+   <div class="axg">${ax.map(a=>`<button class="ax" data-a="ax" data-id="${a.id}" ${(G.coolLeft(a.id)||s.phase==='review')?'disabled':''}><span class="axi">${a.ic}</span><span class="axt"><b>${a.t}</b><small>${a.d}</small></span><em>${G.coolLeft(a.id)?'⏳ '+G.coolLeft(a.id)+'w':(s.wa['ax:'+a.id]?'×'+s.wa['ax:'+a.id]:'')}</em></button>`).join('')}</div>
+   ${log?`<h4>This week</h4>${log}`:''}</section>
+  <div class="advbar"><button class="big" data-a="advance">${adv}</button><button class="skipb" data-a="skipOpen" aria-label="Skip ahead">⏩<small>Skip</small></button></div>
   <div class="two"><section class="panel"><h3>Board objectives ${s.week>0?`<span class="grade g${gr.letter}">${gr.letter}</span>`:""}</h3>${gr.rows.map(o=>`<div class="kv"><span>${o.part>=1?'✅':o.part>=0.5?'🟡':'⬜'} ${esc(o.t)} <span class="tagi ${o.imp}">${o.imp}</span></span><b class="sm">${esc(o.txt)}</b></div>`).join('')}<div class="mut sm">Graded at season's end. Feeds your boss review with your whole body of work.</div></section>
    <section class="panel"><h3>Latest on Chirp</h3>${H().feedHtml(3)}</section></div>`;};
 
 /* ---------- generic pickers & action plumbing ---------- */
-function pickModal(a,ps){ov(`<div class="modal"><h3>${a.ic} ${esc(a.t)}</h3><div class="mut sm">${esc(a.d)} · ${a.ap?a.ap+' AP':'free'}</div><div class="plist">${ps.map(p=>`<button class="pk" data-a="axDo" data-id="${a.id}" data-k="${esc(p.k)}"><b>${esc(p.l)}</b><small>${esc(p.s||'')}</small></button>`).join('')}</div><button class="ghost" data-a="close2">Cancel</button></div>`);}
+function pickModal(a,ps){ov(`<div class="modal"><h3>${a.ic} ${esc(a.t)}</h3><div class="mut sm">${esc(a.d)} </div><div class="plist">${ps.map(p=>`<button class="pk" data-a="axDo" data-id="${a.id}" data-k="${esc(p.k)}"><b>${esc(p.l)}</b><small>${esc(p.s||'')}</small></button>`).join('')}</div><button class="ghost" data-a="close2">Cancel</button></div>`);}
 function runAX(id,k){const r=G.doAX(id,k);if(!r.ok){toast(r.m||'Not now.');return;}closeOv();toast(r.m);G.buzz(10);
   if(r.ui==='nego')return negoModal();if(r.ui==='calls')return callsModal(r.m);render();pump();}
 function ticketsModal(){const s=S(),b=s.biz;ov(`<div class="modal"><h3>🎟️ Ticket & concession prices</h3><div class="mut sm">Market reference: $${G.tixRef()} avg ticket. Higher prices = more per head, fewer heads, grumpier fans.</div>
   <label class="gf">Average ticket: $<b id="tv">${b.tix}</b><input type="range" id="tix" min="40" max="260" step="1" value="${b.tix}"></label>
   <label class="gf">Concession prices ×<b id="cv">${b.conc.toFixed(2)}</b><input type="range" id="conc" min="0.8" max="1.4" step="0.05" value="${b.conc}"></label>
-  <div class="msg" id="proj"></div><button class="big" data-a="tixDo">Set prices (1 AP)</button><button class="ghost" data-a="close2">Cancel</button></div>`);
+  <div class="msg" id="proj"></div><button class="big" data-a="tixDo">Set prices</button><button class="ghost" data-a="close2">Cancel</button></div>`);
   const upd=()=>{const t=+$('#tix').value,c=+$('#conc').value;$('#tv').textContent=t;$('#cv').textContent=c.toFixed(2);const a=G.attendanceFor(t,c);$('#proj').textContent=`Projected crowd ${a.toLocaleString()} · gate ≈ ${G.$(a*t*41/1e6)}/yr`;};$('#tix').oninput=upd;$('#conc').oninput=upd;upd();}
 function budgetModal(){const s=S(),b=s.bud,own=s.role==='owner';ov(`<div class="modal"><h3>📊 Budget allocation</h3><div class="mut sm">Ops budget ${G.$(s.budTot)}/yr. Scouting = faster prospect reads. Training = development + faster injury recovery. Facilities = attendance + FA appeal. Marketing = sponsors + fans.</div>
   ${['scout','train','fac','mkt'].map(k=>`<label class="gf">${{scout:'🔭 Scouting',train:'🏋️ Training',fac:'🏟️ Facilities',mkt:'📣 Marketing'}[k]}: <b id="b${k}v">${b[k]}</b>%<input type="range" id="b${k}" min="0" max="70" value="${b[k]}"></label>`).join('')}
   ${own?`<label class="gf">Total ops budget $M/yr<input type="number" id="btot" min="6" max="30" value="${s.budTot}"></label>`:''}
-  <button class="big" data-a="budDo">Set budget (1 AP)</button><button class="ghost" data-a="close2">Cancel</button></div>`);
+  <button class="big" data-a="budDo">Set budget</button><button class="ghost" data-a="close2">Cancel</button></div>`);
   ['scout','train','fac','mkt'].forEach(k=>{$('#b'+k).oninput=e=>{$('#b'+k+'v').textContent=e.target.value;};});}
 function negoModal(msg){const s=S(),n=s.nego;if(!n){closeOv();render();pump();return;}const p=G.negoP();if(!p){s.nego=null;closeOv();render();return;}
   const yrs=[1,2,3,4,5,6,7,8].map(y=>`<option ${y===n.yrs?'selected':''}>${y}</option>`).join('');const pk=p.pos==='G'?'starter':p.pos==='D'?'top4':'top6';
@@ -85,22 +85,22 @@ function pModal(id){const s=S(),p=G.P(id);if(!p)return;const mine=p.tm===s.tid,c
    <div class="kv"><span>Contract</span><b>${G.$(p.sal)} × ${p.yrs}y${p.elc?' (entry-level)':''}${p.nmc?' · NMC':p.ntc?' · NTC':''}</b></div><div class="kv"><span>This season</span><b>${p.pos==='G'?(p.gs?p.gs+' GS · '+(p.gaT/p.gs).toFixed(2)+' GAA':'—'):p.gp+' GP · '+p.g+'G '+p.a+'A'}</b></div>
    <div class="kv"><span>Morale</span><b>${mor(p)} ${Math.round(p.mor)}</b></div>${p.age<=25?`<div class="kv"><span>Potential (your read)</span><b>~${p.pot}</b></div>`:''}${p.inj>0?`<div class="kv"><span>Injury</span><b>${esc(p.injT)} · ${p.inj} week(s)</b></div>`:''}
    ${mine&&p.age<=24&&p.lvl!=='NHL'?`<label class="gf">Development plan<select data-a2="devPlan" data-id="${p.id}">${[['bal','Balanced'],['off','Offense'],['def','Defense'],['phys','Strength']].map(([k,l])=>`<option value="${k}" ${p.plan===k?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
-   <div class="row wrap">${mine?[p.lvl==='NHL'?btn('pDown','⬇️ Send down',!cr):btn('pUp','⬆️ Call up',!cr),p.lvl==='NHL'?btn('sellOpen2','💱 Trade / sell'):'',p.inj>=4&&!p.ltir&&p.lvl==='NHL'?btn('pLtir','🩼 LTIR',!cr):'',btn('pExt','✍️ Extend (1 AP)',!(cr&&['gm','agm','president'].includes(s.role))),btn('pBuy','🧾 Buy out',!(cr&&(s.week===0)))].join(''):''}</div>
+   <div class="row wrap">${mine?[p.lvl==='NHL'?btn('pDown','⬇️ Send down',!cr):btn('pUp','⬆️ Call up',!cr),p.lvl==='NHL'?btn('sellOpen2','💱 Trade / sell'):'',p.inj>=4&&!p.ltir&&p.lvl==='NHL'?btn('pLtir','🩼 LTIR',!cr):'',btn('pExt','✍️ Extend',!(cr&&['gm','agm','president'].includes(s.role))),btn('pBuy','🧾 Buy out',!(cr&&(s.week===0)))].join(''):''}</div>
    <div class="mut sm">${G.wvExempt(p)?'Waiver-exempt.':'Needs waivers to send down (other teams can claim him).'}</div><button class="ghost" data-a="close2">Close</button></div>`);}
 function linesV(){const s=S(),can=G.canLines(),L=G.lineup(s.tid),pool=G.active(s.tid).filter(G.healthy).sort((a,b)=>b.ovr-a.ovr);
-  const opt=(cur,f)=>pool.filter(f).map(p=>`<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.n.split(' ').pop())} ${p.ovr}</option>`).join('');
+  const opt=(cur,f)=>pool.filter(f).map(p=>`<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.n.split(' ').pop().replace(/^(.{7}).+$/,'$1…'))} ${p.ovr}</option>`).join('');
   const sel=(slot,cur,f)=>`<select data-a2="lineSet" data-slot="${slot}" ${can?'':'disabled'}>${cur?'':'<option>—</option>'}${opt(cur,f)}</select>`;
   const sk=p=>p.pos!=='G',st=n=>'★'.repeat(Math.round(n*3))+'☆'.repeat(3-Math.round(n*3));
   return `<section class="panel noswipe"><h3>Lines ${can?'':'<span class="mut sm">(set by the head coach)</span>'}</h3><div class="mut sm">Team rating ${G.trat(s.tid).toFixed(1)} · chemistry grows each week a line stays together (★).</div>
-   ${L.F.map((l,i)=>`<div class="lrow"><b>L${i+1}</b><span class="chem">${st(G.lineChem(l))}</span>${l.map((id,k)=>sel(`F.${i}.${k}`,id,sk)).join('')}</div>`).join('')}
-   ${L.D.map((l,i)=>`<div class="lrow"><b>D${i+1}</b><span class="chem">${st(G.lineChem(l))}</span>${l.map((id,k)=>sel(`D.${i}.${k}`,id,sk)).join('')}</div>`).join('')}
+   ${L.F.map((l,i)=>`<div class="lrow"><b>L${i+1}<span class="chem">${st(G.lineChem(l))}</span></b>${l.map((id,k)=>sel(`F.${i}.${k}`,id,sk)).join('')}</div>`).join('')}
+   ${L.D.map((l,i)=>`<div class="lrow"><b>D${i+1}<span class="chem">${st(G.lineChem(l))}</span></b>${l.map((id,k)=>sel(`D.${i}.${k}`,id,sk)).join('')}</div>`).join('')}
    <div class="lrow g"><b>G</b><span class="chem"></span>${sel('G.0.0',L.G[0],p=>p.pos==='G')}${sel('G.1.0',L.G[1],p=>p.pos==='G')}</div>
    <label class="gf">Goalie usage<select data-a2="gRot" ${can?'':'disabled'}><option value="ride" ${s.gRot==='ride'?'selected':''}>Ride the starter (fatigue builds)</option><option value="rotate" ${s.gRot==='rotate'?'selected':''}>Rotate: backup starts 1 of 3</option></select></label>
    ${can?'<button class="big2 ghost2" data-a="linesAuto">Auto-build lines by rating</button>':''}</section>`;}
 function farmV(){const s=S(),o=G.org(s.tid),ahl=s.ss.ahl;return ['AHL','ECHL','JR'].map(lv=>{const r=o.filter(p=>p.lvl===lv).sort((a,b)=>b.pot-a.pot);
   return `<section class="panel"><h3>${lvlName[lv]} ${lv==='AHL'?`<span class="mut sm">record ${ahl.w}-${ahl.l}</span>`:''}</h3>${lv==='AHL'?`<label class="gf">Affiliate focus<select data-a2="ahlFocus"><option value="dev" ${s.ahlFocus!=='win'?'selected':''}>Develop prospects</option><option value="win" ${s.ahlFocus==='win'?'selected':''}>Win now (AHL record)</option></select></label>`:''}${r.map(pLine).join('')||'<div class="mut sm">Empty.</div>'}</section>`;}).join('')+
   '<div class="mut sm pad">Under-20 junior players can only go to the NHL or back to junior (CHL rule). Entry-level deals slide a year if a teen plays under 10 NHL games.</div>';}
-function faV(){const s=S(),cr=['gm','agm','president'].includes(s.role)||s.god;return `<section class="panel"><h3>Free agents</h3><div class="mut sm">Asks drop ~3% a week as the market dries up. ${cr?'Negotiating costs 1 AP.':'Only the GM / AGM / President can sign.'}</div>
+function faV(){const s=S(),cr=['gm','agm','president'].includes(s.role)||s.god;return `<section class="panel"><h3>Free agents</h3><div class="mut sm">Asks drop ~3% a week as the market dries up. ${cr?'Take your time. Asking prices still drift down.':'Only the GM / AGM / President can sign.'}</div>
   ${(s.fa||[]).slice().sort((a,b)=>b.ovr-a.ovr).slice(0,30).map(p=>`<div class="prow"><div class="pi"><b>${G.NATS[p.nat][0]} ${esc(p.n)}</b><br><span class="mut sm">${p.pos} · OVR ${p.ovr} · ${p.age}y</span></div><div class="pp"><b>${G.$(p.ask)}</b><small>ask</small></div><button class="sm2" data-a="faNego" data-id="${p.id}" ${cr?'':'disabled'}>Talk</button></div>`).join('')}</section>`;}
 function scoutV(){const s=S(),can=['dirScout','gm','president','owner'].includes(s.role)||s.god,regs=Object.keys(G.REGS);
   const board=s.pros.slice().sort((a,b)=>G.est(b)-G.est(a)).slice(0,25);
@@ -120,14 +120,14 @@ G.draftUI=()=>{const s=S();if(!G.canDraft()||(s.dr&&s.dr.done))return false;G.dr
 /* ---------- love life ---------- */
 G.v2love=()=>{const s=S(),L=s.love,p=G.partner();const st={single:'Single',dating:'Dating',living:'Living together',engaged:'Engaged 💍',married:'Married 💒'}[L.status];
   const b=(k,x,l,sub)=>`<button class="free" data-a="love" data-k="${k}" data-x="${x||''}"><span><b>${l}</b><br><span class="mut sm">${sub}</span></span></button>`;
-  let h=`<section class="panel love"><h3>Love life <span class="mut sm">${st}</span><span class="ap r1">⏱️ ${s.ap} AP</span></h3>`;
+  let h=`<section class="panel love"><h3>Love life <span class="mut sm">${st}</span></h3>`;
   if(p){const wk=G.weeksTogether();h+=`<div class="pcard"><div class="av">${['🧑','👩','👨','🧑‍🦱','👩‍🦰','🧔'][p.n.length%6]}</div><div><b>${esc(p.n)}</b>, ${p.age} · ${esc(p.job)}<br><span class="mut sm">${esc(p.trait)} · ${wk} weeks together</span>${bar(p.rel,'family')}</div><b>${Math.round(p.rel)}</b></div>
-    <h4>Spend time</h4><div class="grid2">${b('date','dinner','🍝 Dinner date','1 AP · '+G.$(0.0015))}${b('date','movie','🎬 Movie night','1 AP · cheap')}${b('date','game','🏒 Bring them to a game','1 AP · free')}${b('date','trip','🏖️ Weekend getaway','2 AP · '+G.$(0.006))}${b('date','gift','🎁 Thoughtful gift','0 AP · '+G.$(0.002))}${b('date','talk','💬 A real talk','1 AP · free')}</div>
+    <h4>Spend time</h4><div class="grid2">${b('date','dinner','🍝 Dinner date',''+G.$(0.0015))}${b('date','movie','🎬 Movie night','cheap')}${b('date','game','🏒 Bring them to a game','free')}${b('date','trip','🏖️ Weekend getaway',''+G.$(0.006))}${b('date','gift','🎁 Thoughtful gift',''+G.$(0.002))}${b('date','talk','💬 A real talk','free')}</div>
     <h4>Milestones</h4><div class="grid2">${L.status==='dating'?b('movein','','🏠 Ask to move in','rel 65+, 8+ weeks'):''}${['dating','living'].includes(L.status)?b('propose','','💍 Propose','rel 75+, 18+ weeks · ring '+G.$(Math.max(0.008,G.cashScale()*1.2))):''}
-     ${L.status==='engaged'?b('wed','big','💒 Big wedding','2 AP · '+G.$(Math.max(0.03,G.cashScale()*3)))+b('wed','small','⚖️ Courthouse + tacos','2 AP · cheap'):''}${['living','married'].includes(L.status)?b('baby','','👶 Try for a baby','rel 60+'):''}${b('breakup','',L.status==='married'?'📝 Divorce':'💔 Break up','it\'s over')}</div>
+     ${L.status==='engaged'?b('wed','big','💒 Big wedding',''+G.$(Math.max(0.03,G.cashScale()*3)))+b('wed','small','⚖️ Courthouse + tacos','cheap'):''}${['living','married'].includes(L.status)?b('baby','','👶 Try for a baby','rel 60+'):''}${b('breakup','',L.status==='married'?'📝 Divorce':'💔 Break up','it\'s over')}</div>
     ${L.status==='engaged'?`<label class="chk"><input type="checkbox" data-a2="prenup" ${G.ui.prenup?'checked':''}> Sign a prenup (protects your cash in a divorce; they won't love it)</label>`:''}`;}
-  else{if(L.cand){const c=L.cand;h+=`<div class="pcard cand"><div class="av">✨</div><div><b>${esc(c.n)}</b>, ${c.age} · ${esc(c.job)}<br><span class="mut sm">${esc(c.trait)} · met via ${c.src}</span></div></div><div class="row"><button class="big2" data-a="love" data-k="askout">Ask them out (1 AP)</button><button class="big2 ghost2" data-a="love" data-k="pass">Pass</button></div>`;}
-    h+=`<h4>Meet someone</h4><div class="grid2">${b('bar','','🍸 Hit the bar','1 AP · ~50%')}${b('friends','','👯 Friends set you up','1 AP · friend trust 40+')}${b('app','','📱 Dating app','swipe 3 profiles/week')}</div><div class="mut sm">Team events and galas (Network action) are another way to meet people.</div>`;}
+  else{if(L.cand){const c=L.cand;h+=`<div class="pcard cand"><div class="av">✨</div><div><b>${esc(c.n)}</b>, ${c.age} · ${esc(c.job)}<br><span class="mut sm">${esc(c.trait)} · met via ${c.src}</span></div></div><div class="row"><button class="big2" data-a="love" data-k="askout">Ask them out</button><button class="big2 ghost2" data-a="love" data-k="pass">Pass</button></div>`;}
+    h+=`<h4>Meet someone</h4><div class="grid2">${b('bar','','🍸 Hit the bar','~50%')}${b('friends','','👯 Friends set you up','friend trust 40+')}${b('app','','📱 Dating app','swipe 3 profiles/week')}</div><div class="mut sm">Team events and galas (Network action) are another way to meet people.</div>`;}
   if(L.kids.length)h+=`<h4>Kids</h4><div class="mut">${L.kids.map(k=>`👶 ${esc(k.n)} (${k.age})`).join(' · ')}</div>`;if(L.due)h+='<div class="mut sm">🍼 Baby on the way.</div>';
   if(ui2.loveMsg)h+=`<div class="msg">${esc(ui2.loveMsg)}</div>`;return h+`<div class="mut sm">Your partner notices road trips, deadline week, promotions, firings and scandals.</div></section>`;};
 const ui2={loveMsg:''};
@@ -164,8 +164,8 @@ G.recapHtml=rv=>{const r=rv.recap;if(!r)return '';const dm=G.KEYS.map(k=>{const 
 
 /* ---------- God Mode extras ---------- */
 G.godExtra=()=>{const s=S(),sl=(k,l,v,st)=>`<label class="gf">${l}<input type="number" data-g="${k}" value="${v}" step="${st||1}"></label>`,p=G.partner();
-  return `<h4>v2 systems</h4><div class="g2">${sl('ap','AP right now',s.ap)}${sl('apMax','AP per week',s.apMax)}${sl('st.pp','Power play',s.st.pp)}${sl('st.pk','Penalty kill',s.st.pk)}${sl('biz.tix','Avg ticket $',s.biz.tix)}${sl('budTot','Ops budget $M',s.budTot)}${sl('group.pct','Investor group %',s.group.pct,0.5)}${sl('group.capital','Group capital $M',s.group.capital,1)}${sl('debt','Personal debt $M',s.debt,1)}${sl('vc.tape','Tape bank',s.vc.tape)}${p?sl('partner.rel','Partner relationship',Math.round(p.rel)):''}</div>
-   <div class="row wrap">${[['reveal','Reveal all prospects'],['mor','Max morale'],['heal','Heal everyone'],['cool','Clear hot seat + notice'],['ctrl','Give me 51% control'],['meet','Meet someone'],['ap','Refill AP'],['obj','Complete objectives']].map(([k,l])=>`<button class="sm2" data-a="godV2" data-k="${k}">${l}</button>`).join('')}</div>`;};
+  return `<h4>v2 systems</h4><div class="g2">${sl('st.pp','Power play',s.st.pp)}${sl('st.pk','Penalty kill',s.st.pk)}${sl('biz.tix','Avg ticket $',s.biz.tix)}${sl('budTot','Ops budget $M',s.budTot)}${sl('group.pct','Investor group %',s.group.pct,0.5)}${sl('group.capital','Group capital $M',s.group.capital,1)}${sl('debt','Personal debt $M',s.debt,1)}${sl('vc.tape','Tape bank',s.vc.tape)}${p?sl('partner.rel','Partner relationship',Math.round(p.rel)):''}</div>
+   <div class="row wrap">${[['reveal','Reveal all prospects'],['mor','Max morale'],['heal','Heal everyone'],['cool','Clear hot seat + notice'],['ctrl','Give me 51% control'],['meet','Meet someone'],['ap','Clear cooldowns'],['obj','Complete objectives']].map(([k,l])=>`<button class="sm2" data-a="godV2" data-k="${k}">${l}</button>`).join('')}</div>`;};
 G.godSet2=(k,v)=>{const s=S();if(k==='partner.rel'){const p=G.partner();if(p)p.rel=Math.max(0,Math.min(100,v));return true;}if(k==='group.pct'){s.group.tid=s.tid;s.group.pct=v;G.my().ct.grp=v;G.checkControl();return true;}return false;};
 
 /* ---------- actions ---------- */
@@ -209,7 +209,7 @@ G.act2=(a,d,el)=>{const s=S();
   case 'godV2':{s.god=true;s.ss.godUsed=true;const k=d.k;
     if(k==='reveal')s.pros.forEach(p=>p.know=100);if(k==='mor')G.org(s.tid).forEach(p=>p.mor=100);if(k==='heal')G.org(s.tid).forEach(p=>{p.inj=0;p.ltir=false;});
     if(k==='cool'){s.hot=false;s.notice=false;s.warn={};}if(k==='ctrl'){s.stake.tid=s.tid;s.stake.pct=Math.max(s.stake.pct,51);G.my().ct.you=s.stake.pct;G.checkControl();}
-    if(k==='meet'){if(G.partner())toast('Already taken.');else{G.meet('god');}}if(k==='ap')s.ap=s.apMax;if(k==='obj')s.godObj=true;toast('God Mode: done.');if(k==='ctrl'){closeOv();pump();}return;}
+    if(k==='meet'){if(G.partner())toast('Already taken.');else{G.meet('god');}}if(k==='ap'){s.cd={};s.wa={};}if(k==='obj')s.godObj=true;toast('God Mode: done.');if(k==='ctrl'){closeOv();pump();}return;}
   }};
 G.change2=(el)=>{const a=el.dataset.a2,s=S();if(!a)return false;
   if(a==='lineSet'){G.setLine(el.dataset.slot,el.value);render();}else if(a==='gRot'){s.gRot=el.value;render();}
@@ -244,3 +244,5 @@ document.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.client
 G.textSize=()=>{try{return localStorage.getItem('nhlsim_ts')||'n';}catch(e){return 'n';}};
 G.setTextSize=k=>{k=['n','l','xl'].includes(k)?k:'n';try{localStorage.setItem('nhlsim_ts',k);}catch(e){}document.documentElement.dataset.ts=k;};
 G.setTextSize(G.textSize());
+
+G.skipModal=()=>{const s=G.S;G.uiH.ov(`<div class="modal"><h3>⏩ Skip ahead</h3><div class="mut sm">Time passes week by week. It stops early for anything important: an injury, an offer, the trade deadline, a board review, a dating event, or a card that needs you.</div><div class="plist">${G.SKIPS.filter(x=>!(x[0]==='deadline'&&(s.phase!=='reg'||s.week>=G.DEADLINE))&&!(x[0]==='regEnd'&&s.phase!=='reg')).map(x=>`<button class="pk" data-a="skip" data-k="${x[0]}"><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div><button class="ghost" data-a="close2">Cancel</button></div>`);G.navPush();};

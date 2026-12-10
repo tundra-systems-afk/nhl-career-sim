@@ -38,7 +38,7 @@ const {chromium}=require('playwright-core');
      if(done===0)await S('review');done++;if(done>=+seasons)break;
      if(await p.locator('[data-a=nextseason]').count())await p.click('[data-a=nextseason]');
      else if(await p.locator('[data-a=offerFired]').count())await p.locator('[data-a=offerFired]').first().click();else break;continue;}
-   const st=await p.evaluate(()=>({w:G.S.week,ph:G.S.phase,ap:G.S.ap}));
+   const st=await p.evaluate(()=>({w:G.S.week,ph:G.S.phase}));
    // action phase: spend AP on random enabled actions
    await ck('[data-a=tab][data-k=hub]');
    if(shot&&!shots.hub&&st.w>=3){shots.hub=1;await S('action');}

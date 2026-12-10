@@ -11,7 +11,7 @@ const spark=(h,w,ht)=>{w=w||84;ht=ht||24;if(!h||h.length<2)return '';const mn=Ma
 G.spark=spark;
 /* ---------- staff room ---------- */
 G.advHtml=()=>{const s=S(),l=G.advList();if(!l.length)return '';
-  return `<section class="panel"><h3>Staff room</h3>${l.map((a,i)=>{const [ic,n]=G.ADV_WHO[a.who];return `<div class="adv"><div><b>${ic} ${esc(a.t)}</b><br><span class="mut sm">${n} · rating ${a.q} · ${esc(a.why)}</span></div><div class="row"><button class="sm2" data-a="advAcc" data-i="${i}">Accept</button><button class="sm2 ghost2" data-a="advDis" data-i="${i}">Dismiss</button></div></div>`;}).join('')}
+  return `<section class="panel"><h3>Staff room</h3>${l.map((a,i)=>{const [ic,n]=G.ADV_WHO[a.who];const pp=a.args.pid?G.P(a.args.pid):a.args.up?G.P(a.args.up):null;return `<div class="adv"><div class="advt">${pp?G.ovrB(pp.ovr,pp.age<=24?pp.pot:0):''}<div><b>${ic} ${esc(a.t)}</b><br><span class="mut sm">${n} · staff rating ${a.q} · ${esc(a.why)}</span></div></div><div class="row"><button class="sm2" data-a="advAcc" data-i="${i}">Accept</button><button class="sm2 ghost2" data-a="advDis" data-i="${i}">Dismiss</button></div></div>`;}).join('')}
    <div class="mut sm">Better staff spot more and misread less. They only suggest what your job can act on.</div></section>`;};
 /* ---------- attributes ---------- */
 G.attrHtml=p=>{if(!p.at)G.attrSync(p);const L=G.ATTR[p.pos==='G'?'G':'S'];return `<div class="attrs">${L.map(([k,l])=>{const v=Math.round(p.at[k]);return `<div class="atr"><span>${l}</span><i><em style="width:${v}%;background:${v>=80?'#3ddc97':v>=65?'#6aa0ff':v>=50?'#f3c53d':'#ff6b6b'}"></em></i><b>${v}</b></div>`;}).join('')}</div>`;};
@@ -25,7 +25,7 @@ function editSave(id){const s=S(),p=G.P(id);if(!p)return;s.god=true;s.ss.godUsed
   const np=$('#pe_pos').value,wasG=p.pos==='G',L=G.ATTR[wasG?'G':'S'],at={};L.forEach(([k])=>at[k]=Math.max(20,Math.min(99,v('a_'+k))));
   if((np==='G')!==wasG){p.pos=np;p.at=null;G.attrGen(p);}else{p.pos=np;G.attrSet(p,at);}p.pot=Math.max(p.ovr,Math.min(99,v('pot')|0));s.lines=null;toast(`${p.n} saved. OVR ${p.ovr}.`);closeOv();render();}
 /* ---------- lines (read-only for everyone but the bench boss) ---------- */
-G.linesRO=()=>{const s=S(),L=G.lineup(s.tid),nm=id=>{const p=G.P(id);return p?`${esc(p.n.split(' ').pop())} <small>${p.ovr}</small>`:'—';};
+G.linesRO=()=>{const s=S(),L=G.lineup(s.tid),nm=id=>{const p=G.P(id);return p?`<span class="ovs ${G.ovrT(p.ovr)}">${p.ovr}</span> ${esc(p.n.split(' ').pop())}`:'—';};
   return `<section class="panel"><h3>Lines</h3><div class="mut sm">Team rating ${G.trat(s.tid).toFixed(1)} · the head coach's current deployment.</div>
    ${L.F.map((l,i)=>`<div class="lro"><b>L${i+1}</b>${l.map(nm).join(' · ')}</div>`).join('')}${L.D.map((l,i)=>`<div class="lro"><b>D${i+1}</b>${l.map(nm).join(' · ')}</div>`).join('')}
    <div class="lro"><b>G</b>${nm(L.G[0])} <span class="mut sm">(backup ${nm(L.G[1])})</span></div>${s.role==='asstCoach'?'<div class="mut sm">Want changes? Use "Suggest a line change" on the Hub.</div>':''}</section>`;};
@@ -33,7 +33,7 @@ G.linesRO=()=>{const s=S(),L=G.lineup(s.tid),nm=id=>{const p=G.P(id);return p?`$
 const tb=()=>{const u=H().ui;if(!u.tb){const s=S();const t=s.teams.filter(x=>x.id!==s.tid)[0];u.tb={tid:t.id,give:[],get:[],cash:0};}return u.tb;};
 G.tbButton=()=>{const s=S();if(!(G.canTrade()||G.canPitchTrade())||s.phase!=='reg'||s.week>G.DEADLINE)return '';return `<button class="big2" data-a="tbOpen">🛠️ Build a trade</button>`;};
 function tbModal(msg){const s=S(),b=tb(),t=s.teams[b.tid];const tg=new Set(s.ss.targets||[]);
-  const chip=(p,side)=>{const on=(side==='g'?b.give:b.get).includes(p.id);return `<button class="tchip${on?' on':''}${tg.has(p.id)?' tgt':''}" data-a="tbTog" data-side="${side}" data-id="${p.id}">${esc(p.n.split(' ').pop())} <small>${p.pos} ${p.ovr} · ${$$(p.sal)}</small></button>`;};
+  const chip=(p,side)=>{const on=(side==='g'?b.give:b.get).includes(p.id);return `<button class="tchip${on?' on':''}${tg.has(p.id)?' tgt':''}" data-a="tbTog" data-side="${side}" data-id="${p.id}"><span class="ovs ${G.ovrT(p.ovr)}">${p.ovr}</span> ${esc(p.n.split(' ').pop())} <small>${p.pos} · ${$$(p.sal)}</small></button>`;};
   const mine=G.roster(s.tid).filter(p=>!p.nmc).sort((a,b)=>b.ovr-a.ovr),their=G.roster(b.tid).sort((a,b)=>b.ovr-a.ovr);
   const e=(b.give.length||b.cash)&&b.get.length?G.tbEval(b.tid,b.give,b.get,b.cash):null;
   ov(`<div class="modal"><h3>🛠️ Trade builder</h3><label class="gf">Partner<select data-a2="tbTeam">${s.teams.filter(x=>x.id!==s.tid).map(x=>`<option value="${x.id}" ${x.id===b.tid?'selected':''}>${x.ab} ${esc(x.nick)} · GM ${esc(x.gm)} (${x.rel>0?'+':''}${x.rel})</option>`).join('')}</select></label>

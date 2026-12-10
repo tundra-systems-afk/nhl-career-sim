@@ -149,7 +149,7 @@ G.weeklyFinance=()=>{const S=G.S,t=G.my(),l=G.revLines(),po=S.phase==='po',REG=G
   const n=+(inc-exp).toFixed(2);t.cash=+(t.cash+n).toFixed(2);t.profit=+(t.profit+n).toFixed(2);S.biz.att=l.att;
   if(S.phase==='reg'){const gross=R[S.role].pay/REG*(S.job.raise||1);S.cash=+(S.cash+gross*0.65-G.living()-S.debt*0.065/REG).toFixed(5);
     if(S.role==='owner'&&n>0)S.cash=+(S.cash+n*0.3*G.control()/100).toFixed(5);}
-  const target=600*[0.8,1,1.3][t.mk-1]*(0.75+G.pct(t)*0.8+(t.tv.rev-44)/120+(S.m.fans-50)/400+(S.phase==='po'&&S.po&&S.po.alive?0.05:0)+(S.biz.arena==='new'?0.14:0)+Object.keys(S.biz.up).length*0.015);
+  const target=600*(S.eco?S.eco.rev:1)*[0.8,1,1.3][t.mk-1]*(0.75+G.pct(t)*0.8+(t.tv.rev-44)/120+(S.m.fans-50)/400+(S.phase==='po'&&S.po&&S.po.alive?0.05:0)+(S.biz.arena==='new'?0.14:0)+Object.keys(S.biz.up).length*0.015);
   t.val=t.val+(target-t.val)*0.12;return n;};
 G.netWorth=()=>+(G.S.cash+G.stakeVal()-(G.S.debt||0)).toFixed(3);
 

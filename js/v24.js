@@ -25,6 +25,8 @@ G.teamTabs=()=>{const r=G.S.role,t=[['market','Market'],['roster','Roster'],['li
 const buy0=G.buy;G.buy=(pid,sh)=>{const S=G.S;if(!G.canTrade()&&!G.canPitchTrade())return {ok:0,m:'Trades are the GM\'s call, not yours.'};const r=buy0(pid,sh);if(r&&r.ok)G.logRes('Trade',r.m);return r;};
 const sell0=G.sell;G.sell=(id,b,sh)=>{if(!G.canTrade()&&!G.canPitchTrade())return {ok:0,m:'Trades are the GM\'s call, not yours.'};const r=sell0(id,b,sh);if(r&&r.ok)G.logRes('Trade',r.m);return r;};
 const sa0=G.scoutAbroad;if(sa0)G.scoutAbroad=()=>{const r=G.S.role;if(!['scout','dirScout','agm','gm','president'].includes(r)&&!G.S.god)return {ok:0,m:'Overseas scouting belongs to the front office.'};return sa0();};
+G.ovrT=o=>o>=90?'t9':o>=80?'t8':o>=70?'t7':o>=60?'t6':'t5';
+G.ovrB=(o,pot,cls)=>`<span class="ob ${G.ovrT(o)} ${cls||''}"><b>${Math.round(o)}</b>${pot&&pot>o?`<small>POT ${Math.round(pot)}</small>`:''}</span>`;
 G.logRes=(t,m)=>{const S=G.S;if(!S||!m)return;S.alog=S.alog||[];S.alog.unshift({w:S.week,t,m:String(m).slice(0,220)});S.alog=S.alog.slice(0,16);};
 
 /* ---------- card role fit ---------- */

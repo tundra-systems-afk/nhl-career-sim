@@ -59,7 +59,7 @@ function pRow(p,btn){
   const v=G.val(p),b=G.base(p),r=v/b,tr=r>1.08?'▲':r<0.92?'▼':'•';
   const st=(p.inj>0?'🤕':'')+(p.form>0.5?'🔥':p.form<-0.5?'🧊':'')+(Math.abs(p.rum)>0.3?'💬':'')+(p.arrive>0?'✈️':'');
   const oth=S().teams[p.tm];
-  return `<div class="prow"><div class="pi pb" data-a="pOpen" data-id="${p.id}"><b>${G.NATS[p.nat][0]} ${esc(p.n)}</b> ${st}<br><span class="mut sm">${p.pos} · OVR ${p.ovr} · ${p.age}y · ${oth?oth.ab:'—'} · cap ${G.$(p.sal)}${p.home>40?' · 🏠'+Math.round(p.home):''}</span></div>
+  return `<div class="prow">${G.ovrB(p.ovr)}<div class="pi pb" data-a="pOpen" data-id="${p.id}"><b>${G.NATS[p.nat][0]} ${esc(p.n)}</b> ${st}<br><span class="mut sm">${p.pos} · ${p.age}y · ${oth?oth.ab:'—'} · cap ${G.$(p.sal)}${p.home>40?' · 🏠'+Math.round(p.home):''}</span></div>
    <div class="pp"><b class="${r<0.92?'g':r>1.08?'r':''}">${G.$(btn==='sell'?v:G.priceBuy(p))}</b><span class="sm mut">${tr} ${Math.round(r*100)}%</span></div>
    ${btn==='view'?'':`<button class="sm2" data-a="${btn}Open" data-id="${p.id}">${btn==='sell'?'Sell':G.canPitchTrade&&G.canPitchTrade()?'Pitch':'Buy'}</button>`}</div>`;}
 function trade(){

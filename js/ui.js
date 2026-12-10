@@ -21,7 +21,7 @@ function header(){
    <div class="hr"><b class="gold">${G.$(s.cash)}</b><br><span class="mut sm">${s.phase==='po'?'Playoffs':s.phase==='review'?'Review':'Wk '+s.week+'/'+G.REG}</span></div>`;
 }
 const TABS=[['hub','🏠','Hub'],['trade','🏒','Team'],['life','❤️','Life'],['chirp','🐦','Chirp'],['league','🏆','League'],['me','👤','Me']];
-function nav(){$('#nav').innerHTML=S()?TABS.map(([k,i,l])=>`<button data-a="tab" data-k="${k}" class="${tab===k?'on':''}"><span>${i}</span>${l}</button>`).join(''):'';}
+function nav(){$('#nav').innerHTML=S()?TABS.map(([k,i,l])=>`<button data-a="tab" data-k="${k}" class="${tab===k?'on':''}"><span>${G.ico?G.ico(i,"nv"):i}</span>${l}</button>`).join(''):'';}
 function render(){const s=S();header();nav();if(!s){startScreen();return;}$('#main').innerHTML=({hub:G.v2hub||hub,trade,life,chirp,league,me})[tab]();G.save();}
 G.render=render;
 
@@ -169,7 +169,7 @@ function pump(){
 }
 function cardScreen(q){
   const c=G.getCard(q),x=q.ctx;
-  const two=c.o.length===2;ov(`<div class="card${two?' swipe2':''}"><div class="cic">${c.ic||'🃏'}</div><div class="ct">${esc(G.fill(c.ti,x))}</div><p>${esc(G.fill(c.tx,x))}</p>${c.o.map((o,i)=>`<button class="opt" data-a="opt" data-i="${i}">${esc(G.fill(o[0],x))}</button>`).join('')}</div>`,'cardov');}
+  ov(`<div class="card"><div class="cic">${c.ic||'🃏'}</div><div class="ct">${esc(G.fill(c.ti,x))}</div><p>${esc(G.fill(c.tx,x))}</p>${c.o.map((o,i)=>`<button class="opt" data-a="opt" data-i="${i}"><span class="ol">${'ABCD'[i]||i+1}</span><span class="ot">${esc(G.fill(o[0],x))}</span></button>`).join('')}</div>`,'cardov');}
 function chipsFromD(){const d=G.D,out=[];G.KEYS.forEach(k=>{if(d[k])out.push(`<span class="chip ${d[k]>0?'g':'r'}">${MI[k]} ${G.KN[k]} ${sgn(d[k])}</span>`);});
   if(d.cash)out.push(`<span class="chip ${d.cash>0?'g':'r'}">💵 ${d.cash>0?'+':'-'}${G.$(Math.abs(d.cash))}</span>`);if(d.tcash)out.push(`<span class="chip ${d.tcash>0?'g':'r'}">🏦 team ${d.tcash>0?'+':'-'}${G.$(Math.abs(d.tcash))}</span>`);if(d.stress)out.push(`<span class="chip ${d.stress<0?'g':'r'}">🔥 Stress ${sgn(d.stress)}</span>`);
   if(S().god){['perf','rep','conn'].forEach(k=>{if(d[k])out.push(`<span class="chip">${k} ${sgn(d[k])}</span>`);});}return out.join('');}

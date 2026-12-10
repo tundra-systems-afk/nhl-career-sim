@@ -227,3 +227,9 @@ button,.opt,.ax{transition:background .18s ease,border-color .18s ease}
 .pdot{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:.85rem;background:var(--p2);z-index:1}
 .bl{margin:4px 0 0;padding-left:18px}.bl li{margin:4px 0}
 .stp{display:inline-flex;align-items:center;gap:10px}.stp button{min-width:44px;min-height:44px}
+.card .opt{display:flex;align-items:flex-start;gap:12px;text-align:left;min-height:48px}
+.card .opt .ol{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--g);color:var(--g);display:grid;place-items:center;font-size:.8rem;margin-top:1px}
+.card .opt .ot{flex:1}
+.ico{width:24px;height:24px;color:var(--g);flex:none}
+nav button .ico,#nav button .ico{width:26px;height:26px;color:var(--m)}#nav button.on .ico{color:var(--g)}
+.axi .ico{width:26px;height:26px}

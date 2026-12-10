@@ -35,7 +35,7 @@ G.v2hub=()=>{const s=S(),t=G.my(),rk=s.teams.filter(x=>x.conf===t.conf).sort((a,
   <section class="panel"><div class="sm mut">${status}</div><div class="chips">${lw||'<span class="mut sm">No games yet. Do what you like, then advance.</span>'}</div>${(s.ss&&s.ss.lastWeek||[]).filter(g=>g.note).slice(0,1).map(g=>`<div class="mut sm">🥅 ${esc(g.note)}</div>`).join('')}</section>
   <section class="panel actp"><div class="acth"><h3>Your move</h3><span class="ap">${done?`<b>${done}</b> done this week`:'Free play'}</span></div>
    <div class="mut sm">Do as much or as little as you like. Time only moves when you press End week. Repeating the same thing pays less, and big moves need a cooldown.</div>
-   <div class="axg">${ax.map(a=>`<button class="ax" data-a="ax" data-id="${a.id}" ${(G.coolLeft(a.id)||s.phase==='review')?'disabled':''}><span class="axi">${a.ic}</span><span class="axt"><b>${a.t}</b><small>${a.d}</small></span><em>${G.coolLeft(a.id)?'⏳ '+G.coolLeft(a.id)+'w':(s.wa['ax:'+a.id]?'×'+s.wa['ax:'+a.id]:'')}</em></button>`).join('')}</div>
+   <div class="axg">${ax.map(a=>`<button class="ax" data-a="ax" data-id="${a.id}" ${(G.coolLeft(a.id)||s.phase==='review')?'disabled':''}><span class="axi">${G.ico?G.ico(a.ic):a.ic}</span><span class="axt"><b>${a.t}</b><small>${a.d}</small></span><em>${G.coolLeft(a.id)?'⏳ '+G.coolLeft(a.id)+'w':(s.wa['ax:'+a.id]?'×'+s.wa['ax:'+a.id]:'')}</em></button>`).join('')}</div>
    ${log?`<h4>This week</h4>${log}`:''}</section>
   ${G.briefHtml?G.briefHtml():''}
   ${G.heirPathHtml?G.heirPathHtml():''}
@@ -239,7 +239,7 @@ G.goBack=goBack;
 const TABK=['hub','trade','life','chirp','league','me'];
 G.swipeTab=dir=>{const st=G.uiH,i=TABK.indexOf(st.tab),n=TABK[(i+dir+TABK.length)%TABK.length];G.onTab(st.tab,n);st.tab=n;render();window.scrollTo(0,0);const m=$('#main');if(m){m.classList.remove('sl','sr');void m.offsetWidth;m.classList.add(dir>0?'sl':'sr');}};
 let sx=0,sy=0,t0=0,tg=null,drag=null;
-document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;t0=Date.now();tg=e.target;drag=tg.closest&&tg.closest('.swipe2,.dcard');if(drag)drag.style.transition='none';},{passive:true});
+document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;t0=Date.now();tg=e.target;drag=tg.closest&&tg.closest('.dcard');if(drag)drag.style.transition='none';},{passive:true});
 document.addEventListener('touchmove',e=>{if(!drag)return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>Math.abs(dy)){drag.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`;drag.classList.toggle('sl0',dx<-40);drag.classList.toggle('sr0',dx>40);}},{passive:true});
 document.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
   if(drag){const el=drag;drag=null;el.style.transition='transform .22s ease';if(Math.abs(dx)>90&&Math.abs(dy)<140){el.style.transform=`translateX(${dx>0?700:-700}px) rotate(${dx/8}deg)`;

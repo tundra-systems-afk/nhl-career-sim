@@ -84,6 +84,7 @@ const a2=G.act2;G.act2=(a,d,el)=>{const s=S(),ui=H().ui;
   case 'tipSkip':H().closeOv();G.pump();return;
   case 'ambTog':{s.amb=s.amb||[];const i=s.amb.indexOf(d.k);if(i>=0)s.amb.splice(i,1);else if(s.amb.length<3)s.amb.push(d.k);G.save();H().render();return;}
   case 'side':{const r=G.startSide(d.k);H().ui.meMsg=r.m;G.save();H().render();return;}
+  case 'quit':{const r=G.quitJob();H().ui.meMsg=r.m;G.save();H().render();return;}
   case 'sab':{const r=G.sabbatical();H().ui.meMsg=r.m;G.save();H().render();return;}
   }
   if(a2)return a2(a,d,el);};
@@ -115,7 +116,7 @@ G.webHtml=()=>{const s=S();const sd=s.side;const adult=s.age>=18;
   const br=[['Front office','scout → director → AGM → GM → president'],['Coaching','video coach → assistant / AHL → head coach → GM'],['Ownership','president → control group → owner'],['Family',"Owner's Kid → board seat → president / owner"],['Side careers','media · business · city politics · agent'],['Breaks','sabbatical · fired & rebuild · comeback']];
   return `<section class="panel web"><div class="eyebrow">Career web</div><h3>Many routes, not one ladder</h3>${br.map(([a,b])=>`<div class="kv"><span>${a}</span><b class="sm">${esc(b)}</b></div>`).join('')}
    <h4>Side career ${sd?`<span class="mut sm">${esc(G.SIDES[sd.k].n)} · ${esc(G.SIDES[sd.k].lv[sd.lvl-1])}</span>`:''}</h4>
-   ${adult?`<div class="row wrap">${Object.entries(G.SIDES).filter(([k])=>!sd||sd.k!==k).map(([k,d])=>`<button class="sm2" data-a="side" data-k="${k}">${esc(d.n)}</button>`).join('')}${s.sab?'<span class="mut sm">On sabbatical</span>':`<button class="sm2 ghost2" data-a="sab">Take a sabbatical</button>`}</div>`:'<div class="mut sm">Side careers open at 18.</div>'}
+   ${adult?`<div class="row wrap">${Object.entries(G.SIDES).filter(([k])=>!sd||sd.k!==k).map(([k,d])=>`<button class="sm2" data-a="side" data-k="${k}">${esc(d.n)}</button>`).join('')}${s.sab?'<span class="mut sm">On sabbatical</span>':`<button class="sm2 ghost2" data-a="sab">Take a sabbatical</button>`}${s.role!=='heir'&&s.role!=='owner'&&!s.fired?'<button class="sm2 ghost2" data-a="quit">Resign, nothing lined up</button>':''}</div>`:'<div class="mut sm">Side careers open at 18.</div>'}
    ${(s.web&&s.web.hist||[]).length?`<h4>Turns you took</h4>${s.web.hist.map(h=>`<div class="mut sm">S${h.s}: ${esc(h.t)}</div>`).join('')}`:''}</section>`;};
 const a3=G.act2;G.act2=(a,d,el)=>{if(a==='split'){G.splitStep(d.k,+d.d);G.save();H().render();return;}return a3(a,d,el);};
 
@@ -185,8 +186,15 @@ G.rivalModal=(msg)=>{const s=S();const sl=s.sale;if(!sl)return;const st=s.teams[
    ${G.sldHtml({id:'rb',label:'Your bid',min:+(sl.ask*0.6).toFixed(1),max:+(sl.ask*1.6).toFixed(1),value:+sl.ask.toFixed(1)})}
    <div class="row wrap"><label class="chk"><input type="radio" name="rfin" value="cash" checked> Cash</label><label class="chk"><input type="radio" name="rfin" value="loan"> Loan (up to half)</label><label class="chk"><input type="radio" name="rfin" value="group"> Investor group (40%)</label></div>
    <button class="big" data-a="rivalGo">Submit bid</button><button class="ghost" data-a="closeOv">Cancel</button></div>`);};
+G.bizModal=(k,msg)=>{const s=S();const d=G.BIZ.find(x=>x.k===k);if(!d)return;const max=Math.max(d.cost,Math.min(s.cash,d.cost*5));
+  G.sldRead.biz=v=>{const yr=d.y?v*d.y:0;const rk=d.risk>=.5?'high':d.risk>=.3?'medium':'low';return `<div class="rd"><span>Expected yearly income</span><b>${d.y?'~'+$$(yr):'varies'}</b></div><div class="rd"><span>Per month, roughly</span><b>${d.y?$$(yr/12):'varies'}</b></div><div class="rd"><span>Risk</span><b>${rk}</b></div><div class="rd"><span>Upside / downside</span><b>boom +70% · bad manager −60%</b></div>`;};
+  H().ov(`<div class="modal brief"><div class="eyebrow">Investment</div><h3>${esc(d.n)}</h3>${msg?`<div class="msg">${esc(msg)}</div>`:''}<div class="mut sm">Minimum ${$$(d.cost)}. A bigger stake earns proportionally more, and loses more if it goes wrong.</div>
+   ${G.sldHtml({id:'biz',label:'Amount to invest',min:d.cost,max,value:Math.min(max,d.cost)})}
+   <button class="big" data-a="bizGo" data-k="${k}" ${s.cash<d.cost?'disabled':''}>Invest</button><button class="ghost" data-a="closeOv">Cancel</button></div>`);setTimeout(()=>G.setSld('biz',Math.min(max,d.cost)),0);};
 const prev=G.act2;G.act2=(a,d,el)=>{const s=S();
   switch(a){
+   case 'mDo':if(d.k==='bBuy'){G.bizModal(d.s);return;}break;
+   case 'bizGo':{const r=G.bizBuy(d.k,G.sldVal('biz'));G.save();if(r.ok){H().closeOv();H().render();H().toast(r.m);}else G.bizModal(d.k,r.m);return;}
    case 'ybOpen':G.ybModal(d.k);return;
    case 'ybGo':{const cos=document.getElementById('ybcos');const r=G.ybuy(d.k,G.sldVal('yb'),!!(cos&&cos.checked));G.save();if(r.ok){H().closeOv();H().render();H().toast(r.m);}else G.ybModal(d.k,r.m);return;}
    case 'ybGrowOpen':G.ybGrowModal(+d.i);return;
@@ -199,4 +207,41 @@ const prev=G.act2;G.act2=(a,d,el)=>{const s=S();
    case 'closeOv':H().closeOv();return;
   }
   return prev(a,d,el);};
+})(window.G=window.G||{});
+
+/* ---------- thin-line SVG icons (replace cartoon emoji in nav and action cards) ---------- */
+(function(G){
+'use strict';
+const P={
+ home:'<path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
+ team:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19c.5-3.5 3-5 5.5-5s5 1.5 5.5 5"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14.2c2.4 0 4.2 1.4 4.6 4.3"/>',
+ life:'<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.6-7 10-7 10z"/>',
+ chat:'<path d="M4 6h16v10H10l-4 3v-3H4z"/>',
+ trophy:'<path d="M8 5h8v5a4 4 0 01-8 0z"/><path d="M8 7H5v1.5A3 3 0 008 11"/><path d="M16 7h3v1.5a3 3 0 01-3 2.5"/><path d="M12 14v4"/><path d="M8.5 19h7"/>',
+ me:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.7-4 3.7-6 7-6s6.3 2 7 6"/>',
+ doc:'<path d="M7 4h8l3 3v13H7z"/><path d="M10 11h5M10 15h5"/>',
+ eye:'<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.5"/>',
+ mic:'<rect x="9" y="3.5" width="6" height="10" rx="3"/><path d="M6 11a6 6 0 0012 0M12 17v3.5"/>',
+ people:'<circle cx="9" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.3"/><path d="M3.5 19c.6-3.3 3-5 5.5-5s4.9 1.7 5.5 5"/>',
+ phone:'<path d="M6 4h3l1.5 4-2 1.3a10 10 0 005.2 5.2L15 12.5l4 1.5v3a2 2 0 01-2 2A13 13 0 014 6a2 2 0 012-2z"/>',
+ pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+ build:'<path d="M4 20V9l8-5 8 5v11"/><path d="M4 20h16M9 20v-6h6v6"/>',
+ ticket:'<path d="M3.5 8a2 2 0 002-2h13a2 2 0 002 2v2a2 2 0 000 4v2a2 2 0 00-2 2h-13a2 2 0 00-2-2v-2a2 2 0 000-4z" transform="translate(0 -1)"/><path d="M14 7v10" stroke-dasharray="1.5 2"/>',
+ chart:'<path d="M4 20V5"/><path d="M4 20h16"/><path d="M7 15l4-4 3 3 5-6"/>',
+ brief:'<rect x="3.5" y="8" width="17" height="11" rx="1.5"/><path d="M9 8V6a1 1 0 011-1h4a1 1 0 011 1v2M3.5 13h17"/>',
+ moon:'<path d="M19 14.5A7.5 7.5 0 019.5 5a7.5 7.5 0 109.5 9.5z"/>',
+ video:'<rect x="3.5" y="6" width="12" height="12" rx="1.5"/><path d="M15.5 10.5l5-3v9l-5-3"/>',
+ target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',
+ book:'<path d="M5 5h6a2 2 0 012 2v12a2 2 0 00-2-2H5zM19 5h-6"/><path d="M19 5v12h-6"/>',
+ crown:'<path d="M4 17l-1-9 5 4 4-7 4 7 5-4-1 9z"/><path d="M5 20h14"/>',
+ door:'<path d="M6 20V4h9v16"/><path d="M4 20h16"/><circle cx="12.5" cy="12" r=".8"/>',
+ coin:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.7-1.5-1.5 0-2.6.8-2.6 2 0 3 5.4 1.5 5.4 4.2 0 1.2-1.2 2-2.7 2-1.3 0-2.3-.6-2.8-1.7M12 6.5V8M12 16v1.5"/>',
+ rink:'<rect x="3.5" y="6" width="17" height="12" rx="5"/><path d="M12 6v12"/><circle cx="12" cy="12" r="2"/>',
+ swap:'<path d="M5 8h13l-3-3M19 16H6l3 3"/>',
+ cap:'<path d="M2.5 10L12 5l9.5 5-9.5 5z"/><path d="M6.5 12.5V17c2.5 2 8.5 2 11 0v-4.5"/>',
+ map:'<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/>',
+ dot:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/>'};
+const M={'🏠':'home','🏒':'rink','❤️':'life','🐦':'chat','🏆':'trophy','👤':'me',
+ '🎞️':'video','🔎':'eye','🗣️':'mic','🧳':'brief','⭐':'crown','🎯':'target','🧑‍🏫':'people','📋':'doc','⛸️':'rink','⏱️':'target','🤝':'people','🎙️':'mic','📞':'phone','✍️':'pen','🏗️':'build','🗺️':'map','🎟️':'ticket','📊':'chart','🏟️':'build','🌭':'coin','🧑‍💼':'brief','💼':'brief','👔':'brief','🍸':'people','🛌':'moon','🧭':'map','📺':'video','🎬':'video','🥅':'rink','🔁':'swap','🧊':'rink','🧩':'swap','📨':'doc','🗂️':'doc','🧮':'chart','🙋':'people','📣':'mic','📚':'book','🔭':'eye','🧢':'cap','🍽️':'people','💵':'coin','🎓':'cap','🏛️':'build','👑':'crown','🚪':'door'};
+G.ico=(e,cls)=>{const n=M[e];if(!n)return e;return `<svg class="ico ${cls||''}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;};
 })(window.G=window.G||{});

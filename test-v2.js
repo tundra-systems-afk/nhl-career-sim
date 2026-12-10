@@ -68,7 +68,7 @@ const {chromium}=require('playwright-core');const {execSync}=require('child_proc
    return {z,a,b,c,line0,la,lb,lc,ca,cb,ver:G.VER,meta:document.querySelector('meta[name=version]').content};});
  ok('effortScoreSmoothMonotone',r.z===0&&r.a>0&&r.b>r.a&&r.c>r.b&&r.c<1,r);
  ok('firingRiskFallsWithEffort',r.line0===3&&r.la<r.line0&&r.lb<r.la&&r.lc<r.lb,r);
- ok('version24',r.ver==='2.4'&&r.meta==='2.4',r);
+ ok('version241',r.ver==='2.4.1'&&r.meta==='2.4.1',r);
  r=await ev(()=>{const S=G.S;const g=G.promoGateScore();const below=G.promoOdds(g-0.01,g),at=G.promoOdds(g,g),mid=G.promoOdds((g+1)/2,g),top=G.promoOdds(1,g);return {below,at,mid,top};});
  ok('promoOddsScaleAboveGate',r.below===0&&r.at>0&&r.mid>r.at&&r.top>=r.mid&&r.top<=1,r);
  r=await ev(()=>{const S=G.S;const credit=(mode)=>{S.wa={};S.cd={};S.effS={power:0,career:0,cash:0};S.energy=100;

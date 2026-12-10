@@ -113,7 +113,7 @@ G.finWeek=()=>{const S=G.S;if(!S||S.fired)return;const f=F();G.mktWeek();
   // trust-fund family pressure
   if(f.bg==='trust'&&chance(0.035))G.queueDyn(G.famPressureCard(),null,false);
   // insider tip temptation
-  if(G.stkVal()+S.cash>0.005&&S.phase!=='review'&&chance(0.045))G.queueDyn(G.insiderCard(),null,false);
+  if(S.age>=21&&G.stkVal()+S.cash>0.005&&S.phase!=='review'&&chance(0.045))G.queueDyn(G.insiderCard(),null,false);
   if(f.tipWk&&S.week>=f.tipWk+1)f.tipWk=0;
   f.nwh.push(+G.netWorth().toFixed(4));f.nwh=f.nwh.slice(-30);};
 const nw0=G.nextWeek;G.nextWeek=(...a)=>{const r=nw0(...a);try{G.finWeek();}catch(e){console.error(e);}return r;};
@@ -138,10 +138,10 @@ G.qtyFor=(s,usd)=>usd*1e6/G.S.mkt[s].p;
 G.saveTo=(k,amt)=>{const S=G.S,f=F();amt=+amt;if(amt>0){if(amt>S.cash)return {ok:0,m:'Not enough cash.'};S.cash=r5(S.cash-amt);f[k]=r5(f[k]+amt);return {ok:1,m:`Moved ${G.$(amt)} into ${k==='own'?'your ownership fund':'savings'}.`};}
   const a=Math.min(f[k],-amt);f[k]=r5(f[k]-a);S.cash=r5(S.cash+a);return {ok:1,m:`Withdrew ${G.$(a)}.`};};
 G.ownBuy=()=>{const S=G.S,f=F(),t=G.my(),c=t.val*0.001;if(f.own<c)return {ok:0,m:`A 0.1% slice costs ${G.$(c)}. Fund has ${G.$(f.own)}.`};f.own=r5(f.own-c);S.cash=r5(S.cash+c);const r=G.buyStake();if(!r.ok){S.cash=r5(S.cash-c);f.own=r5(f.own+c);}return r;};
-G.bizBuy=k=>{const S=G.S,f=F(),d=G.BIZ.find(x=>x.k===k);if(!d)return {ok:0,m:'?'};if(!d.need(S))return {ok:0,m:`Locked: needs ${d.needT}.`};if(f.biz.length>=6)return {ok:0,m:'Six businesses is plenty. Sell one first.'};
-  if(f.biz.some(b=>b.k===k))return {ok:0,m:'You already own one. Upgrade it instead.'};const e=pay(d.cost);if(e)return {ok:0,m:e};
-  f.biz.push({k,lvl:1,cost:d.cost,val:r5(d.cost*0.85),mgr:ri(45,75),st:'ok',stw:0,tot:0});if(d.leg)S.legacy+=d.leg;if(d.scout&&S.pros)S.pros.forEach(p=>{if(p.reg==='OHL'||p.reg==='WHL')p.know=Math.min(100,(p.know||0)+10);});
-  G.logRes('Business',`Bought: ${d.n} (${G.$(d.cost)}).`);return {ok:1,m:`You own a ${d.n}. ${G.$(d.cost)} in. Watch the weekly numbers.`};};
+G.bizBuy=(k,amt)=>{const S=G.S,f=F(),d=G.BIZ.find(x=>x.k===k);if(!d)return {ok:0,m:'?'};if(!d.need(S))return {ok:0,m:`Locked: needs ${d.needT}.`};if(f.biz.length>=6)return {ok:0,m:'Six businesses is plenty. Sell one first.'};
+  if(f.biz.some(b=>b.k===k))return {ok:0,m:'You already own one. Upgrade it instead.'};const inv=Math.max(d.cost,Math.min(+amt||d.cost,d.cost*5));const e=pay(inv);if(e)return {ok:0,m:e};
+  f.biz.push({k,lvl:1,cost:inv,val:r5(inv*0.85),mgr:ri(45,75),st:'ok',stw:0,tot:0});if(d.leg)S.legacy+=d.leg;if(d.scout&&S.pros)S.pros.forEach(p=>{if(p.reg==='OHL'||p.reg==='WHL')p.know=Math.min(100,(p.know||0)+10);});
+  G.logRes('Business',`Bought: ${d.n} (${G.$(inv)}).`);return {ok:1,m:`You own a ${d.n}. ${G.$(inv)} in. Watch the weekly numbers.`};};
 G.bizUp=i=>{const S=G.S,b=F().biz[i];if(!b)return {ok:0,m:'?'};if(b.lvl>=3)return {ok:0,m:'Maxed out.'};const c=b.cost*0.6,e=pay(c);if(e)return {ok:0,m:e};b.lvl++;b.cost=r5(b.cost+c);b.val=r5(b.val+c*0.8);return {ok:1,m:`Expanded to level ${b.lvl}. Income up ~50%.`};};
 G.bizMgr=i=>{const S=G.S,b=F().biz[i];if(!b)return {ok:0,m:'?'};const c=Math.max(0.003,b.cost*0.03),e=pay(c);if(e)return {ok:0,m:e};b.mgr=ri(55,88);if(b.st==='bad'){b.st='ok';b.stw=0;}return {ok:1,m:`New manager hired (${G.$(c)} to recruit). Quality ${b.mgr}.`};};
 G.bizSell=i=>{const S=G.S,f=F(),b=f.biz[i];if(!b)return {ok:0,m:'?'};const d=G.BIZ.find(x=>x.k===b.k);const got=r5(b.val*(b.st==='bad'?0.8:b.st==='boom'?1.08:0.95));S.cash=r5(S.cash+got);f.biz.splice(i,1);G.logRes('Business',`Sold the ${d.n} for ${G.$(got)}.`);return {ok:1,m:`Sold the ${d.n} for ${G.$(got)}.`};};
@@ -174,7 +174,7 @@ const ep1=G.effortPools;G.effortPools=id=>{if(id==='endorse'||id==='sidegig')ret
 /* ---------- bonuses at season review ---------- */
 const rv0=G.review;G.review=()=>{const r=rv0();try{const S=G.S,po=S.po||{},pay=R[S.role].pay*(S.job.raise||1);if(r&&r.res!=='fired'&&G.tier()>=2&&S.role!=='owner'&&po.made&&!S.ss.poBonus){S.ss.poBonus=1;const b=r5(pay*(0.03+0.04*(po.won||0)));S.cash=r5(S.cash+b);(r.extra=r.extra||[]).push(`🏆 Playoff bonus: ${G.$(b)}.`);}}catch(e){}return r;};
 /* ---------- cards: insider tip, coin scandal, family pressure ---------- */
-G.TIPSRC=[['A teammate\'s brother-in-law','🍻'],['The owner, three drinks in','👔'],['Your bartender','🍸'],['A business contact','💼'],['A guy in the next stall at the gym','🏋️'],['An agent who owes you one','🕴️']];
+G.TIPSRC=[['A teammate\'s brother-in-law','🤝'],['The owner, at a team function','👔'],['A season-ticket holder','🎟️'],['A business contact','💼'],['A guy in the next stall at the gym','🏋️'],['An agent who owes you one','🕴️']];
 G.insiderCard=()=>{const S=G.S,coin=chance(0.35),x=pick(coin?G.COINS:G.STOCKS.filter(s=>s.s!=='IDX')),src=pick(G.TIPSRC),kind=G.rnd()<0.76?'real':G.rnd()<0.8?'bogus':'setup';
   const up=coin?0.3+G.rnd()*1.2:0.12+G.rnd()*0.45,dn=0.05+G.rnd()*0.3,risk=0.02+G.rnd()*0.06;
   const what=coin?pick(['gets listed on the big exchange Friday','has a celebrity endorsement dropping','is about to be bought by a bank']):pick(['gets bought out Monday','blows out earnings next week','lands a league deal']);

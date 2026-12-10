@@ -266,7 +266,7 @@ const ax0=G.axFor;G.axFor=S=>{let l=ax0(S);
 G.hasPress0=G.hasPress;G.hasPress=()=>{const S=G.S;if(S.role==='heir'&&(S.age<21||!['exec','succ'].includes(G.heirStage())))return false;return G.hasPress0();};
 
 /* romance-gated deck cards + minor sanity on load */
-const el1=G.eligible;G.eligible=c=>{if(c&&G.S.age<18&&G.ROMANCE_CARDS.includes(c.id))return false;if(c&&G.S.age<21&&c.id==='crypto'&&0)return false;return el1(c);};
+const el1=G.eligible;G.eligible=c=>{if(c&&G.S.age<18&&G.ROMANCE_CARDS.includes(c.id))return false;if(c&&G.S.age<18&&c.id==='crypto')return false;return el1(c);};
 const ld=G.load;if(ld)G.load=(...a)=>{const r=ld(...a);try{G.v241ensure(G.S);}catch(e){}return r;};
 
 const nx=G.AX.find(a=>a.id==='network');if(nx){Object.defineProperty(nx,'d',{get:()=>G.S&&G.S.age<18?'League contacts, reporters, community events.':'League contacts, media, events. Might meet someone.',configurable:true});
@@ -305,7 +305,7 @@ G.incomeInfo=()=>{const S=G.S,cpi=((S.eco||{}).cap||1);let label,yr=0;
   return {label,yr,wk:yr/26,side,sideWk:side/26};};
 // heir allowance is paid automatically each week (replaces the weekly-paid role salary of $0.02M for heir? keep role pay as base if higher)
 const wf0=G.weeklyFinance;G.weeklyFinance=()=>{const S=G.S;const before=S.cash;const r=wf0();
-  try{if(S.role==='heir'||S.fired&&!S.quit||S.sab){const paid=S.cash-before;const info=G.incomeInfo();const want=S.phase==='reg'?info.wk:0;
+  try{if(S.role==='heir'||S.fired||S.sab){const paid=S.cash-before;const info=G.incomeInfo();const want=S.phase==='reg'?info.wk:0;
     // replace heir's base pay with stage-scaled allowance; severance/unemployment between jobs
     const base=S.phase==='reg'?G.ROLES[S.role].pay/G.REG*(S.job.raise||1)*0.65:0;
     S.cash=+(S.cash-base+want*0.65).toFixed(5);}}catch(e){console.error(e);}
@@ -428,8 +428,8 @@ G.smallWin=(o)=>{const f=o[1];if(!isFlat(f)||hasCost(f))return false;const [k,v]
 /* tone of an option */
 const optVal=f=>{if(!f||typeof f!=='object')return 0;let v=0;for(const k of PK)if(typeof f[k]==='number')v+=f[k];if(typeof f.st==='number')v-=f.st*0.5;if(typeof f.cash==='number')v+=Math.sign(f.cash)*Math.min(3,Math.abs(f.cash)*300);if(f.fire)v-=15;if(Array.isArray(f.rel))v+=f.rel[1]/4;return v;};
 G.ACT_TONE={stake:3,newPartner:4,heal:2,hotHand:2,scout:2,visaFast:2,goAhl:1,takeJobA:2,insider:2,invest:0,promise:1};
-const TITLE_TONE={'THE OFFER':'small','SALARY ARBITRATION':'small','DIVORCE':'setback','WE NEED TO TALK':'setback','KEY INJURY':'setback','BUDGET TRIM':'setback','MARKET DIP':'small','SCHEDULE CHANGE':'small','TRADE DEADLINE PANIC':'setback','BROKEN PROMISE':'setback','A RIVAL GM CALLS BACK':'small','FRANCHISE FOR SALE':'small','DISOWNED':'setback','COLD STREAK':'setback','TRAVEL DELAY':'setback','COST OVERRUN':'setback','THE OFFER':'good'};
-G.NOTICES=['NEW SEASON ECONOMICS','SIDE CAREER','AMBITION ACHIEVED','A BABY! 👶'];
+const TITLE_TONE={'THE OFFER':'small','SALARY ARBITRATION':'small','DIVORCE':'setback','WE NEED TO TALK':'setback','KEY INJURY':'setback','BUDGET TRIM':'setback','MARKET DIP':'small','SCHEDULE CHANGE':'small','TRADE DEADLINE PANIC':'setback','BROKEN PROMISE':'setback','A RIVAL GM CALLS BACK':'small','FRANCHISE FOR SALE':'small','DISOWNED':'setback','COLD STREAK':'setback','TRAVEL DELAY':'setback','COST OVERRUN':'setback'};
+G.NOTICES=['NEW SEASON ECONOMICS','SIDE CAREER','AMBITION ACHIEVED','A BABY! 👶','SALARY ARBITRATION','OFFER SHEET','TRADE REQUEST','POSTGAME PRESSER','PRESS CONFERENCE','THE OFFER','THE INTERVIEW','THE COUNTER-OFFER','FRANCHISE FOR SALE','GRUMBLING IN THE ROOM','MARGIN CALL'];
 G.toneOf=c=>{if(!c)return 'small';if(c.tone)return c.tone;if(G.NOTICES.includes(c.ti))return c.tone='notice';
   if(TITLE_TONE[c.ti])return c.tone=TITLE_TONE[c.ti];
   const o=c.o||[];if(!o.length)return c.tone='small';
@@ -505,4 +505,32 @@ G.toneBalance=()=>{const S=G.S;if(!S||S.fired||S.over||S.phase==='review')return
 const nw3=G.nextWeek;G.nextWeek=(...a)=>{const r=nw3(...a);try{G.toneBalance();}catch(e){console.error(e);}return r;};
 /* season report of observed tone */
 G.toneSeasonReport=()=>{const S=G.S;const out=[];for(const k in (S.toneCnt||{})){const c=S.toneCnt[k];const t=c.good+c.small+c.setback;if(t)out.push({s:+k,n:t,good:+(c.good/t*100).toFixed(1),small:+(c.small/t*100).toFixed(1),setback:+(c.setback/t*100).toFixed(1),mix:null});}return out;};
+})(window.G=window.G||{});
+/* cost of living scaled to the life stage: parents cover a minor heir, entry-level pay covers entry-level costs */
+(function(G){
+'use strict';
+const lv0=G.living;G.living=()=>{const S=G.S;let v=lv0();
+  if(S.role==='heir'&&!S.disowned&&S.age<18)return +(Math.min(v,0.0002)).toFixed(6);
+  if(S.role==='heir'&&!S.disowned&&S.age<22)return +(Math.min(v,0.0008)).toFixed(6);
+  if(S.role!=='heir'&&G.ROLES[S.role]&&G.ROLES[S.role].tier<=2){const net=G.ROLES[S.role].pay*(S.job.raise||1)/(G.REG||26)*0.65;v=Math.min(v,net*0.8);}
+  return +v.toFixed(6);};
+})(window.G=window.G||{});
+
+/* ---------- quit with nothing lined up; sibling opt-out and share-selling ---------- */
+(function(G){
+'use strict';
+const {ri,pick,chance,cl}=G;
+G.quitJob=()=>{const S=G.S;if(S.age<18||S.role==='heir')return {ok:0,m:'Not available right now.'};if(S.role==='owner')return {ok:0,m:'Owners sell or hand off; they do not resign.'};if(S.fired)return {ok:0,m:'You are already between jobs.'};
+  const rl=S.role;S.quit={role:rl,season:S.season};S.fired={reason:'You resigned',week:S.week,role:rl,tid:S.tid,quit:true};S.sev=0;S.h.rep=Math.max(0,S.h.rep-3);
+  S.web.hist.push({s:S.season,t:`Resigned as ${G.ROLES[rl].t} with nothing lined up`});
+  try{G.makeOffers(true);}catch(e){}
+  return {ok:1,m:'You resigned. No salary until you land something. Check Me → Job offers, or start a side career.'};};
+const tj=G.takeJob;G.takeJob=o=>{const r=tj(o);if(G.S.quit)G.S.quit=null;if(G.S.sev)G.S.sev=0;return r;};
+/* sibling steps out of the line of succession: offers a share sale */
+G.sibSell=(sb)=>{const S=G.S,t=G.my();const pct=sb.stake||ri(3,8);sb.stake=pct;const cost=+(t.val*pct/100*0.9).toFixed(2);
+  G.queueDyn({ti:'FAMILY SHARES',ic:'📄',tx:`${sb.n} isn't interested in running the team and wants to sell a ${pct}% family stake. Price: ${G.$(cost)}, a small discount to value.`,
+   o:[['Buy the stake',{act:'sibBuy',args:{n:sb.n,pct,cost}},''],['Let the family fund take it',{fm:1},'The stake goes to the family trust.'],['Ask them to hold for now',{fm:1},'They agree to wait a year.']]},null,false);};
+Object.assign(G.ACT,{sibBuy:a=>{const S=G.S;if(S.cash<a.cost)return `You need ${G.$(a.cost)}. You have ${G.$(S.cash)}.`;S.cash=+(S.cash-a.cost).toFixed(5);S.stake.tid=S.tid;S.stake.pct=+(S.stake.pct+a.pct).toFixed(2);const sb=(S.fam.sibs||[]).find(x=>x.n===a.n);if(sb){sb.stake=0;sb.sold=true;}return `Bought ${a.n}'s ${a.pct}% for ${G.$(a.cost)}. You now hold ${S.stake.pct}%.`;}});
+const cs3=G.continueSeason;G.continueSeason=(...a)=>{const S=G.S;const before=new Set((S.fam&&S.fam.sibs||[]).filter(x=>x.out).map(x=>x.n));const r=cs3(...a);
+  try{if(S.heir&&S.fam)S.fam.sibs.forEach(sb=>{if(sb.out&&!before.has(sb.n)&&!sb.sold)G.sibSell(sb);});}catch(e){console.error(e);}return r;};
 })(window.G=window.G||{});

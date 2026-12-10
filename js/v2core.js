@@ -220,6 +220,7 @@ G.preseasonClose=()=>{const S=G.S;const ex=S.expiring.map(P).filter(p=>p&&p.tm==
     if(p.age<27){if(p.ovr>=70&&chance(0.25)){const t=pick(S.teams.filter(t=>t.id!==S.tid));const sal=+(G.mkSal(p)*1.25).toFixed(2);
         G.queueDyn({ti:'OFFER SHEET',ic:'📄',tx:`${t.city} signed your RFA ${p.n} (OVR ${p.ovr}) to an offer sheet: ${G.$(sal)} × 5 years. Match it, or take a draft-pick compensation and let him go.`,
           o:[['Match the offer sheet',{act:'sheet',args:{pid:p.id,sal,m:1},lk:2},'Matched. He stays, at a price.'],['Decline: take the compensation pick',{act:'sheet',args:{pid:p.id,sal,tid:t.id,m:0},fn:-2},'He goes. The pick arrives with a bow on it.']]},null,true);}
+      else if(p.ovr<72&&!S.god){const award=+(G.mkSal(p)*0.97).toFixed(2);p.sal=award;p.yrs=1;S.ss.moves&&S.ss.moves.push(`${p.n} re-signed after arbitration (${G.$(award)})`);}
       else{const award=+(G.mkSal(p)*0.97).toFixed(2);G.queueDyn({ti:'SALARY ARBITRATION',ic:'⚖️',tx:`${p.n} (RFA, OVR ${p.ovr}) filed for arbitration. The arbiter awarded ${G.$(award)} for 1 year.`,
           o:[['Accept the award',{act:'arb',args:{pid:p.id,award,ok:1}},'He signs the award. Awkward handshake.'],['Walk away (he becomes a UFA)',{act:'arb',args:{pid:p.id,award,ok:0},lk:-2},'You walked away. Rare. Bold. Cold.']]},null,true);}}
     else{p.tm='fa';p.ask=+(G.mkSal(p)*1.05).toFixed(2);S.players=S.players.filter(x=>x!==p);S.fa.push(p);G.say('sell',{p:p.n});}});};

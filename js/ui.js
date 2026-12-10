@@ -17,7 +17,7 @@ const S=()=>G.S;
 /* ---------- header / nav ---------- */
 function header(){
   const s=S();if(!s){$('#hd').innerHTML='';return;}const t=G.my();
-  $('#hd').innerHTML=`<div class="hl">${G.crest?G.crest(t,36):''}<div><b>${esc(s.name)}</b> <span class="mut">· ${R[s.role].t}${s.flags.interim?' (interim)':''}</span><br><span class="mut sm">${t.city} ${t.nick} · Age ${s.age} · Season ${s.season}${s.ss&&s.ss.godUsed?' <span class="god">God Mode</span>':''}</span></div></div>
+  $('#hd').innerHTML=`<div class="hl">${G.crest?G.crest(t,36):''}<div><b>${esc(s.name)}</b> <span class="mut nw">· ${R[s.role].t}</span><span class="mut role2">${s.flags.interim?' (interim)':''}</span><br><span class="mut sm"><span class="nw">${t.city} ${t.nick}</span> · <span class="nw">Age ${s.age}</span> · <span class="nw">Season ${s.season}</span>${s.ss&&s.ss.godUsed?' <span class="god">God Mode</span>':''}</span></div></div>
    <div class="hr"><b class="gold">${G.$(s.cash)}</b><br><span class="mut sm">${s.phase==='po'?'Playoffs':s.phase==='review'?'Review':'Wk '+s.week+'/'+G.REG} · ⏱️${s.ap||0}</span></div>`;
 }
 const TABS=[['hub','🏠','Hub'],['trade','🏒','Team'],['life','❤️','Life'],['chirp','🐦','Chirp'],['league','🏆','League'],['me','👤','Me']];
@@ -133,7 +133,7 @@ function me(){
   <section class="panel"><h3>Team books (per year)</h3><div class="kv"><span>Gate</span><b>${G.$(l.gate)}</b></div><div class="kv"><span>TV (${t.tv.type})</span><b>${G.$(l.tv)}</b></div><div class="kv"><span>Sponsors</span><b>${G.$(l.sp)}</b></div><div class="kv"><span>Concessions (beer ${'$'+t.arena.beer})</span><b>${G.$(l.conc)}</b></div><div class="kv"><span>Payroll + opex + ops budget</span><b>-${G.$(l.pay+l.opex+(l.bud||0)+(l.debt||0))}</b></div><div class="kv"><span>Season profit so far</span><b class="${t.profit>=0?'g':'r'}">${G.$(t.profit)}</b></div></section>
   ${G.v2me?G.v2me():''}${G.v2cap?G.v2cap():''}
   <section class="panel"><h3>History</h3>${hist}</section>
-  <section class="panel"><h3>Settings</h3><label class="chk"><input type="checkbox" data-a="godToggle" ${s.god?'checked':''}> God Mode (editor; marks this season)</label>${s.god?'<button class="big2" data-a="godOpen">Open God Mode editor</button>':''}<div class="row"><button class="ghost2" data-a="newgame">New game</button><button class="ghost2" data-a="retire">Retire</button></div></section>`;}
+  <section class="panel"><h3>Settings</h3><div class="kv"><span>Text size</span></div><div class="tss">${[['n','Normal'],['l','Large'],['xl','Extra Large']].map(([k,l])=>`<button class="${G.textSize()===k?'on':''}" data-a="tsize" data-k="${k}">${l}</button>`).join('')}</div><label class="chk"><input type="checkbox" data-a="godToggle" ${s.god?'checked':''}> God Mode (editor; marks this season)</label>${s.god?'<button class="big2" data-a="godOpen">Open God Mode editor</button>':''}<div class="row"><button class="ghost2" data-a="newgame">New game</button><button class="ghost2" data-a="retire">Retire</button></div></section>`;}
 
 /* ---------- start screen ---------- */
 const LV=[['videoCoach','Grind start. Film, hustle, free coffee. Pitch trades.'],['scout','Grind start. Airports and bad arenas. Pitch trades.'],['asstCoach','Mid-level coach. Bench at your back.'],['headCoach','The big whistle. Coach-track.'],['agm','Front office. Smart trades, owner trust. Pitch trades.'],['gm','Full trade powers. Harder: owner starts low.'],['heir','Born into it: the owner\'s kid. Cards and nepotism.'],['owner','Majority owner (51%), bought with leverage. Budgets, arena, hire/fire the GM.']];
@@ -246,6 +246,7 @@ function act(a,d,el){
   case 'newgame':if(!s||s.over||s.phase==='review'||confirm('Start a new career? Current save will be replaced.')){G.clear();G.hasSave=false;closeOv();render();}break;
   case 'close':closeOv();render();break;
   case 'godOpen':godOpen();if(G.navPush)G.navPush();break;
+  case 'tsize':G.setTextSize(d.k);render();break;
   default:if(G.act2)G.act2(a,d,el);break;
   case 'godTeam':{godMark();G.S.teams[+$('#gt').value].adj+=+$('#gtv').value;toast('Rating adjusted.');break;}
   case 'godStand':{godMark();const t=G.S.teams[+$('#gs').value];t.w=+$('#gsw').value;t.l=+$('#gsl').value;t.otl=+$('#gso').value;toast('Record set.');break;}

@@ -92,9 +92,9 @@ function linesV(){const s=S(),can=G.canLines(),L=G.lineup(s.tid),pool=G.active(s
   const sel=(slot,cur,f)=>`<select data-a2="lineSet" data-slot="${slot}" ${can?'':'disabled'}>${cur?'':'<option>—</option>'}${opt(cur,f)}</select>`;
   const sk=p=>p.pos!=='G',st=n=>'★'.repeat(Math.round(n*3))+'☆'.repeat(3-Math.round(n*3));
   return `<section class="panel noswipe"><h3>Lines ${can?'':'<span class="mut sm">(set by the head coach)</span>'}</h3><div class="mut sm">Team rating ${G.trat(s.tid).toFixed(1)} · chemistry grows each week a line stays together (★).</div>
-   ${L.F.map((l,i)=>`<div class="lrow"><b>L${i+1}</b>${l.map((id,k)=>sel(`F.${i}.${k}`,id,sk)).join('')}<span class="chem">${st(G.lineChem(l))}</span></div>`).join('')}
-   ${L.D.map((l,i)=>`<div class="lrow"><b>D${i+1}</b>${l.map((id,k)=>sel(`D.${i}.${k}`,id,sk)).join('')}<span class="chem">${st(G.lineChem(l))}</span></div>`).join('')}
-   <div class="lrow"><b>G</b>${sel('G.0.0',L.G[0],p=>p.pos==='G')}${sel('G.1.0',L.G[1],p=>p.pos==='G')}</div>
+   ${L.F.map((l,i)=>`<div class="lrow"><b>L${i+1}</b><span class="chem">${st(G.lineChem(l))}</span>${l.map((id,k)=>sel(`F.${i}.${k}`,id,sk)).join('')}</div>`).join('')}
+   ${L.D.map((l,i)=>`<div class="lrow"><b>D${i+1}</b><span class="chem">${st(G.lineChem(l))}</span>${l.map((id,k)=>sel(`D.${i}.${k}`,id,sk)).join('')}</div>`).join('')}
+   <div class="lrow g"><b>G</b><span class="chem"></span>${sel('G.0.0',L.G[0],p=>p.pos==='G')}${sel('G.1.0',L.G[1],p=>p.pos==='G')}</div>
    <label class="gf">Goalie usage<select data-a2="gRot" ${can?'':'disabled'}><option value="ride" ${s.gRot==='ride'?'selected':''}>Ride the starter (fatigue builds)</option><option value="rotate" ${s.gRot==='rotate'?'selected':''}>Rotate: backup starts 1 of 3</option></select></label>
    ${can?'<button class="big2 ghost2" data-a="linesAuto">Auto-build lines by rating</button>':''}</section>`;}
 function farmV(){const s=S(),o=G.org(s.tid),ahl=s.ss.ahl;return ['AHL','ECHL','JR'].map(lv=>{const r=o.filter(p=>p.lvl===lv).sort((a,b)=>b.pot-a.pot);
@@ -239,3 +239,8 @@ document.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.client
       setTimeout(()=>{if(el.classList.contains('dcard'))G.act('swipe',{k:dx>0?'like':'pass'});else G.act('opt',{i:dx<0?'0':'1'});},170);}else{el.style.transform='';el.classList.remove('sl0','sr0');}return;}
   if(Math.abs(dx)>70&&Math.abs(dy)<45&&Date.now()-t0<650){if(sx<28||sx>window.innerWidth-28)return;if(!G.S||document.querySelector('#ov.show'))return;if(tg&&tg.closest&&tg.closest('.seg,.noswipe,input,select,.tbl'))return;G.swipeTab(dx<0?1:-1);}},{passive:true});
 })(window.G=window.G||{});
+
+/* ---------- v2.1 text size ---------- */
+G.textSize=()=>{try{return localStorage.getItem('nhlsim_ts')||'n';}catch(e){return 'n';}};
+G.setTextSize=k=>{k=['n','l','xl'].includes(k)?k:'n';try{localStorage.setItem('nhlsim_ts',k);}catch(e){}document.documentElement.dataset.ts=k;};
+G.setTextSize(G.textSize());

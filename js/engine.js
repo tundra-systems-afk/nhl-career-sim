@@ -350,7 +350,7 @@ G.doFree=id=>{
   const S=G.S,f=G.FREE.find(x=>x.id===id),cost=G.freeCost(f);
   if(S.cash<cost)return {ok:0,m:`That costs ${G.$(cost)}. You have ${G.$(S.cash)}.`};
   const wn=(S.wa&&S.wa['free:'+id])||0,dm=G.dimF?G.dimF(wn)*(S.energy<f.en?0.6:1):1;
-  S.free=(S.free||0)+1;S.energy=Math.max(0,S.energy-f.en*(1+0.4*wn));if(S.wa)S.wa['free:'+id]=wn+1;G.resetD();S.cash=+(S.cash-cost).toFixed(5);
+  G.addEffort&&G.addEffort('free',0.5*dm);S.free=(S.free||0)+1;S.energy=Math.max(0,S.energy-f.en*(1+0.4*wn));if(S.wa)S.wa['free:'+id]=wn+1;G.resetD();S.cash=+(S.cash-cost).toFixed(5);
   const fx=Object.assign({},f.fx);G._dm=dm;G.fx(fx);G._dm=1;if(wn>=2)G.fx({st:2});
   const c=S.contacts.find(c=>c.k===f.ct);if(c)c.rel=cl(c.rel+Math.max(1,Math.round(8*dm)),0,100);
   if(f.id==='gala'){const r=S.contacts.find(c=>c.k==='reporter');if(r)r.rel=cl(r.rel+4,0,100);}

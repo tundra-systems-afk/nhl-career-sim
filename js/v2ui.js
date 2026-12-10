@@ -165,7 +165,7 @@ G.recapHtml=rv=>{const r=rv.recap;if(!r)return '';const dm=G.KEYS.map(k=>{const 
 /* ---------- God Mode extras ---------- */
 G.godExtra=()=>{const s=S(),sl=(k,l,v,st)=>`<label class="gf">${l}<input type="number" data-g="${k}" value="${v}" step="${st||1}"></label>`,p=G.partner();
   return `<h4>v2 systems</h4><div class="g2">${sl('st.pp','Power play',s.st.pp)}${sl('st.pk','Penalty kill',s.st.pk)}${sl('biz.tix','Avg ticket $',s.biz.tix)}${sl('budTot','Ops budget $M',s.budTot)}${sl('group.pct','Investor group %',s.group.pct,0.5)}${sl('group.capital','Group capital $M',s.group.capital,1)}${sl('debt','Personal debt $M',s.debt,1)}${sl('vc.tape','Tape bank',s.vc.tape)}${p?sl('partner.rel','Partner relationship',Math.round(p.rel)):''}</div>
-   <div class="row wrap">${[['reveal','Reveal all prospects'],['mor','Max morale'],['heal','Heal everyone'],['cool','Clear hot seat + notice'],['ctrl','Give me 51% control'],['meet','Meet someone'],['ap','Clear cooldowns'],['obj','Complete objectives']].map(([k,l])=>`<button class="sm2" data-a="godV2" data-k="${k}">${l}</button>`).join('')}</div>`;};
+   <div class="row wrap">${[['reveal','Reveal all prospects'],['mor','Max morale'],['heal','Heal everyone'],['cool','Clear hot seat + notice'],['ctrl','Give me 51% control'],['meet','Meet someone'],['ap','Clear cooldowns'],['obj','Complete objectives'],['eff','Max effort score'],['eff0','Reset effort']].map(([k,l])=>`<button class="sm2" data-a="godV2" data-k="${k}">${l}</button>`).join('')}</div>`;};
 G.godSet2=(k,v)=>{const s=S();if(k==='partner.rel'){const p=G.partner();if(p)p.rel=Math.max(0,Math.min(100,v));return true;}if(k==='group.pct'){s.group.tid=s.tid;s.group.pct=v;G.my().ct.grp=v;G.checkControl();return true;}return false;};
 
 /* ---------- actions ---------- */
@@ -209,7 +209,7 @@ G.act2=(a,d,el)=>{const s=S();
   case 'godV2':{s.god=true;s.ss.godUsed=true;const k=d.k;
     if(k==='reveal')s.pros.forEach(p=>p.know=100);if(k==='mor')G.org(s.tid).forEach(p=>p.mor=100);if(k==='heal')G.org(s.tid).forEach(p=>{p.inj=0;p.ltir=false;});
     if(k==='cool'){s.hot=false;s.notice=false;s.warn={};}if(k==='ctrl'){s.stake.tid=s.tid;s.stake.pct=Math.max(s.stake.pct,51);G.my().ct.you=s.stake.pct;G.checkControl();}
-    if(k==='meet'){if(G.partner())toast('Already taken.');else{G.meet('god');}}if(k==='ap'){s.cd={};s.wa={};}if(k==='obj')s.godObj=true;toast('God Mode: done.');if(k==='ctrl'){closeOv();pump();}return;}
+    if(k==='meet'){if(G.partner())toast('Already taken.');else{G.meet('god');}}if(k==='ap'){s.cd={};s.wa={};}if(k==='obj')s.godObj=true;if(k==='eff'){s.effS={power:600,career:600,cash:600};}if(k==='eff0'){s.effS={power:0,career:0,cash:0};}toast('God Mode: done.');if(k==='ctrl'){closeOv();pump();}return;}
   }};
 G.change2=(el)=>{const a=el.dataset.a2,s=S();if(!a)return false;
   if(a==='lineSet'){G.setLine(el.dataset.slot,el.value);render();}else if(a==='gRot'){s.gRot=el.value;render();}

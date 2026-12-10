@@ -59,7 +59,7 @@ G.v2ensure=S=>{
     if(!t.ct.grp)t.ct.grp=0;
     if(G.roster(t.id).length<20){const mu=avg(G.roster(t.id).map(p=>p.ovr))||66;const core=G.roster(t.id).slice();const add=G.fillTeam(t,mu);
       if(S.v===1){const coreSum=core.reduce((a,p)=>a+p.sal,0);G.scalePay(t.id,Math.min(86,coreSum+38),add);}else G.scalePay(t.id,ri(74,85)); }});
-  S.wa=S.wa||{};S.cd=S.cd||{};S.tk=S.tk||0;delete S.ap;delete S.apMax;
+  S.wa=S.wa||{};S.cd=S.cd||{};S.tk=S.tk||0;S.effS=S.effS||{power:0,career:0,cash:0};delete S.ap;delete S.apMax;
   S.alog=S.alog||[];S.dead=S.dead||[];S.promises=S.promises||[];S.expiring=S.expiring||[];S.bow=S.bow||[];
   S.st=S.st||{pp:50,pk:50};S.prac=S.prac||'normal';S.tac=S.tac||'bal';S.gRot=S.gRot||'ride';S.chem=S.chem||{};
   S.vc=S.vc||{tape:0,tend:null,adopt:0,cr:50};
@@ -325,7 +325,7 @@ G.objEval=o=>{const S=G.S,t=G.my(),po=S.po||{},gp=t.w+t.l+t.otl,pts=gp?G.pts(t)/
    case 'brand':return {part:cl((S.m.fans-45)/15,0,1),txt:Math.round(S.m.fans)};case 'fam':return {part:cl((S.m.owner-30)/20,0,1),txt:Math.round(S.m.owner)};
    case 'ext':return {part:cl(S.ss.ext||0,0,1),txt:`${S.ss.ext||0}/1`};}return {part:0.5,txt:''};};
 G.objGrade=()=>{const S=G.S,W={Critical:3,High:2,Medium:1};let s=0,w=0;const rows=(S.obj||[]).map(o=>{const e=G.objEval(o);if(S.godObj)e.part=1;s+=W[o.imp]*e.part;w+=W[o.imp];return Object.assign({},o,e);});
-  const sc=w?s/w:0.5;return {score:sc,letter:sc>=0.92?'A':sc>=0.78?'B':sc>=0.58?'C':sc>=0.38?'D':'F',rows};};
+  let sc=w?s/w:0.5;const obj=sc,eff=G.effScore?G.effScore():0;sc=cl(G.GRADE_OBJ*obj+G.GRADE_EFF*eff,0,1);return {score:sc,obj:+obj.toFixed(3),eff:+eff.toFixed(3),letter:sc>=0.95?'A+':sc>=0.87?'A':sc>=0.82?'A-':sc>=0.76?'B+':sc>=0.68?'B':sc>=0.60?'B-':sc>=0.50?'C':sc>=0.38?'D':'F',rows};};
 
 /* ---------- owner path: control, investor group, blocks ---------- */
 G.control=()=>{const S=G.S;let c=(S.stake.tid===S.tid?S.stake.pct:0)+(S.group&&S.group.tid===S.tid?S.group.pct:0)+(S.trust&&S.trust.tid===S.tid&&S.m.family>=55?S.trust.pct:0);return +c.toFixed(2);};
@@ -360,11 +360,11 @@ G.gmCands=()=>{const S=G.S;if(S.gmc&&S.gmc.wk===S.week&&S.gmc.season===S.season)
 G.checkMeters=()=>{const S=G.S;if(!S||S.fired||S.checking)return;S.checking=true;const m=S.m,Rr=R[S.role],w=S.warn=S.warn||{};const rec=(S.ss&&S.ss.recent)||[];const rp=rec.length?avg(rec):0.5;
   const ownerRole=S.role==='owner';
   if(m.owner<=15&&!ownerRole){if(w.owner==null||S.week-w.owner>6||S.week<w.owner){w.owner=S.week;S.hot=true;m.owner=Math.max(m.owner,10);G.queueDyn(G.ownerTalkCard(),null,true);G.say('streakL',{num:Math.max(3,-(S.ss&&S.ss.streak||0))});G.buzz([40,30,40]);}
-    else if(m.owner<=3&&S.week-w.owner>=3&&rp<0.45){m.owner=30;G.fire('After the warning talk, nothing changed. The owner made the call himself.');}
+    else if(m.owner<=(G.fireLine?G.fireLine():3)&&S.week-w.owner>=3&&rp<0.45){m.owner=30;G.fire('After the warning talk, nothing changed. The owner made the call himself.');}
     else m.owner=Math.max(m.owner,4);}
   else if(m.owner<=0&&ownerRole){m.owner=25;G.queueDyn({ti:'PARTNER REVOLT',ic:'🏛️',tx:'Your minority partners want a meeting. With lawyers. They want a say, or a buyout.',o:[['Give them a board seat',{ow:12,act:'partnerSeat'},'They get a seat, and an opinion on everything.'],['Buy them quiet (team cash)',{ow:8,tc:-6},'Money talks. They stop.']]},null,true);}
   if(m.locker<=12&&Rr.tr==='c'){if(w.locker==null||S.week-w.locker>6||S.week<w.locker){w.locker=S.week;m.locker=Math.max(m.locker,10);G.queueDyn(G.lockerCard(),null,true);}
-    else if(m.locker<=3&&S.week-w.locker>=3){m.locker=30;G.fire('The room tuned you out, even after the players-only meeting. Management sided with the players.');}
+    else if(m.locker<=(G.fireLine?G.fireLine():3)&&S.week-w.locker>=3){m.locker=30;G.fire('The room tuned you out, even after the players-only meeting. Management sided with the players.');}
     else m.locker=Math.max(m.locker,4);}
   else if(m.locker<=0){m.locker=25;S.mods.push({v:-2,w:3});G.info('ROOM IN REVOLT','Players held a closed-door meeting about "leadership." Team rating -2 for 3 weeks.','🔥');}
   if(m.fans<=0){m.fans=20;m.owner=Math.max(1,m.owner-8);G.info('FANS REVOLT','Fans threw waffles. A lot of waffles. Owner meter -8.','🔥');}
@@ -438,14 +438,27 @@ G.continueSeason=()=>{const S=G.S;G.v2ensure(S);const rev=S.rev;
   if(S.expiring.length&&G.canRoster())S.alog.unshift({w:0,t:'Off-season',m:`${S.expiring.length} contract(s) expiring. Re-sign them in preseason (week 0) or they hit RFA/UFA when the season starts.`});};
 const rv1=G.review;
 G.review=()=>{const S=G.S;if(S.rev&&S.rev.season===S.season)return S.rev;G.v2ensure(S);if(!S.dr||!S.dr.done)G.autoDraft();
-  const grade=G.objGrade();const r=rv1();const prev=S.bow||[];const bow=prev.length?0.6*r.stats.boss+0.4*avg(prev.slice(-3)):r.stats.boss;const adj=Math.round(bow+(grade.score-0.5)*20);
+  const grade=G.objGrade();const r=rv1();
+  {const es0=G.careerScore?G.careerScore():0,gate=G.promoGateScore?G.promoGateScore():0;
+    if(r.res==='promoted'&&!['president','owner','heir'].includes(S.role)){
+      const p=G.promoOdds?G.promoOdds(es0,gate):1;r.promoOdds=+p.toFixed(2);
+      if(es0<gate){r.res='kept';r.txt='Good year, but the front office wants to see more of your work over time before moving you up. You\'re kept on with a raise.';r.extra=(r.extra||[]).concat(['📈 Promotion depends on effort: put in the hours this season.']);}
+      else if(!chance(p)){r.res='kept';r.txt=`Strong year. The promotion was close (${Math.round(p*100)}% odds) but went to someone else this time. More visible work raises those odds.`;r.extra=(r.extra||[]).concat([`📈 Promotion odds: ${Math.round(p*100)}% (rise with effort).`]);}
+      else r.extra=(r.extra||[]).concat([`📈 Promotion odds: ${Math.round(p*100)}% (effort helped).`]);
+    }}
+
+  const prev=S.bow||[];const bow=prev.length?0.6*r.stats.boss+0.4*avg(prev.slice(-3)):r.stats.boss;let adj=Math.round(bow+(grade.score-0.5)*20);const effortNow=G.careerScore?G.careerScore():0;adj+=Math.round(G.EFF_BOW*effortNow);
   const floor=G.tier()<=1?22:G.tier()<=3?30:36;r.grade=grade;r.bow=adj;
-  if(r.res==='promoted'&&G.tier()<=2&&S.role!=='heir'){const rn=R[S.role].t;let c=0;for(let i=S.seasonHist.length-1;i>=0&&S.seasonHist[i].role===rn;i--)c++;
-    if(c<2){r.res='kept';r.txt='Good year, but the front office wants to see a second season before moving you up. You\'re kept on with a raise. Stay the course.';r.extra=(r.extra||[]);r.extra.push('📈 Promotion pace: low rungs take about two seasons.');}}
+  {const cg=G.effGain('career'),cashB=G.effGain('cash');S.effBonus=+cashB.toFixed(3);
+    if(cashB>0){const pay=R[S.role].pay*(S.job.raise||1);const bonus=+(pay*cashB).toFixed(4);S.cash=+(S.cash+bonus).toFixed(4);r.extra=(r.extra||[]);r.extra.push(`💼 Effort bonus: ${G.$(bonus)} (${Math.round(cashB*100)}% of salary) for the work you put in.`);}
+    const netG=+(G.NET_GAIN*effortNow).toFixed(2);if(netG>0){S.h.rep=cl(S.h.rep+netG,0,100);S.h.conn=cl(S.h.conn+netG,0,100);r.extra=(r.extra||[]);r.extra.push(`🌐 Reputation and network +${netG} from the work you put in (carries forward).`);}
+    r.effort={power:+G.effGain('power').toFixed(2),career:+cg.toFixed(1),cashB:+cashB.toFixed(2),score:+effortNow.toFixed(3),total:+(S.effTotal||0).toFixed(1)};
+    S.effS={power:0,career:0,cash:0};S.effTotal=0;}
   r.lines.push({t:`Board objectives grade: ${grade.letter} (${Math.round(grade.score*100)}%)`,ok:grade.score>=0.5});
   if(r.res==='fired'&&S.role==='owner'){S.fired=null;r.res='kept';r.txt='Owners don\'t get fired. But the partners grumbled all through the board meeting.';G.fx({ow:-5});}
+  else if(r.res==='fired'&&effortNow>0&&S.role!=='heir'){S.fired=null;r.res='kept';S.notice=true;r.txt=`On notice. The season fell short, but the work you put in (effort ${Math.round(effortNow*100)}%) bought you one more year. Hit your objectives or you're done.`;r.extra=(r.extra||[]);r.extra.push('⚠️ ON NOTICE: next season\'s review is a must-pass.');G.makeOffers(true);}
   else if(r.res==='fired'){if(!S.notice&&adj>=floor-14){S.fired=null;r.res='kept';S.notice=true;r.txt=`On notice. The season fell short, but your body of work (${adj}) bought you one more year. Hit your objectives or you're done.`;r.extra.push('⚠️ ON NOTICE: next season\'s review is a must-pass.');G.makeOffers(true);}}
-  else if(r.res==='kept'&&S.notice&&grade.score<0.35&&adj<floor+6&&S.role!=='owner'&&S.role!=='heir'){r.res='fired';r.txt='Second strike. You were on notice and the objectives weren\'t met.';S.fired={reason:r.txt,role:S.role,tid:S.tid,week:S.week,season:true};G.makeOffers(true);}
+  else if(r.res==='kept'&&S.notice&&grade.score<0.35&&adj<floor+6&&effortNow<G.EFF_NOTICE_SAFE&&S.role!=='owner'&&S.role!=='heir'){r.res='fired';r.txt='Second strike. You were on notice and the objectives weren\'t met.';S.fired={reason:r.txt,role:S.role,tid:S.tid,week:S.week,season:true};G.makeOffers(true);}
   else if(r.res!=='fired'&&(grade.score>=0.6||r.res==='promoted')){if(S.notice)r.extra.push('✅ Off notice. You answered the bell.');S.notice=false;}
   const h=S.seasonHist[S.seasonHist.length-1];if(h&&h.season===S.season)h.res=r.res;
   S.bow=prev.concat([r.stats.boss]).slice(-5);r.recap=G.recapData();
@@ -476,6 +489,7 @@ Object.assign(A,{
  gcall:a=>{const S=G.S;if(!S.lines||S.linesTid!==S.tid){S.lines=G.lineup(S.tid);S.linesTid=S.tid;}const L=S.lines;const g0=P(L.G[0]),g1=P(L.G[1]);
   if(a.k===0){if(g0)g0.mor=cl(g0.mor+8,0,100);if(g1)g1.mor=cl(g1.mor-8,0,100);S.gRot='ride';}else if(a.k===1){L.G=[L.G[1],L.G[0]];if(g0)g0.mor=cl(g0.mor-18,0,100);if(g1)g1.mor=cl(g1.mor+12,0,100);S.gRot='ride';}else{S.gRot='rotate';[g0,g1].forEach(g=>g&&(g.mor=cl(g.mor-3,0,100)));}return '';},
  tendOK:()=>{G.S.vc.cr=cl(G.S.vc.cr+5,0,100);return '';}});
+
 
 /* ---------- press conference (queued card sequence) ---------- */
 G.pressConf=(ctx,auto)=>{const S=G.S,t=G.my(),r=G.roster(S.tid).sort((a,b)=>b.ovr-a.ovr),star=r[0]?r[0].n:'your star';const qs=[];
@@ -515,9 +529,10 @@ AX({id:'tactics',ic:'⏱️',t:'Timeouts & goalie pull',d:'How you manage late, 
   run:k=>{G.S.tac=k;return `Late-game style: ${k==='agg'?'aggressive':k==='con'?'conservative':'balanced'}.`;}});
 AX({id:'meeting',ic:'🤝',t:'Player meeting',d:'Talk to a player, or make a promise.',ap:1,en:5,ok:role('asstCoach','headCoach','ahlCoach','agm','gm'),
   pick:()=>{const S=G.S,out=[];myPlayers().forEach(p=>{if(p.mor<60)out.push({k:p.id+'|talk',l:`🗣️ Talk with ${p.n}`,s:`morale ${Math.round(p.mor)} · ${p.pos} ${p.ovr}`});});
-    myPlayers().slice(0,14).forEach(p=>{const k=p.pos==='G'?'starter':p.pos==='D'?'top4':'top6';if(!S.promises.some(x=>x.pid===p.id&&!x.done))out.push({k:p.id+'|'+k,l:`🤞 Promise ${p.n} ${k==='top6'?'a top-six role':k==='top4'?'top-four minutes':'the net'}`,s:'+20 morale; broken = -25 and a locker hit'});});
+    myPlayers().slice(0,14).forEach(p=>{const k=p.pos==='G'?'starter':p.pos==='D'?'top4':'top6';if(!S.promises.some(x=>x.pid===p.id&&!x.done)&&(S.promises.filter(x=>!x.done&&x.k!=='extend').length<(G.PROMISE_MAX||2)))out.push({k:p.id+'|'+k,l:`🤞 Promise ${p.n} ${k==='top6'?'a top-six role':k==='top4'?'top-four minutes':'the net'}`,s:'+20 morale; broken = -25 and a locker hit'});});
     if(S.role!=='asstCoach'&&S.role!=='ahlCoach'){const c=myPlayers()[0];if(c&&S.capt!==c.id)out.push({k:c.id+'|captain',l:`🅲 Name ${c.n} captain`,s:'Big morale + locker boost'});}return out.slice(0,18);},
   run:k=>{const S=G.S,[id,kind]=k.split('|'),p=P(id);if(!p)return {fail:1,m:'Gone.'};if(kind==='talk'){p.mor=cl(p.mor+ri(5,10),0,100);return `Good talk with ${p.n}. Morale ${Math.round(p.mor)}.`;}
+    if(kind!=='talk'&&kind!=='captain'&&S.promises.filter(x=>!x.done&&x.k!=='extend').length>=(G.PROMISE_MAX||2))return {fail:1,m:`You already have ${G.PROMISE_MAX||2} open promises. Keep those before making more.`};
     if(kind==='captain'){S.capt=p.id;p.mor=cl(p.mor+12,0,100);G.fx({lk:3});return `${p.n} wears the C.`;}A.promise({pid:id,k:kind});return `Promise made to ${p.n}. Keep it.`;}});
 AX({id:'press',ic:'🎙️',t:'Press conference',d:'Answers move Media, Fans and the room.',ap:1,en:6,ok:S=>G.tier()>=2||S.role==='heir',run:()=>G.pressConf()});
 AX({id:'callGM',ic:'📞',t:'Call a GM',d:'Player-for-player frameworks. Talks can leak.',ap:1,en:6,ok:S=>['gm','president','agm','dirScout','owner'].includes(S.role)&&S.phase==='reg'&&S.week<=G.DEADLINE,
@@ -548,9 +563,9 @@ AX({id:'investors',ic:'💼',t:'Pitch investors',d:'Raise capital for a control 
 AX({id:'pitchOwner',ic:'👔',t:'Pitch the owner',d:'Ask for budget, a raise, or present a plan.',ap:1,en:6,ok:S=>S.role!=='owner',
   pick:()=>{const S=G.S,o=[{k:'budget',l:'Ask for more team budget',s:'Owner ≥ 55 helps'},{k:'raise',l:'Ask for a raise',s:'Needs strong standing'},{k:'plan',l:'Present your plan',s:'Owner +, best when you\'re on the hot seat (once per 4 weeks)'}];if(G.tier()>=4||S.heir)o.push({k:'block',l:'Ask to buy a block of shares',s:'Opens the owner\'s cap table to you'});return o;},
   run:k=>{const S=G.S;if(k==='plan'){if(S.planWk!=null&&S.week-S.planWk<4&&S.planWk<=S.week)return {fail:1,m:'You pitched a plan recently. Show results first.'};S.planWk=S.week;G.fx({ow:S.hot?7:4,st:2});if(S.hot)S.hot=false;return 'He listened. "OK. I see it." Owner trust up.';}
-    if(k==='budget'){if(chance(S.m.owner/120)){G.fx({tc:2});return 'He signs off: +$2M team budget.';}G.fx({ow:-2});return '"We already spend too much." Owner -2.';}
-    if(k==='raise'){if(S.m.owner>=65&&S.h.perf>=58&&chance(0.6)){S.job.raise=(S.job.raise||1)*1.1;return 'Raise approved: +10%.';}G.fx({ow:-3});return 'Raise denied. Owner -3. Awkward elevator ride.';}
-    if(k==='block'){const t=G.my();if(S.m.owner>=60||S.heir){t.sellW=Math.max(t.sellW,40);G.fx({cn:2});return 'He\'s open to selling you a real block. See Me → Cap table.';}G.fx({ow:-2});return '"Earn my trust first." Owner -2.';}}});
+    if(k==='budget'){if(chance(S.m.owner/120)){G.fx({tc:2});return 'He signs off: +$2M team budget.';}G.fx({ow:-0.5});return '"We already spend too much." Owner dips slightly.';}
+    if(k==='raise'){if(S.m.owner>=65&&S.h.perf>=58&&chance(0.6)){S.job.raise=(S.job.raise||1)*1.1;return 'Raise approved: +10%.';}G.fx({ow:-0.5});return 'Raise denied. Owner dips slightly. Awkward elevator ride.';}
+    if(k==='block'){const t=G.my();if(S.m.owner>=60||S.heir){t.sellW=Math.max(t.sellW,40);G.fx({cn:2});return 'He\'s open to selling you a real block. See Me → Cap table.';}G.fx({ow:-0.5});return '"Earn my trust first." Owner dips slightly.';}}});
 AX({id:'network',ic:'🍸',t:'Network',d:'League contacts, media, events. Might meet someone.',ap:1,en:12,ok:()=>true,
   pick:()=>[['league','League contacts','+connections, warm up a rival GM'],['media','Coffee with reporters','+media, reporter trust'],['event','Charity event / team gala','+fans, meet people']].map(([k,l,s])=>({k,l,s})),
   run:k=>{const S=G.S;if(k==='league'){const t=pick(S.teams.filter(x=>x.id!==S.tid));G.rel(t.id,5);G.fx({cn:3});return `Drinks with ${t.gm} (${t.ab}). Relation +5, connections up.`;}

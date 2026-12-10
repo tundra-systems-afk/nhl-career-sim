@@ -1,4 +1,4 @@
-const V='ladder-v2.2',F=['./','index.html','style.css?v=22','js/data.js?v=22','js/v2data.js?v=22','js/engine.js?v=22','js/cards.js?v=22','js/career.js?v=22','js/v2core.js?v=22','js/v2cards.js?v=22','js/v2life.js?v=22','js/v2sandbox.js?v=22','js/ui.js?v=22','js/v2ui.js?v=22','manifest.webmanifest','icon.svg'];
+const V='ladder-v2.3',F=['./','index.html','style.css?v=23','js/data.js?v=23','js/v2data.js?v=23','js/engine.js?v=23','js/cards.js?v=23','js/career.js?v=23','js/v2core.js?v=23','js/v2cards.js?v=23','js/v2life.js?v=23','js/v2sandbox.js?v=23','js/ui.js?v=23','js/v2ui.js?v=23','manifest.webmanifest','icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(ch=>ch.put(e.request,c));return r;}).catch(()=>caches.match(e.request)));});

@@ -62,6 +62,25 @@ const {chromium}=require('playwright-core');const {execSync}=require('child_proc
  ok('migrateV21',r.has&&r.ap===undefined&&r.wa==='object'&&r.cd==='object',r);
  // 5 god mode v2 fields
  r=await ev(()=>{G.S.god=true;G.S.stake.pct=5;G.godSet2('group.pct',60);G.godSet2('partner.rel',50);return {c:G.control(),html:/cooldowns/.test(G.godExtra())&&/51%/.test(G.godExtra())};});ok('godV2',r.c>=51&&r.html,r);
+ // 7 v2.3: effort score, grades, firing protection, promotion odds, variety, promises, version
+ r=await ev(()=>{const S=G.S;S.effS={power:0,career:0,cash:0};const z=G.effScore();const line0=G.fireLine();
+   S.effS.career=120;const a=G.effScore(),la=G.fireLine(),ca=G.careerScore();S.effS.career=300;const b=G.effScore(),lb=G.fireLine(),cb=G.careerScore();S.effS.career=900;const c=G.effScore(),lc=G.fireLine();
+   return {z,a,b,c,line0,la,lb,lc,ca,cb,ver:G.VER,meta:document.querySelector('meta[name=version]').content};});
+ ok('effortScoreSmoothMonotone',r.z===0&&r.a>0&&r.b>r.a&&r.c>r.b&&r.c<1,r);
+ ok('firingRiskFallsWithEffort',r.line0===3&&r.la<r.line0&&r.lb<r.la&&r.lc<r.lb,r);
+ ok('version23',r.ver==='2.3'&&r.meta==='2.3',r);
+ r=await ev(()=>{const S=G.S;const g=G.promoGateScore();const below=G.promoOdds(g-0.01,g),at=G.promoOdds(g,g),mid=G.promoOdds((g+1)/2,g),top=G.promoOdds(1,g);return {below,at,mid,top};});
+ ok('promoOddsScaleAboveGate',r.below===0&&r.at>0&&r.mid>r.at&&r.top>=r.mid&&r.top<=1,r);
+ r=await ev(()=>{const S=G.S;const credit=(mode)=>{S.wa={};S.cd={};S.effS={power:0,career:0,cash:0};S.energy=100;
+   for(let i=0;i<20;i++){if(mode==='one'){S.energy=100;G.doAX('rest');}else{const av=G.axFor(S).filter(a=>!a.nav&&!G.coolLeft(a.id)&&!a.pick&&!a.ui);const a=av[i%av.length];S.energy=100;G.doAX(a.id);}}
+   return S.effS.career;};
+   return {one:credit('one'),mixed:credit('mixed')};});
+ ok('varietyBeatsRepetition',r.mixed>r.one*1.3,r);
+ r=await ev(()=>{const S=G.S;S.role='gm';S.promises=[];let made=0;for(let i=0;i<6;i++){const ps=G.AX.find(a=>a.id==='meeting').pick(S).filter(x=>/Promise/.test(x.l));if(!ps.length)break;const x=G.doAX('meeting',ps[0].k);if(x.ok)made++;}
+   return {made,open:S.promises.filter(x=>!x.done).length,max:G.PROMISE_MAX};});
+ ok('promiseCap',r.open<=2&&r.made<=2,r);
+ r=await ev(()=>{const S=G.S;S.effS={power:0,career:250,cash:250};const g=G.objGrade();return {letter:g.letter,score:g.score,eff:g.eff,obj:g.obj};});
+ ok('gradeBlendsEffort',r.eff>0&&Math.abs(r.score-(0.62*r.obj+0.38*r.eff))<0.01,r);
  console.log(JSON.stringify({res,errs:errs.slice(0,6)},null,1));await b.close();
  process.exit(errs.length||Object.values(res).some(v=>v!=='PASS')?2:0);
 })().catch(e=>{console.error('TESTFAIL',e.message);process.exit(1);});

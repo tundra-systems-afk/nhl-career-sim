@@ -1,0 +1,46 @@
+// Essential v2 tests: V1 migration, owner control (51%), negotiation, back navigation. Usage: node test-v2.js
+const {chromium}=require('playwright-core');const {execSync}=require('child_process');const fs=require('fs');
+(async()=>{
+ const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+ const ctx=await b.newContext({viewport:{width:412,height:915},colorScheme:'dark',isMobile:true,hasTouch:true});
+ const p=await ctx.newPage();const errs=[],res={};
+ p.on('pageerror',e=>errs.push('PAGEERR '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('CONSOLE '+m.text());});p.on('dialog',d=>d.accept());
+ const URL='http://localhost:8765/index.html';const ev=(f,a)=>p.evaluate(f,a);
+ const ok=(k,c,info)=>{res[k]=c?'PASS':'FAIL '+JSON.stringify(info||'');};
+ // 1 migration
+ const v1=execSync('node tools/mkv1save.js gm').toString();
+ await p.goto(URL);await ev(v=>{localStorage.clear();localStorage.setItem('nhlsim_v1',v);},v1);await p.reload();
+ let r=await ev(()=>({has:!!G.S,v:G.S&&G.S.v,n:G.S&&G.roster(G.S.tid).length,role:G.S&&G.S.role,bk:!!localStorage.getItem('nhlsim_v1_backup'),v2:!!localStorage.getItem('nhlsim_v2'),cap:G.S&&G.capRoom()}));
+ ok('migrateV1',r.has&&r.v===2&&r.n>=20&&r.bk&&r.v2&&r.role==='gm',r);
+ for(let i=0;i<3;i++){await ev(()=>{G.S.queue.length=0;G.uiH.closeOv();});await p.click('[data-a=advance]').catch(()=>{});await ev(()=>{G.uiH.closeOv()});}
+ ok('migratedPlays',await ev(()=>G.S.week>=7),await ev(()=>G.S.week));
+ // corrupt save resets cleanly
+ await ev(()=>{localStorage.clear();localStorage.setItem('nhlsim_v1','{bad json');});await p.reload();
+ ok('corruptSaveNoCrash',await ev(()=>!!document.querySelector('[data-a=start]')&&/save|reset|older/i.test(G.notice||'')),await ev(()=>G.notice));
+ // 2 negotiation (GM start)
+ await ev(()=>localStorage.clear());await p.reload();await p.click('[data-a=lv][data-r=gm]');await p.click('[data-a=start]');
+ r=await ev(()=>{const S=G.S;S.ap=6;const p=G.roster(S.tid).sort((a,b)=>b.ovr-a.ovr)[0];G.negoStart(p.id,'ext');const n=S.nego;if(!n)return {err:'no nego'};
+   const lo=G.negoOffer({sal:n.ask*0.4,yrs:n.yrs,bonus:0});G.S.nego=null;G.negoStart(p.id,'ext');const n2=S.nego;const hi=G.negoOffer({sal:n2.ask*1.05,yrs:n2.yrs,bonus:0});return {lo:lo.res,hi:hi.res,ask:n.ask};});
+ ok('negotiation',r.lo&&r.lo!=='accept'&&(r.hi==='accept'||r.hi==='cap'),r);
+ // 3 owner control
+ await ev(()=>localStorage.clear());await p.reload();await p.click('[data-a=lv][data-r=owner]');await p.click('[data-a=start]');
+ r=await ev(()=>({role:G.S.role,c:G.control(),pct:G.S.stake.pct}));ok('ownerStartHas51',r.role==='owner'&&r.c>=51,r);
+ r=await ev(()=>{G.S.stake.pct=30;G.S.group={pct:10,capital:0,members:[]};const c=G.control();G.S.role='president';return {low:c};});ok('controlBelow51IsLow',r.low<51,r);
+ // president promoted to owner via control: sets enough control then check
+ r=await ev(()=>{G.S.stake.tid=G.S.tid;G.S.stake.pct=45;G.S.group.tid=G.S.tid;G.S.group.pct=10;return G.control();});ok('controlSums',r>=51,r);
+ // 4 back navigation never exits
+ await ev(()=>localStorage.clear());await p.reload();await p.click('[data-a=lv][data-r=gm]');await p.click('[data-a=start]');
+ await p.click('[data-a=tab][data-k=life]');await p.click('[data-a=tab][data-k=me]');
+ const h0=await ev(()=>history.length);await p.goBack();await p.waitForTimeout(150);
+ let t1=await ev(()=>G.uiH.tab);await p.goBack();await p.waitForTimeout(150);let t2=await ev(()=>G.uiH.tab);
+ for(let i=0;i<4;i++){await p.goBack();await p.waitForTimeout(100);}
+ ok('backTabs',t1==='life'&&t2==='hub',{t1,t2});
+ ok('backNeverExits',p.url().includes('localhost:8765')&&await ev(()=>!!G.S),p.url());
+ await p.click('[data-a=ax][data-id=press]').catch(()=>{});await p.waitForTimeout(150);
+ const open1=await ev(()=>document.querySelector('#ov').className.includes('show'));
+ await ev(()=>{G.uiH.closeOv();});await p.goBack();await p.waitForTimeout(150);ok('backAfterModalStays',await ev(()=>!!G.S&&location.href.includes('8765')));
+ // 5 god mode v2 fields
+ r=await ev(()=>{G.S.god=true;G.S.stake.pct=5;G.godSet2('group.pct',60);G.godSet2('partner.rel',50);return {c:G.control(),html:/AP/.test(G.godExtra())&&/51%/.test(G.godExtra())};});ok('godV2',r.c>=51&&r.html,r);
+ console.log(JSON.stringify({res,errs:errs.slice(0,6)},null,1));await b.close();
+ process.exit(errs.length||Object.values(res).some(v=>v!=='PASS')?2:0);
+})().catch(e=>{console.error('TESTFAIL',e.message);process.exit(1);});

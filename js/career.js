@@ -112,7 +112,8 @@ G.review=()=>{
    case 'scout':case 'dirScout':draft=G.runDraft();need=[L(`Draft class score ≥ 30 (${draft.score})`,draft.score>=30),L('Reputation ≥ 40',h.rep>=40)];break;
    case 'agm':need=[L('Owner trust ≥ 60',m.owner>=60),L('Smart trades: profit > $0',S.ss.tradeProfit>0),L('…or the sitting GM flamed out',S.flags.gmFlamed)];need=[need[0]&&(need[1]||need[2])];break;
    case 'gm':need=[L('Made the playoffs',made),L('Healthy books (profit ≥ 0)',prof>=0),L('Fans ≥ 55',m.fans>=55),L('Owner ≥ 55',m.owner>=55)];break;
-   case 'president':need=[L(`Controlling stake (≥ 51%): you have ${S.stake.pct}%`,false)];break;
+   case 'president':need=[L(`Controlling interest ≥ 51% (you control ${G.control()}%: yours ${S.stake.pct}% + group ${S.group.tid===S.tid?S.group.pct:0}%${S.trust?' + trust '+S.trust.pct+'%':''})`,G.control()>=51)];break;
+   case 'owner':need=[L('Own the place',true)];break;
    case 'heir':need=[L(`Age ≥ 22 to join the front office (${S.age})`,S.age>=22),L('Dad (owner) trust ≥ 50',m.owner>=50)];break;
    default:need=[L('Own the place',true)];}
   const fails=need.filter(x=>!x).length;
@@ -123,8 +124,8 @@ G.review=()=>{
   const roleHead=G.ROLES[rl];
   let res='kept',txt='';
   if(m.owner<8||boss<floor){res='fired';txt='The boss review was short: "We\'re going in a different direction." The direction was out.';}
-  else if(ready&&Rr.next&&rl!=='president'){res='promoted';txt=stretch?'You missed a box, but your connections vouched for you.':'The boss review loved you.';}
-  else {res='kept';txt=rl==='president'?'The board will not hand over the franchise without a controlling stake. Build wealth, buy slices, form an investor group: owner phase is coming in v2.':'You\'re kept on. Contract renewed with a small raise.';}
+  else if(ready&&Rr.next){res='promoted';txt=stretch?'You missed a box, but your connections vouched for you.':'The boss review loved you.';}
+  else {res='kept';txt=rl==='president'?'The board won\'t hand you the franchise without 51% control. Pitch investors, buy blocks (Me → Cap table), or take on debt.':'You\'re kept on. Contract renewed with a small raise.';}
   // turnaround / abandon
   let extra=[];
   if(S.ss.abandon&&S.ss.joinTid!=null&&!S.ss.abandon.down){
@@ -151,7 +152,7 @@ G.continueSeason=()=>{
   S.seasonCash=S.cash;
   S.age++;S.season++;S.flags.interim=false;S.flags.ahlOffer=S.role==='ahlCoach';S.flags.ahlWin=false;S.flags.gmFlamed=false;S.flags.champ=false;
   // player aging / retirement
-  S.players=S.players.filter(p=>{p.age++;const d=p.age<=24?ri(0,4):p.age<=29?ri(-1,2):ri(-3,0);p.ovr=cl(p.ovr+d,45,95);p.form=0;p.rum=0;p.inj=0;p.home=Math.max(0,p.home-20);p.sal=p.tm===S.tid?p.sal:cl(Math.round(G.base(p)/4.8*10)/10,0.8,11);
+  S.players=S.players.filter(p=>{p.age++;const d=p.tm===S.tid?0:p.age<=24?ri(0,4):p.age<=29?ri(-1,2):ri(-3,0);p.ovr=cl(p.ovr+d,45,95);p.form=0;p.rum=0;p.inj=0;p.ltir=false;p.home=Math.max(0,p.home-20);
     if(p.tm==='free'||p.tm==='khl')return false;if(p.age>=38&&chance(0.6)){const n=G.genPlayer(p.tm,p.ovr-3,p.nat,p.pos);n.age=ri(19,23);S.players.push(n);return false;}return true;});
   S.teams.forEach(t=>{t.adj=(t.adj||0)*0.5+G.gauss()*0.8;t.tv.rev=+(t.tv.rev*1.03).toFixed(1);t.tv.base=+(t.tv.base*1.03).toFixed(1);});
   S.capBonus=+(S.capBonus*1.03+1.2).toFixed(1);

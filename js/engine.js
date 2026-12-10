@@ -36,7 +36,7 @@ G.tier=()=>G.ROLES[G.S.role].tier;
 G.newGame=o=>{
   G.rs=(Date.now()&0xfffffff)|1;
   const age=o.age,role=o.role,R=G.ROLES[role],tier=R.tier;
-  const S=G.S={v:1,name:o.name||'Coach',age,role,tid:0,season:1,week:0,phase:'reg',god:false,godSeasons:[],godOn:!!o.god,
+  const S=G.S={v:2,name:o.name||'Coach',age,role,tid:0,season:1,week:0,phase:'reg',god:false,godSeasons:[],godOn:!!o.god,
     pidn:0,players:[],teams:[],m:{owner:55,locker:55,fans:55,media:55,family:62},h:{perf:50,rep:35,conn:15},
     cash:0,energy:100,stress:15,fol:60*tier+ri(10,80),queue:[],feed:[],flags:{},tags:[],mods:[],offers:[],burned:0,legacy:0,
     stake:{tid:0,pct:0,cost:0},contacts:[],capBonus:0,log:[],ss:null,posts:0,free:0,pitch:0,abroad:[],seasonHist:[],job:{w:0},heir:role==='heir',
@@ -49,7 +49,7 @@ G.newGame=o=>{
     tv:{rev:36+d[5]*4,base:36+d[5]*4,type:'cable'},val:600*[0.8,1,1.3][d[5]-1],arena:{food:1,beer:9,conc:16},
     ct:{own:78,partners:shuf(G.PARTNER_N).slice(0,3).map((n,k)=>({n,p:[8,7,5][k],pers:G.PERSONAL[(i+k)%4]})),you:0}});});
   S.teams.forEach(t=>{t.own=t.ct.own?pick(G.OWNERS):t.own;});
-  const mu=S.teams.map(()=>66+G.gauss()*5);
+  const mu=S.teams.map(()=>66+G.gauss()*3.5);
   S.teams.forEach((t,i)=>{POS.forEach(pos=>S.players.push(G.genPlayer(i,mu[i]+G.gauss()*5.5,null,pos)));});
   S.teams[0].tv.type='cable';
   // people
@@ -220,13 +220,13 @@ G.updatePlayers=()=>{
   const S=G.S;
   S.players.forEach(p=>{
     p.form=cl(p.form*0.6+G.gauss()*0.33,-1,1);p.rum=Math.abs(p.rum)<0.1?0:p.rum*0.55;
-    if(p.inj>0){p.inj--;}else if(chance(0.022)){p.inj=ri(1,7);if(p.tm===S.tid&&G.rank(p)<=3){S.ss.lastInj=p.n;}if(p.soldWk!=null&&S.week-p.soldWk<=4&&p.soldTo!=null){G.rel(p.soldTo,-9);G.rel(p.soldTo,0);S.ss.dmg=(S.ss.dmg||[]).concat(S.teams[p.soldTo].city);p.soldWk=null;}}
+    if(p.inj>0){p.inj--;}else if(chance(G.injP?G.injP(p):0.022)){if(G.injure)G.injure(p);else p.inj=ri(1,7);if(p.tm===S.tid&&G.rank(p)<=3){S.ss.lastInj=p.n;}if(p.soldWk!=null&&S.week-p.soldWk<=4&&p.soldTo!=null){G.rel(p.soldTo,-9);G.rel(p.soldTo,0);S.ss.dmg=(S.ss.dmg||[]).concat(S.teams[p.soldTo].city);p.soldWk=null;}}
     if(p.arrive>0){p.arrive--;if(p.arrive===0&&p.tm===S.tid)G.say('buy',{p:p.n,nat:G.NATS[p.nat][0]});}
     if(p.tm===S.tid&&p.nat!=='CAN'&&p.nat!=='USA'&&p.arrive===0){p.home=cl(p.home+ri(0,4)-(S.flags.translator?3:1),0,100);}
   });
   S.mods=S.mods.map(m=>({v:m.v,w:m.w-1})).filter(m=>m.w>0);
   // trending rumors feed trade value
-  G.shuf(S.players.filter(p=>p.tm!==S.tid)).slice(0,2).forEach(p=>{p.rum=chance(.5)?ri(4,9)/10:-ri(4,9)/10;if(chance(.7))G.say('rumor',{p:p.n,tm:S.teams[p.tm].ab});});
+  G.shuf(S.players.filter(p=>p.tm!==S.tid&&typeof p.tm==='number')).slice(0,2).forEach(p=>{p.rum=chance(.5)?ri(4,9)/10:-ri(4,9)/10;if(chance(.7))G.say('rumor',{p:p.n,tm:S.teams[p.tm].ab});});
 };
 G.rank=p=>G.roster(p.tm).sort((a,b)=>b.ovr-a.ovr).findIndex(x=>x.id===p.id)+1;
 G.foreign=()=>G.roster(G.S.tid).filter(p=>p.nat!=='CAN'&&p.nat!=='USA'&&p.arrive===0);
@@ -284,7 +284,7 @@ G.buy=(pid,shady)=>{
   if(S.suspended>0)return {ok:0,m:`Suspended ${S.suspended} more week(s). League says no trades.`};
   if(S.teams[p.tm].rel<-75)return {ok:0,m:`${S.teams[p.tm].city}'s GM won't take your call. Burn history stays.`};
   if(price>t.cash)return {ok:0,m:`Team budget ${G.$(t.cash)} is short of ${G.$(price)}.`};
-  if(G.payroll(S.tid)+p.sal>G.cap()+(S.god?0:0))return {ok:0,m:`Salary cap: payroll ${G.$(G.payroll(S.tid))} + ${G.$(p.sal)} > cap ${G.$(G.cap())}.`};
+  if(p.sal>G.capRoom()&&!S.god)return {ok:0,m:`Salary cap: his ${G.$(p.sal)} hit is more than your ${G.$(G.capRoom())} of room.`};
   if(S.phase==='reg'&&S.week>DEADLINE)return {ok:0,m:'Trade deadline has passed.'};
   if(S.phase!=='reg'&&!S.god)return {ok:0,m:'No trades in the playoffs.'};
   if(G.tier()<4&&S.role!=='president'){if(S.pitch>=2)return {ok:0,m:'You have pitched twice this week. The GM has a headache.'};S.pitch++;
@@ -330,11 +330,11 @@ G.scoutAbroad=()=>{
 G.signAbroad=pid=>{
   const S=G.S,p=S.abroad.find(x=>x.id===pid),t=G.my();
   if(!p)return {ok:0,m:'Gone.'};if(t.cash<p.fee)return {ok:0,m:`Transfer fee ${G.$(p.fee)} exceeds budget.`};
-  if(G.payroll(S.tid)+p.sal>G.cap())return {ok:0,m:'Salary cap. Clear some room first.'};
+  if(p.sal>G.capRoom()&&!S.god)return {ok:0,m:'Salary cap. Clear some room first.'};
   if(S.role&&G.tier()<3&&!chance(G.authority()+0.15)){S.h.rep=cl(S.h.rep-1,0,100);return {ok:0,m:'The GM passed on your overseas pitch. Rep -1.'};}
   t.cash=+(t.cash-p.fee).toFixed(2);S.abroad=S.abroad.filter(x=>x!==p);
   if(chance(0.12)){t.cash=+(t.cash+p.fee*0.6).toFixed(2);return {ok:1,m:`Visa DENIED for ${p.n}. Paperwork lost a fight with a stamp. 60% of the fee refunded.`};}
-  p.tm=S.tid;p.arrive=p.visa;p.cost=p.fee;p.home=10;S.players.push(p);
+  p.tm=S.tid;p.lvl='NHL';p.arrive=p.visa;p.cost=p.fee;p.home=10;S.players.push(p);
   return {ok:1,m:`Signed ${p.n} (${G.NATS[p.nat][0]}). Visa pending: arrives in ${p.visa} week(s).`};
 };
 
@@ -342,18 +342,16 @@ G.signAbroad=pid=>{
 G.FREE=[
  {id:'bar',ic:'🍺',t:'Hit the bar with the players',cost:0.0008,en:25,fx:{lk:7,st:-8,md:-1,cn:1},ct:'friend',risk:0.08},
  {id:'golf',ic:'⛳',t:'Golf with the owner',cost:0.002,en:30,fx:{ow:7,st:-6,cn:2,pf:1}},
- {id:'date',ic:'🌹',t:'Date night',cost:0.0015,en:25,fx:{fm:8,st:-10},ct:'partner'},
  {id:'dinner',ic:'🍝',t:'Family dinner',cost:0.0005,en:20,fx:{fm:6,st:-7}},
  {id:'friends',ic:'🍻',t:'Night out with friends',cost:0.001,en:30,fx:{st:-15,fm:-2},ct:'friend',risk:0.15},
  {id:'gala',ic:'🥂',t:'Networking gala',cost:0.004,en:35,fx:{md:3,st:4,cn:3},ct:'agent'}];
 G.freeCost=f=>+(f.cost*(1+(G.tier()-1)*1.6)).toFixed(4);
 G.doFree=id=>{
   const S=G.S,f=G.FREE.find(x=>x.id===id),cost=G.freeCost(f);
-  if(S.free>=1)return {ok:0,m:'One free-time slot per week. You have a job.'};
   if(S.energy<f.en)return {ok:0,m:'Too tired. Even your couch is judging you.'};
   if(S.cash<cost)return {ok:0,m:`That costs ${G.$(cost)}. You have ${G.$(S.cash)}.`};
-  if(f.id==='date'&&!S.contacts.find(c=>c.k==='partner'))return {ok:0,m:'No partner. The Date Night plan has been cancelled by reality.'};
-  S.free=1;S.energy-=f.en;G.resetD();S.cash=+(S.cash-cost).toFixed(5);
+  if(G.useAP&&!G.useAP(1))return {ok:0,m:'No time left this week (0 AP). Advance the week.'};
+  S.free=(S.free||0)+1;S.energy-=f.en;G.resetD();S.cash=+(S.cash-cost).toFixed(5);
   const fx=Object.assign({},f.fx);G.fx(fx);
   const c=S.contacts.find(c=>c.k===f.ct);if(c)c.rel=cl(c.rel+8,0,100);
   if(f.id==='gala'){const r=S.contacts.find(c=>c.k==='reporter');if(r)r.rel=cl(r.rel+4,0,100);}
@@ -366,7 +364,7 @@ G.favor=k=>{
   c.cd=S.week+4;G.resetD();
   if(k==='reporter'){G.fx({md:9});return {ok:1,m:`${c.n} runs a friendly profile. Media +9.`};}
   if(k==='agent'){const p=pick(S.players.filter(p=>p.tm!==S.tid&&p.ovr>66));p.form=-0.9;p.rum=-0.6;return {ok:1,m:`${c.n} tips you: ${p.n} (${S.teams[p.tm].ab}) is about to be undervalued. His price just dipped. Buy low.`};}
-  if(k==='friend'){S.cash=+(S.cash+Math.max(0.01,S.cash*0.1)).toFixed(4);return {ok:1,m:`${c.n} slips you a "loan" and refuses to discuss repayment.`};}
+  if(k==='friend'){S.cash=+(S.cash+Math.max(0.003,Math.min(S.cash*0.03,G.cashScale()*2))).toFixed(4);return {ok:1,m:`${c.n} slips you a "loan" and refuses to discuss repayment.`};}
   if(k==='partner'){G.fx({st:-25,fm:5});return {ok:1,m:`${c.n} takes the night shift on worry. Stress -25.`};}
   return {ok:0,m:''};};
 
@@ -383,7 +381,12 @@ G.buyStake=()=>{const S=G.S,t=S.teams[S.stake.tid||S.tid];
 G.sellStake=()=>{const S=G.S;if(S.stake.pct<=0)return {ok:0,m:'No stake.'};const v=G.stakeVal();const t=S.teams[S.stake.tid];t.ct.own=+(t.ct.own+S.stake.pct).toFixed(2);t.ct.you=0;S.cash=+(S.cash+v).toFixed(4);const gain=v-S.stake.cost;S.stake={tid:S.tid,pct:0,cost:0};return {ok:1,m:`Sold your stake for ${G.$(v)} (${gain>=0?'+':''}${G.$(gain)}).`};};
 
 /* ---------- save/load ---------- */
-G.save=()=>{try{if(G.S){G.S.rs=G.rs;localStorage.setItem('nhlsim_v1',JSON.stringify(G.S));}}catch(e){}};
-G.load=()=>{try{const s=localStorage.getItem('nhlsim_v1');if(!s)return false;G.S=JSON.parse(s);G.rs=G.S.rs||1;return true;}catch(e){return false;}};
-G.clear=()=>{try{localStorage.removeItem('nhlsim_v1');}catch(e){}G.S=null;};
+G.SKEY='nhlsim_v2';G.save=()=>{try{if(G.S){G.S.rs=G.rs;localStorage.setItem(G.SKEY,JSON.stringify(G.S));}}catch(e){}};
+G.load=()=>{let s=null;try{s=localStorage.getItem(G.SKEY);}catch(e){}
+  if(s){try{G.S=JSON.parse(s);G.rs=G.S.rs||1;G.v2ensure(G.S);return true;}catch(e){G.S=null;G.notice='Your save could not be read, so it was reset.';try{localStorage.removeItem(G.SKEY);}catch(x){}return false;}}
+  let o=null;try{o=localStorage.getItem('nhlsim_v1');}catch(e){}if(!o)return false;
+  try{G.S=JSON.parse(o);G.rs=G.S.rs||1;G.S.v=1;G.v2ensure(G.S);if(G.S.ss&&G.S.ss.moves==null)G.S.ss.moves=[];G.apReset();localStorage.setItem('nhlsim_v1_backup',o);localStorage.removeItem('nhlsim_v1');G.save();G.notice='Your V1 career was upgraded to v2: full rosters, the weekly action phase, dating and more.';return true;}
+  catch(e){G.S=null;try{localStorage.setItem('nhlsim_v1_backup',o);localStorage.removeItem('nhlsim_v1');}catch(x){}G.notice='Your V1 save could not be upgraded to v2, so it was reset cleanly (a backup copy is kept). Sorry, start a fresh career!';return false;}};
+G.hasAnySave=()=>{try{return !!(localStorage.getItem(G.SKEY)||localStorage.getItem('nhlsim_v1'));}catch(e){return false;}};
+G.clear=()=>{try{localStorage.removeItem(G.SKEY);localStorage.removeItem('nhlsim_v1');}catch(e){}G.S=null;};
 })(window.G=window.G||{});

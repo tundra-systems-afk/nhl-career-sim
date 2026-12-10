@@ -4,4 +4,6 @@ A BitLife-style, text-first hockey front-office career sim (fictional league, te
 
 Play: https://tundra-systems-afk.github.io/nhl-career-sim/
 
-No build step: open `index.html` or serve the folder statically. See `DESIGN.md` for extension points. Tests: `npm i && python3 -m http.server 8765 & node test.js gm 35 412 915 1` (needs Chrome).
+**v2:** weekly action phase (AP), real 23-man rosters + AHL/ECHL pipeline, lines & chemistry, waivers/LTIR/arbitration/offer sheets, contract haggling, scouting network + live draft, morale & promises, board objectives, a real owner path (cap table, 51% control, loans), ticket/concession/budget business side, BitLife-style dating, team crests and colours, season recaps, Android back-gesture and swipe support.
+
+No build step: open `index.html` or serve the folder statically. See `DESIGN.md` for extension points. Tests: `npm i && python3 -m http.server 8765 & node test.js gm 35 412 915 1 && node test-flows.js && node tools/sim.js gm 40 3` (needs Chrome).

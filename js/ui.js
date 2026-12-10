@@ -8,7 +8,7 @@ let tab='hub',tsub='market',filt={team:'all',sort:'deal'},lastChirp='',ui={bids:
 G.ui=ui;
 const bar=(v,cls)=>`<div class="bar ${cls||''}${v<25?' low':''}"><i style="width:${Math.max(0,Math.min(100,v))}%"></i></div>`;
 const MI={owner:'👔',locker:'🏒',fans:'📣',media:'📰',family:'🏠'};
-const sgn=n=>(n>0?'+':'')+(Math.abs(n)<1&&n!==0?n.toFixed(2):Math.round(n*100)/100);
+const sgn=n=>{let r=Math.abs(n)<1?Math.round(n*10)/10:Math.round(n);if(r===0)r=n>0?0.1:-0.1;return (r>0?'+':'')+r;};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),3200);}
 function ov(html,cls){const o=$('#ov');o.className='show '+(cls||'');o.innerHTML=html;o.scrollTop=0;}
 function closeOv(){const o=$('#ov');o.className='';o.innerHTML='';}
@@ -59,14 +59,15 @@ function pRow(p,btn){
   const v=G.val(p),b=G.base(p),r=v/b,tr=r>1.08?'▲':r<0.92?'▼':'•';
   const st=(p.inj>0?'🤕':'')+(p.form>0.5?'🔥':p.form<-0.5?'🧊':'')+(Math.abs(p.rum)>0.3?'💬':'')+(p.arrive>0?'✈️':'');
   const oth=S().teams[p.tm];
-  return `<div class="prow"><div class="pi"><b>${G.NATS[p.nat][0]} ${esc(p.n)}</b> ${st}<br><span class="mut sm">${p.pos} · OVR ${p.ovr} · ${p.age}y · ${oth?oth.ab:'—'} · cap ${G.$(p.sal)}${p.home>40?' · 🏠'+Math.round(p.home):''}</span></div>
+  return `<div class="prow"><div class="pi pb" data-a="pOpen" data-id="${p.id}"><b>${G.NATS[p.nat][0]} ${esc(p.n)}</b> ${st}<br><span class="mut sm">${p.pos} · OVR ${p.ovr} · ${p.age}y · ${oth?oth.ab:'—'} · cap ${G.$(p.sal)}${p.home>40?' · 🏠'+Math.round(p.home):''}</span></div>
    <div class="pp"><b class="${r<0.92?'g':r>1.08?'r':''}">${G.$(btn==='sell'?v:G.priceBuy(p))}</b><span class="sm mut">${tr} ${Math.round(r*100)}%</span></div>
-   <button class="sm2" data-a="${btn}Open" data-id="${p.id}">${btn==='sell'?'Sell':'Buy'}</button></div>`;}
+   ${btn==='view'?'':`<button class="sm2" data-a="${btn}Open" data-id="${p.id}">${btn==='sell'?'Sell':G.canPitchTrade&&G.canPitchTrade()?'Pitch':'Buy'}</button>`}</div>`;}
 function trade(){
   const s=S(),t=G.my(),pr=G.payroll(t.id),cap=G.cap();
   const head=`<section class="panel"><div class="kv"><span>Team budget</span><b>${G.$(t.cash)}</b></div><div class="kv"><span>Payroll</span><b>${G.$(pr)} / ${G.$(cap)}</b></div>${bar(pr/cap*100,pr>cap-3?'st':'')}
-   <div class="mut sm">${s.phase==='reg'&&s.week<=G.DEADLINE?'Buy low, sell high. Values swing with form 🔥🧊, injuries 🤕 and rumors 💬.':'Trading window closed.'} ${G.tier()<4?`Pitch pull: ${Math.round(G.authority()*100)}%.`:''}</div>${ui.tradeMsg?`<div class="msg">${esc(ui.tradeMsg)}</div>`:''}</section>
-   <div class="seg noswipe">${[['market','Market'],['roster','Roster'],['lines','Lines'],['farm','Pipeline'],['fa','Free agents'],['scout','Scouting'],['abroad','Overseas']].map(([k,l])=>`<button data-a="tsub" data-k="${k}" class="${tsub===k?'on':''}">${l}</button>`).join('')}</div>`;
+   <div class="mut sm">${G.canTrade()?(s.phase==='reg'&&s.week<=G.DEADLINE?'Buy low, sell high. Values swing with form 🔥🧊, injuries 🤕 and rumors 💬.':'Trading window closed.'):G.canPitchTrade()?`You pitch deals; the GM decides (pull ${Math.round(G.authority()*100)}%).`:'League market view. Tap a player for his card.'}</div>${ui.tradeMsg?`<div class="msg">${esc(ui.tradeMsg)}</div>`:''}</section>
+   <div class="seg noswipe">${G.teamTabs().map(([k,l])=>`<button data-a="tsub" data-k="${k}" class="${tsub===k?'on':''}">${l}</button>`).join('')}</div>`;
+  if(!G.teamTabs().some(x=>x[0]===tsub))tsub='market';
   if(G.v2teamSub&&G.v2teamSub[tsub])return head+G.v2teamSub[tsub]();
   if(tsub==='roster'){return head+`<section class="panel">${G.roster(s.tid).sort((a,b)=>b.ovr-a.ovr).map(p=>pRow(p,'sell')).join('')||'<div class="mut">Empty roster.</div>'}<div class="mut sm">Depth payroll $38M is fixed. Cost basis shown on sell.</div></section>`;}
   if(tsub==='abroad'){
@@ -76,8 +77,8 @@ function trade(){
   const sorts={deal:(a,b)=>(G.val(a)/G.base(a))-(G.val(b)/G.base(b)),high:(a,b)=>b.ovr-a.ovr,hot:(a,b)=>(G.val(b)/G.base(b))-(G.val(a)/G.base(a)),eu:(a,b)=>b.ovr-a.ovr};
   if(filt.sort==='eu')list=list.filter(p=>p.nat!=='CAN'&&p.nat!=='USA');
   list.sort(sorts[filt.sort]);
-  return head+`<section class="panel"><div class="filters"><select data-a="fteam">${'<option value="all">All teams</option>'+s.teams.filter(x=>x.id!==s.tid).map(x=>`<option value="${x.id}" ${String(filt.team)===String(x.id)?'selected':''}>${x.ab} ${x.nick} (${x.rel>0?'+':''}${x.rel})</option>`).join('')}</select>
-   <select data-a="fsort">${[['deal','Buy low ▼'],['hot','Sell high ▲'],['high','Top OVR'],['eu','Europeans']].map(([k,l])=>`<option value="${k}" ${filt.sort===k?'selected':''}>${l}</option>`).join('')}</select></div>${list.slice(0,24).map(p=>pRow(p,'buy')).join('')}</section>`;
+  return head+(G.tbButton?G.tbButton():'')+`<section class="panel"><div class="filters"><select data-a="fteam">${'<option value="all">All teams</option>'+s.teams.filter(x=>x.id!==s.tid).map(x=>`<option value="${x.id}" ${String(filt.team)===String(x.id)?'selected':''}>${x.ab} ${x.nick} (${x.rel>0?'+':''}${x.rel})</option>`).join('')}</select>
+   <select data-a="fsort">${[['deal','Buy low ▼'],['hot','Sell high ▲'],['high','Top OVR'],['eu','Europeans']].map(([k,l])=>`<option value="${k}" ${filt.sort===k?'selected':''}>${l}</option>`).join('')}</select></div>${list.slice(0,24).map(p=>pRow(p,G.canTrade()||G.canPitchTrade()?'buy':'view')).join('')}</section>`;
 }
 function buyModal(id){
   const s=S(),p=s.players.find(x=>x.id===id),pr=G.priceBuy(p,false),sh=G.priceBuy(p,true);
@@ -98,7 +99,7 @@ function life(){
   const fr=G.FREE.map(f=>`<button class="free" data-a="free" data-id="${f.id}"><span class="fi">${f.ic}</span><span><b>${f.t}</b><br><span class="mut sm">⚡${f.en} · ${G.$(G.freeCost(f))}</span></span></button>`).join('');
   const ct=s.contacts.map(c=>`<div class="kv"><span>${{friend:'🍻',partner:'💞',agent:'🕴️',reporter:'🎙️'}[c.k]||'👤'} ${esc(c.n)} <span class="mut sm">${c.k}</span></span><b>${bar(c.rel)}</b>${c.rel>=55&&!(c.cd>s.week)?`<button class="sm2" data-a="favor" data-k="${c.k}">Favor</button>`:`<span class="sm mut" style="width:52px;text-align:right">${c.rel}</span>`}</div>`).join('');
   const riv=s.teams.filter(x=>x.id!==s.tid&&Math.abs(x.rel)>=4).sort((a,b)=>Math.abs(b.rel)-Math.abs(a.rel)).slice(0,4).map(x=>`<div class="kv"><span>📞 ${esc(x.gm)} <span class="mut sm">${x.ab} GM</span></span><b class="${x.rel>0?'g':'r'}">${x.rel>0?'+':''}${x.rel}</b></div>`).join('');
-  return `${G.v2love?G.v2love():''}<section class="panel"><h3>Free time <span class="mut sm">(as often as you like; repeats pay less)</span></h3><div class="grid2">${fr}</div>${ui.lifeMsg?`<div class="msg">${esc(ui.lifeMsg)}</div>`:''}</section>
+  return `${G.v2love?G.v2love():''}${G.lifeMoney?G.lifeMoney():''}<section class="panel"><h3>Free time <span class="mut sm">(as often as you like; repeats pay less)</span></h3><div class="grid2">${fr}</div>${ui.lifeMsg?`<div class="msg">${esc(ui.lifeMsg)}</div>`:''}</section>
   <section class="panel"><h3>Contacts</h3>${ct}<div class="mut sm">At 55+ a contact will do you a favor (reporter, agent, friend, partner). Rival GMs below remember how you treated them.</div>${riv||'<div class="mut sm">No rival relationships yet.</div>'}</section>
   <section class="panel"><h3>Equity</h3><div class="kv"><span>Valuation (${t.nick})</span><b>${G.$(t.val)}</b></div><div class="kv"><span>Your stake</span><b>${stake.pct}% (${G.$(G.stakeVal())})</b></div><div class="mut sm">Buy a 0.1% slice at the current valuation (${G.$(t.val*0.001)}). Winning, TV deals and fans move the price.</div>
   <div class="row"><button class="big2" data-a="buyStake">Buy 0.1%</button><button class="big2 ghost" data-a="sellStake" ${stake.pct>0?'':'disabled'}>Sell stake</button></div></section>`;}
@@ -121,7 +122,8 @@ function league(){
 /* ---------- me ---------- */
 function me(){
   const s=S(),t=G.my(),l=G.revLines(),ct=t.ct;
-  const ladder=(R[s.role].tr==='c'?['videoCoach','asstCoach','headCoach','gm','president','owner']:['scout','dirScout','agm','gm','president','owner']).map(r=>`<span class="rung ${r===s.role?'on':G.tier()>R[r].tier?'done':''}">${R[r].t}</span>`).join('<i>›</i>');
+  const rg=r=>`<span class="rung ${r===s.role?'on':G.tier()>R[r].tier?'done':''}">${R[r].t}</span>`;
+  const ladder=(R[s.role].tr==='c'?['videoCoach',['asstCoach','ahlCoach'],'headCoach','gm','president','owner']:['scout','dirScout','agm','gm','president','owner']).map(r=>Array.isArray(r)?`<span class="rungb">${r.map(rg).join('<small>or</small>')}</span>`:rg(r)).join('<i>›</i>');
   const offers=s.offers.map((o,i)=>`<div class="prow"><div class="pi"><b>${R[o.role].t}</b> <span class="tag ${o.tag}">${o.tag}</span><br><span class="mut sm">${o.desc} · ${G.$(o.pay)}/yr${o.free?' · no permission needed':''}</span></div><button class="sm2" data-a="offer" data-i="${i}">Take</button></div>`).join('');
   const hist=s.seasonHist.map(h=>`<div class="kv"><span>S${h.season} ${h.team} · ${h.role}${h.god?' <span class="god">God Mode</span>':''}</span><b>${h.rec} · ${h.po} · ${h.res}</b></div>`).join('')||'<div class="mut sm">First season in progress.</div>';
   const demo=s.job.demo?`<div class="warn">${s.job.demo.kind==='contender'?'Chasing a Cup from a lower rung (ring bonus if you win).':'Rebuilding reputation: +rep every week.'}</div>`:'';
@@ -129,25 +131,26 @@ function me(){
    <div class="row"><button class="big2" data-a="browse">Look at openings</button></div>
    <div class="row"><button class="ghost2" data-a="backstab">🔪 Backstab boss</button><button class="ghost2" data-a="leak">📰 Leak to media</button></div>${ui.meMsg?`<div class="msg">${esc(ui.meMsg)}</div>`:''}
    ${offers?`<h3>Job offers</h3>${offers}<div class="mut sm">Up = promotion · Lateral = same level (usually blocked mid-season) · Down = demotion (to chase a Cup or rebuild rep). Burned bridges shrink offers from good teams.</div>`:''}</section>
-  <section class="panel"><h3>Net worth</h3><div class="kv"><span>Cash</span><b>${G.$(s.cash)}</b></div><div class="kv"><span>Team stake ${s.stake.pct}%</span><b>${G.$(G.stakeVal())}</b></div>${s.debt>0?`<div class="kv"><span>Debt</span><b class="r">-${G.$(s.debt)}</b></div>`:''}<div class="kv"><span><b>Total</b></span><b class="gold">${G.$(G.netWorth())}</b></div></section>
+  ${G.meMoney?G.meMoney():''}
   <section class="panel"><h3>Team books (per year)</h3><div class="kv"><span>Gate</span><b>${G.$(l.gate)}</b></div><div class="kv"><span>TV (${t.tv.type})</span><b>${G.$(l.tv)}</b></div><div class="kv"><span>Sponsors</span><b>${G.$(l.sp)}</b></div><div class="kv"><span>Concessions (beer ${'$'+t.arena.beer})</span><b>${G.$(l.conc)}</b></div><div class="kv"><span>Payroll + opex + ops budget</span><b>-${G.$(l.pay+l.opex+(l.bud||0)+(l.debt||0))}</b></div><div class="kv"><span>Season profit so far</span><b class="${t.profit>=0?'g':'r'}">${G.$(t.profit)}</b></div></section>
   ${G.v2me?G.v2me():''}${G.v2cap?G.v2cap():''}
   <section class="panel"><h3>History</h3>${hist}</section>
   <section class="panel"><h3>Settings</h3><div class="kv"><span>Text size</span></div><div class="tss">${[['n','Normal'],['l','Large'],['xl','Extra Large']].map(([k,l])=>`<button class="${G.textSize()===k?'on':''}" data-a="tsize" data-k="${k}">${l}</button>`).join('')}</div><label class="chk"><input type="checkbox" data-a="godToggle" ${s.god?'checked':''}> God Mode (editor; marks this season)</label>${s.god?'<button class="big2" data-a="godOpen">Open God Mode editor</button>':''}<div class="row"><button class="ghost2" data-a="newgame">New game</button><button class="ghost2" data-a="retire">Retire</button></div></section>`;}
 
 /* ---------- start screen ---------- */
-const LV=[['videoCoach','Grind start. Film, hustle, free coffee. Pitch trades.'],['scout','Grind start. Airports and bad arenas. Pitch trades.'],['asstCoach','Mid-level coach. Bench at your back.'],['headCoach','The big whistle. Coach-track.'],['agm','Front office. Smart trades, owner trust. Pitch trades.'],['gm','Full trade powers. Harder: owner starts low.'],['heir','Born into it: the owner\'s kid. Cards and nepotism.'],['owner','Majority owner (51%), bought with leverage. Budgets, arena, hire/fire the GM.']];
-let st={role:'videoCoach',age:22,god:false,name:''};
+const LV=[['videoCoach','Grind start. Tape, tendencies, video sessions. Coach track.'],['scout','Grind start. Airports, bad arenas, scouting reports.'],['asstCoach','Mid-level coach. Bench at your back.'],['headCoach','The big whistle. Coach-track.'],['agm','Front office. Contracts, pipeline, cap. Pitches trades to the GM.'],['gm','Full trade powers. Harder: owner starts low.'],['heir','Born into it: the owner\'s kid. Cards and nepotism.'],['owner','Majority owner (51%), bought with leverage. Budgets, arena, hire/fire the GM.']];
+let st={role:'videoCoach',age:22,god:false,name:'',bg:'working',cash0:null};G.startSt=()=>st;
 function ageNote(){const t=R[st.role].tier,a=st.age;let n=[];if(st.role==='heir')n.push('Heir: low cash, high Dad-trust, family cards.');else{if(a<=31&&t>=3)n.push('Wonder kid: media buzz, locker-room doubt.');if(a>=55&&t>=3)n.push('Respected vet: locker +, owner +, health risk.');if(a>=58)n.push('Less runway: energy capped, health cards.');}
-  n.push(t>=4?'Authority: full trade powers.':'Authority: pitch trades to the GM.');return n.join(' ');}
+  n.push({videoCoach:'You control: film, pre-scouts, video sessions.',scout:'You control: region scouting, reports, your draft list.',asstCoach:'You control: special teams, D pairs, line suggestions.',ahlCoach:'You control: the AHL bench and call-up recommendations.',headCoach:'You control: lines, goalies, practice, tactics.',agm:'You control: contracts (depth), the pipeline; you pitch trades.',gm:'You control: trades, contracts, the roster.',owner:'You control: budgets, the arena, the GM and his mandate.',heir:'You control: very little. Yet.'}[st.role]||'');return n.join(' ');}
 function startScreen(){
   const h=st.role==='heir';if(h){st.age=Math.min(21,Math.max(6,st.age));}else if(st.age<18)st.age=18;
   const [mn,mx]=h?[6,21]:[18,75];
-  $('#main').innerHTML=`<section class="panel start"><div class="hero">${G.crest?G.crest({id:0,ab:'STL',nick:'Notes',col:'#0a3d9c',c2:'#fcb514'},64):''}<h1>Franchise <span class="gold">Ladder</span> <span class="v2b">v2</span></h1><div class="mut">A ${G.LEAGUE} career. St. Louis Notes. Climb the ladder.</div></div>${G.notice?`<div class="msg">${esc(G.notice)}</div>`:''}
+  $('#main').innerHTML=`<section class="panel start"><div class="hero">${G.crest?G.crest({id:0,ab:'STL',nick:'Notes',col:'#0a3d9c',c2:'#fcb514'},64):''}<h1>Franchise <span class="gold">Ladder</span> <span class="v2b">v${G.VER||'2.4'}</span></h1><div class="mut">A ${G.LEAGUE} career. St. Louis Notes. Climb the ladder.</div></div>${G.notice?`<div class="msg">${esc(G.notice)}</div>`:''}
   <label>Your name<input id="nm" maxlength="22" placeholder="Quinn Reynolds" value="${esc(st.name)}"></label>
   <h3>Starting level</h3><div class="lv">${LV.map(([r,d])=>{const lock=false;return `<button class="lvb ${st.role===r?'on':''} ${lock?'lock':''}" data-a="lv" data-r="${r}"><b>${R[r].t}</b>${lock?' 🔒':''}<br><span class="mut sm">${d}</span></button>`;}).join('')}</div>
   <label>Starting age: <b id="agev">${st.age}</b><input type="range" id="age" min="${mn}" max="${mx}" value="${st.age}"></label><div class="mut sm" id="agen">${ageNote()}</div>
-  <label class="chk"><input type="checkbox" data-a="startgod" ${st.god?'checked':''}> God Mode (unlock owner start, live editor)</label>
+  ${G.startExtra?G.startExtra(st):''}
+  <label class="chk"><input type="checkbox" data-a="startgod" ${st.god?'checked':''}> God Mode (unlock owner start, live editor)</label>${st.god&&G.startGod?G.startGod(st):''}
   <button class="big" data-a="start">Start career ▶</button>${G.hasSave&&G.S?'<button class="ghost" data-a="continue">Continue saved career</button>':''}</section>`;
   $('#age').oninput=e=>{st.age=+e.target.value;$('#agev').textContent=st.age;$('#agen').textContent=ageNote();};
   $('#nm').oninput=e=>{st.name=e.target.value;};
@@ -165,7 +168,7 @@ function pump(){
 }
 function cardScreen(q){
   const c=G.getCard(q),x=q.ctx;
-  const two=c.o.length===2;ov(`<div class="card${two?' swipe2':''}"><div class="cic">${c.ic||'🃏'}</div><div class="ct">${esc(G.fill(c.ti,x))}</div><p>${esc(G.fill(c.tx,x))}</p>${c.o.map((o,i)=>`<button class="opt" data-a="opt" data-i="${i}">${esc(G.fill(o[0],x))}</button>`).join('')}${two?'<div class="swh"><span>◀ swipe for 1st</span><span>2nd ▶</span></div>':''}</div>`,'cardov');}
+  const two=c.o.length===2;ov(`<div class="card${two?' swipe2':''}"><div class="cic">${c.ic||'🃏'}</div><div class="ct">${esc(G.fill(c.ti,x))}</div><p>${esc(G.fill(c.tx,x))}</p>${c.o.map((o,i)=>`<button class="opt" data-a="opt" data-i="${i}">${esc(G.fill(o[0],x))}</button>`).join('')}</div>`,'cardov');}
 function chipsFromD(){const d=G.D,out=[];G.KEYS.forEach(k=>{if(d[k])out.push(`<span class="chip ${d[k]>0?'g':'r'}">${MI[k]} ${G.KN[k]} ${sgn(d[k])}</span>`);});
   if(d.cash)out.push(`<span class="chip ${d.cash>0?'g':'r'}">💵 ${d.cash>0?'+':'-'}${G.$(Math.abs(d.cash))}</span>`);if(d.tcash)out.push(`<span class="chip ${d.tcash>0?'g':'r'}">🏦 team ${d.tcash>0?'+':'-'}${G.$(Math.abs(d.tcash))}</span>`);if(d.stress)out.push(`<span class="chip ${d.stress<0?'g':'r'}">🔥 Stress ${sgn(d.stress)}</span>`);
   if(S().god){['perf','rep','conn'].forEach(k=>{if(d[k])out.push(`<span class="chip">${k} ${sgn(d[k])}</span>`);});}return out.join('');}
@@ -257,7 +260,7 @@ function act(a,d,el){
   case 'godCard':{godMark();const id=$('#gc').value;G.S.ss.seen[id]=0;G.draw(id);const q=G.S.queue.pop();G.S.queue.unshift(q);closeOv();pump();break;}
   case 'lv':st.role=d.r;if(d.r==='heir')st.age=14;else if(st.role!=='heir'&&st.age<18)st.age=22;startScreen();break;
   case 'start':{
-    const nm=($('#nm')?$('#nm').value:st.name).trim()||'Rookie';G.newGame({name:nm,role:st.role,age:st.age,god:st.god});G.hasSave=true;tab='hub';ui.meMsg='';ui.tradeMsg='';G.save();render();pump();break;}
+    const nm=($('#nm')?$('#nm').value:st.name).trim()||'Rookie';G.newGame({name:nm,role:st.role,age:st.age,god:st.god,bg:st.bg==='random'?['broke','working','comfortable','trust'][Math.floor(Math.random()*4)]:(st.bg||'working'),cash0:st.god&&st.cash0!=null&&st.cash0!==''?+st.cash0:null});G.hasSave=true;tab='hub';ui.meMsg='';ui.tradeMsg='';G.save();render();pump();break;}
   case 'continue':G.load();tab='hub';render();pump();break;
   }
 }

@@ -45,7 +45,7 @@ const {chromium}=require('playwright-core');const {execSync}=require('child_proc
  ok('noAPwording',!Object.values(r).some(Boolean),r);
  r=await ev(()=>{const S=G.S;S.queue.length=0;const g=[];for(let i=0;i<4;i++){S.energy=10;S.stress=50;G.doAX('rest');g.push(S.energy-10);}return g;});
  ok('diminishingReturns',r[0]>r[1]&&r[1]>r[2]&&r[3]>0&&r[3]<r[0]/3,r);
- r=await ev(()=>{const S=G.S;S.wa={};S.cd={};const a=G.doAX('press'),b=G.doAX('press');G.apReset();G.apReset();const c=G.doAX('press');return {a:a.ok,b:b.ok,bm:b.m,c:c.ok};});
+ r=await ev(()=>{const S=G.S;S.wa={};S.cd={};const a=G.doAX('press'),b=G.doAX('press');for(let i=0;i<G.CD.press;i++)G.apReset();const c=G.doAX('press');return {a:a.ok,b:b.ok,bm:b.m,c:c.ok};});
  ok('cooldown',r.a===1&&r.b===0&&/cooldown/i.test(r.bm)&&r.c===1,r);
  r=await ev(()=>{const S=G.S;let n=0;for(let i=0;i<30;i++){const x=G.doAX('rest');if(x.ok)n++;S.energy=100;}return {n,total:G.weekCount(),hasAp:S.ap!=null};});
  ok('manyActionsAllowed',r.n>=5&&!r.hasAp,r);
@@ -68,7 +68,7 @@ const {chromium}=require('playwright-core');const {execSync}=require('child_proc
    return {z,a,b,c,line0,la,lb,lc,ca,cb,ver:G.VER,meta:document.querySelector('meta[name=version]').content};});
  ok('effortScoreSmoothMonotone',r.z===0&&r.a>0&&r.b>r.a&&r.c>r.b&&r.c<1,r);
  ok('firingRiskFallsWithEffort',r.line0===3&&r.la<r.line0&&r.lb<r.la&&r.lc<r.lb,r);
- ok('version23',r.ver==='2.3'&&r.meta==='2.3',r);
+ ok('version24',r.ver==='2.4'&&r.meta==='2.4',r);
  r=await ev(()=>{const S=G.S;const g=G.promoGateScore();const below=G.promoOdds(g-0.01,g),at=G.promoOdds(g,g),mid=G.promoOdds((g+1)/2,g),top=G.promoOdds(1,g);return {below,at,mid,top};});
  ok('promoOddsScaleAboveGate',r.below===0&&r.at>0&&r.mid>r.at&&r.top>=r.mid&&r.top<=1,r);
  r=await ev(()=>{const S=G.S;const credit=(mode)=>{S.wa={};S.cd={};S.effS={power:0,career:0,cash:0};S.energy=100;
@@ -81,6 +81,36 @@ const {chromium}=require('playwright-core');const {execSync}=require('child_proc
  ok('promiseCap',r.open<=2&&r.made<=2,r);
  r=await ev(()=>{const S=G.S;S.effS={power:0,career:250,cash:250};const g=G.objGrade();return {letter:g.letter,score:g.score,eff:g.eff,obj:g.obj};});
  ok('gradeBlendsEffort',r.eff>0&&Math.abs(r.score-(0.62*r.obj+0.38*r.eff))<0.01,r);
+
+ // 8 v2.4: role fit, attributes, advisors, trade builder, money, backgrounds
+ r=await ev(()=>{G.newGame({name:'T',role:'videoCoach',age:24,god:false,bg:'broke'});G.uiH.tab='trade';G.uiH.tsub='market';G.render();
+   const buy=document.querySelectorAll('[data-a=buyOpen]').length;G.uiH.tsub='lines';G.render();const set=/set by the head coach/.test(document.body.innerHTML),sel=document.querySelectorAll('[data-a2=lineSet]').length;
+   const ax=G.axFor(G.S).map(a=>a.id);const dl=G.DECK.filter(c=>['deadline','starOut','tvLocal','capCrunch'].includes(c.id)).some(G.eligible);
+   return {buy,set,sel,ax,dl,cash:G.S.cash,st:G.S.fin.student};});
+ ok('roleFitVideoCoach',r.buy===0&&!r.set&&r.sel===0&&!r.dl&&r.ax.includes('vcSession')&&!r.ax.includes('callGM')&&!r.ax.includes('lines')&&!r.ax.includes('press'),r);
+ ok('backgroundBroke',Math.abs(r.cash-0.002)<1e-6&&r.st===0.03,r);
+ r=await ev(()=>{G.newGame({name:'T',role:'headCoach',age:40,god:false});const ax=G.axFor(G.S).map(a=>a.id);G.uiH.tab='trade';G.uiH.tsub='lines';G.render();const sel=document.querySelectorAll('[data-a2=lineSet]').length;return {ax,sel,can:G.canTrade()};});
+ ok('roleFitHeadCoach',r.ax.includes('lines')&&r.ax.includes('tactics')&&!r.ax.includes('talks')&&r.sel>0&&!r.can,r);
+ r=await ev(()=>{G.newGame({name:'T',role:'owner',age:50,god:true});G.S.god=false;return {ax:G.axFor(G.S).map(a=>a.id),roster:G.canRoster()};});
+ ok('roleFitOwner',r.ax.includes('mandate')&&r.ax.includes('arena')&&!r.ax.includes('callGM')&&!r.ax.includes('pipeline')&&!r.roster,r);
+ r=await ev(()=>{G.newGame({name:'T',role:'gm',age:40,god:false});const S=G.S;const ps=G.roster(S.tid);const bad=ps.filter(p=>!p.at||Math.abs(G.attrOvr(p)-p.ovr)>1.01).length;
+   const p=ps[0],o=p.ovr;G.attrSet(p,{sk:p.at.sk+10});const up=p.ovr>o;const gk=ps.find(x=>x.pos==='G');
+   return {bad,up,gk:gk&&gk.at&&gk.at.rf!=null&&gk.at.sk==null,n:ps.length};});
+ ok('attributesFeedOvr',r.bad===0&&r.up&&r.gk,r);
+ r=await ev(()=>{const S=G.S;S.week=3;const t=S.teams.find(x=>x.id!==S.tid);const mine=G.roster(S.tid).sort((a,b)=>a.ovr-b.ovr),their=G.roster(t.id).sort((a,b)=>a.ovr-b.ovr);
+   const bad=G.tbEval(t.id,[mine[0].id],[their[their.length-1].id],0);const fair=G.tbEval(t.id,[mine[mine.length-1].id],[their[0].id],0);return {bad:bad.ok,fair:fair.ok,m:bad.m};});
+ ok('tradeBuilderEval',!r.bad&&r.fair,r);
+ r=await ev(()=>{const S=G.S;S.adv=null;const l=G.advList();return {n:l.length,ok:l.every(a=>a.k&&a.who)};});
+ ok('advisorsList',r.ok,r);
+ r=await ev(()=>{const S=G.S;S.cash=5;const nw0=G.netWorth();const a=G.trade('s','IDX',G.qtyFor('IDX',1));const nw1=G.netWorth();const b=G.homeBuy(1);const nw2=G.netWorth();const c=G.bizBuy('wash');
+   for(let i=0;i<6;i++)G.nextWeek();const ok2=isFinite(G.netWorth());const sold=G.trade('s','IDX',-1e9);const f=G.flow();return {a:a.ok,b:b.ok,c:c.ok,d1:nw0-nw1,d2:nw1-nw2,ok2,sold:sold.ok,flow:f.inc.length>0};});
+ ok('moneyBasics',r.a&&r.b&&r.c&&r.d1<0.002&&r.d1>=0&&r.d2>0&&r.d2<0.1&&r.ok2&&r.sold&&r.flow,r);
+ r=await ev(()=>{let mn=99;for(let i=0;i<200;i++){mn=Math.min(mn,G.mkPerson('app').age);}return mn;});
+ ok('datingMinAge21',r>=21,r);
+ r=await ev(()=>{const S=G.S;G.S.age=22;const nw=G.netWorth();const s=S.cash+G.stakeVal()-(S.debt||0)+G.finWorth();return Math.abs(nw-s)<1e-9;});
+ ok('netWorthConsistent',r,r);
+ r=await ev(()=>{const S=G.S;S.pq=[];S.role='headCoach';S.queue=[];G.pressConf();const a=S.queue.map(q=>q.dyn.tx);S.queue=[];G.pressConf();const b=S.queue.map(q=>q.dyn.tx);S.queue=[];return {a,b,overlap:a.filter(x=>b.includes(x)).length};});
+ ok('pressVaried',r.overlap===0,r);
  console.log(JSON.stringify({res,errs:errs.slice(0,6)},null,1));await b.close();
  process.exit(errs.length||Object.values(res).some(v=>v!=='PASS')?2:0);
 })().catch(e=>{console.error('TESTFAIL',e.message);process.exit(1);});

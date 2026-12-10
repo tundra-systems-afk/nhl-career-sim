@@ -3,7 +3,7 @@
 'use strict';
 const {rnd,ri,pick,cl,chance}=G;const A=G.ACT;
 G.partner=()=>G.S.contacts.find(c=>c.k==='partner');
-G.mkPerson=src=>{const S=G.S;return {n:pick(G.FNAMES)+' '+pick(G.LNAMES),age:cl(S.age+ri(-6,5),18,90),job:pick(G.JOBS),trait:pick(G.TRAITS),look:ri(35,100),src};};
+G.mkPerson=src=>{const S=G.S;return {n:pick(G.FNAMES)+' '+pick(G.LNAMES),age:cl(S.age+ri(-6,5),21,90),job:pick(G.JOBS),trait:pick(G.TRAITS),look:ri(35,100),src};};
 G.loveStart=S=>{const L=S.love;const pc=S.contacts.find(c=>c.k==='partner');S.contacts=S.contacts.filter(c=>c.k!=='partner');L.status='single';
   if(S.role!=='heir'&&S.age>=25){const r=rnd();if(S.age>=33&&r<0.55){G.becomePartner(G.mkPerson('history'),'married',62);const kids=S.age>=36?ri(0,2):ri(0,1);for(let i=0;i<kids;i++)L.kids.push({n:pick(G.KIDN),age:ri(1,Math.max(1,S.age-30))});}
     else if(r<0.4){G.becomePartner(Object.assign(G.mkPerson('history'),pc?{n:pc.n}:{}),'dating',55);}}};
@@ -14,7 +14,7 @@ A.loveD=a=>{G.loveHit(a.d);return '';};
 G.meet=src=>{const S=G.S;const c=G.mkPerson(src);if(src==='friends')c.look=Math.max(c.look,60);S.love.cand=c;return c;};
 G.loveAct=(k,arg)=>{const S=G.S,L=S.love,p=G.partner(),sc=G.cashScale(),need=(ap,en,cost)=>{if(cost&&S.cash<cost)return `That costs ${G.$(cost)}. You have ${G.$(S.cash)}.`;return null;};
   const pay=(ap,en,cost)=>{S.energy=cl(S.energy-en,0,100);if(cost)S.cash=+(S.cash-cost).toFixed(5);L.lastDate=S.week;L.wk=S.week;};
-  const charm=()=>(S.h.rep+S.h.conn)/400+Math.min(0.15,Math.log10(1+S.fol)/30)+(S.stress>70?-0.1:0);let e;
+  const charm=()=>(G.charmBonus?G.charmBonus():0)+(S.h.rep+S.h.conn)/400+Math.min(0.15,Math.log10(1+S.fol)/30)+(S.stress>70?-0.1:0);let e;
   G.resetD();
   switch(k){
   case 'bar':if(L.status!=='single')return {ok:0,m:'You\'re taken. The bartender knows.'};if(e=need(1,15,0.0006))return {ok:0,m:e};pay(1,15,0.0006);if(chance(0.5+charm())){const c=G.meet('bar');return {ok:1,m:`You got talking with ${c.n} (${c.job}). There's a spark.`};}G.fx({st:-3});return {ok:1,m:'Nobody tonight. The wings were good though.'};

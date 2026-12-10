@@ -68,7 +68,7 @@ G.v2ensure=S=>{
   S.biz=S.biz||{tix:[78,95,118][t.mk-1],conc:1,cap:18500,up:{},build:[],att:0,arena:null};
   S.group=S.group||{tid:S.tid,pct:0,capital:0,inv:[]};if(S.debt==null)S.debt=0;
   S.love=S.love||{status:S.contacts.find(c=>c.k==='partner')?'dating':'single',kids:[],exes:[],cand:null,app:0,due:null,since:0,lastDate:0,wk:0};
-  const pc=S.contacts.find(c=>c.k==='partner');if(pc){if(!pc.job){pc.job=pick(G.JOBS);pc.trait=pick(G.TRAITS);pc.age=Math.max(18,S.age+ri(-4,4));}}
+  const pc=S.contacts.find(c=>c.k==='partner');if(pc){if(!pc.job){pc.job=pick(G.JOBS);pc.trait=pick(G.TRAITS);pc.age=Math.max(21,S.age+ri(-4,4));}}
   if(!S.scouts)S.scouts=[{n:G.name('CAN'),sk:ri(50,75),reg:'OHL'},{n:G.name('SWE'),sk:ri(45,72),reg:'SHL'}];
   if(!S.pros)G.genPros();
   if(!S.fa)G.genFA(22);

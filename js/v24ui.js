@@ -76,11 +76,11 @@ function mModal(k,msg){const s=S(),f=s.fin;let h='';const m=msg?`<div class="msg
       <div class="row wrap">${btn('mDo','bUp',`Expand (${$$(b.cost*0.6)})`,b.lvl>=3,`data-i="${i}"`)}${btn('mDo','bMgr','New manager',false,`data-i="${i}"`)}${btn('mDo','bSell','Sell',false,`data-i="${i}"`)}</div></div>`;}).join('')}
     <h4>Opportunities</h4>${G.BIZ.filter(d=>!f.biz.some(b=>b.k===d.k)).map(d=>{const ok=d.need(s);return `<div class="kv"><span>${d.ic} ${d.n} <span class="mut sm">${$$(d.cost)}${d.y?` · ~${Math.round(d.y*100)}%/yr`:d.pod?' · income grows with followers':' · startup lottery'}${ok?'':' · 🔒 '+d.needT}</span></span>${btn('mDo','bBuy','Buy',!ok||s.cash<d.cost,`data-s="${d.k}"`)}</div>`;}).join('')}`;}
   if(k==='sav'){const t=G.my(),one=t.val*0.001;h=`<h3>🏦 Savings & ownership fund</h3><div class="mut sm">Both earn 3.5% a year, safely. The ownership fund buys team equity directly.</div>${m}
-    <div class="kv"><span>Savings</span><b>${$$(f.sav)}</b></div><div class="row wrap">${btn('mDo','sav','+25% of cash',s.cash<=0,'data-v="0.25"')}${btn('mDo','sav','+All cash',s.cash<=0,'data-v="1"')}${btn('mDo','sav','Withdraw all',f.sav<=0,'data-v="-1"')}</div>
+    <div class="kv"><span>Savings</span><b>${$$(f.sav)}</b></div><div class="row wrap">${btn('mDo','sav','+25% of cash',s.cash<=0,'data-v="0.25"')}${btn('mDo','sav','+All cash',s.cash<=0,'data-v="1"')}${btn('mDo','sav','Withdraw all',f.sav<=0,'data-v="-1"')}<button class="sm2" data-a="amtOpen" data-k="sav">Choose amount…</button></div>
     <div class="kv"><span>Ownership fund</span><b>${$$(f.own)}</b></div><div class="mut sm">0.1% of the ${t.nick} costs ${$$(one)} · 1% costs ${$$(one*10)} · you own ${s.stake.pct}%.</div>
-    <div class="row wrap">${btn('mDo','own','+25% of cash',s.cash<=0,'data-v="0.25"')}${btn('mDo','own','Withdraw all',f.own<=0,'data-v="-1"')}${btn('mDo','ownBuy','Buy 0.1% from fund',f.own<one)}</div>`;}
+    <div class="row wrap">${btn('mDo','own','+25% of cash',s.cash<=0,'data-v="0.25"')}${btn('mDo','own','Withdraw all',f.own<=0,'data-v="-1"')}<button class="sm2" data-a="amtOpen" data-k="own">Choose amount…</button>${btn('mDo','ownBuy','Buy 0.1% from fund',f.own<one)}</div>`;}
   if(k==='give'){const p=G.partner&&G.partner();h=`<h3>🎁 Giving, trips & gifts</h3>${m}
-    <h4>Community</h4><div class="row wrap">${btn('mDo','vol','Volunteer (free, ⚡10)')}${btn('mDo','give','Donate 1% of net worth')}${btn('mDo','bigive','Big gift: 5%')}</div><div class="mut sm">Reputation, fans, legacy. Repeats in one week count for less.</div>
+    <h4>Community</h4><div class="row wrap">${btn('mDo','vol','Volunteer (free, ⚡10)')}${btn('mDo','give','Donate 1% of net worth')}<button class="sm2" data-a="amtOpen" data-k="give">Choose amount…</button></div><div class="mut sm">Reputation, fans, legacy. Repeats in one week count for less.</div>
     <h4>Trips</h4><div class="row wrap">${Object.entries(G.TRIPS).map(([k2,[n,c,st]])=>btn('mDo','trip',`${n} · ${$$(c)} · stress −${st}`,false,`data-s="${k2}"`)).join('')}</div><div class="mut sm">Long trips in season annoy your boss. Once a month.</div>
     <h4>Gifts</h4><div class="row wrap">${Object.entries(G.GIFTS).map(([k2,[n,c]])=>btn('mDo','gift',`${n} · ${$$(c)}`,k2!=='fam'&&!p,`data-s="${k2}"`)).join('')}</div>`;}
   ov(`<div class="modal">${h}<button class="ghost" data-a="close2">Close</button></div>`);H().ui.mk=k;}
@@ -105,7 +105,7 @@ const a20=G.act2;G.act2=(a,d,el)=>{const s=S(),st=G.startSt&&G.startSt();
   case 'tbTog':{const b=tb(),arr=d.side==='g'?b.give:b.get,i=arr.indexOf(d.id);if(i>=0)arr.splice(i,1);else if(arr.length<3)arr.push(d.id);else return toast('Three players per side, max.');return tbModal();}
   case 'tbGo':{const b=tb(),r=G.tbPropose(b.tid,b.give,b.get,b.cash);toast(r.m);if(r.ok){H().ui.tb=null;H().ui.tradeMsg=r.m;closeOv();render();pump();return;}return tbModal(r.m);}
   case 'mOpen':return mModal(d.k);
-  case 'mStock':return stockModal(d.k,d.s);
+  case 'mStock':H().ui.mk2=d.k;return (G.tradeModal||stockModal)(d.k,d.s);
   case 'mTrade':{const v=+d.v;let r;if(v>0)r=G.trade(d.k==='stk'?'s':'c',d.s,G.qtyFor(d.s,v));else{const own=(d.k==='stk'?s.fin.stk:s.fin.cry)[d.s]||0;r=G.trade(d.k==='stk'?'s':'c',d.s,-own*(-v));}if(r.ok)G.logRes(d.k==='stk'?'Stocks':'Crypto',r.m);return stockModal(d.k,d.s,r.m);}
   case 'mDo':{const k=d.k,i=+d.i;let r;
     r=k==='rent'?G.homeRent(i):k==='buyH'?G.homeBuy(i):k==='sellH'?G.homeSell():k==='reno'?G.homeReno():k==='car'?G.carBuy(i):k==='watch'?G.watchBuy(i):k==='ls'?G.setLs(i):

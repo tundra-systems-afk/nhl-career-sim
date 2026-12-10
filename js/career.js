@@ -80,7 +80,7 @@ G.weeklyEvents=()=>{
   // internal vacancy => interim promotion
   const vm={asstCoach:'headCoach',ahlCoach:'headCoach',agm:'gm',scout:'dirScout',videoCoach:'asstCoach'};
   if(vm[S.role]&&S.week>=9&&S.week<=22&&!S.ss.vac&&G.pct(t)<0.47&&chance(0.22)){S.ss.vac=1;const nr=vm[S.role],boss=G.bossName();
-    G.queueDyn({ti:`${boss.toUpperCase()} IS FIRED`,ic:'🪓',tx:`The ${t.nick} fired ${boss} after another loss. The owner asks: "Can you step in as ${R[nr].t} for now?" Your name is not on the list. It's on a Post-it.`,
+    G.queueDyn({ti:`${boss.toUpperCase()} IS FIRED`,ic:'🪓',tx:`${G.theNick(t).replace(/^t/,'T')} fired ${boss} after another loss. The owner asks: "Can you step in as ${R[nr].t} for now?" Your name is not on the list. It's on a Post-it.`,
       o:[[`Take the ${R[nr].t} job (interim)`,{act:'takeInterim',args:{role:nr},flag:S.role==='agm'?'gmFlamed':'',ow:3},''],['Decline: stay in your lane',{rp:-2},'Loyal. Slightly timid.']]});}
   // poaching from AI teams
   if(S.week>=6&&S.week<=22&&!S.ss.poachPending&&(S.ss.poachN||0)<2&&chance(0.2)&&S.role!=='owner'&&S.role!=='heir'){

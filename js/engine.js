@@ -132,7 +132,7 @@ const TPL={
  start:[['fan','New season, new face upstairs. Don\'t mess it up, {n}.'],['rep','Welcome to {t}: {n} joins the organization. The fans have questions. So do I.']],
  win:[['fan','{t} looking like a real hockey team this week 🔵🟡'],['rep','{t} go {rec} and the vibes in the room are, per sources, "unbearable. in a good way."'],['fan','If {n} is the reason, extend the man.']],
  loss:[['fan','We lost AGAIN. Who is in charge??? Asking for {t}.'],['rep','Sources: patience in the {t} front office is "thinning like {p}\'s hairline."'],['fan','{n} out. Or at least a stern talking-to.']],
- streakW:[['fan','🔥 {num} STRAIGHT. Notes fans are insufferable again and I love it.'],['rep','{t} on a heater. Is {n} a genius or just lucky? Sources say yes.']],
+ streakW:[['fan','🔥 {num} STRAIGHT. {t} fans are insufferable again and I love it.'],['rep','{t} on a heater. Is {n} a genius or just lucky? Sources say yes.']],
  streakL:[['fan','{num} straight losses. I\'m telling my kids this team doesn\'t exist.'],['rep','Hot seat watch: {n}. Sources inside the building describe the mood as "weather".']],
  buy:[['rep','{t} acquire {p} ({nat}). {n} calls it "an opportunity." Rival GMs call it "highway robbery."'],['fan','We got {p}?? Who did we pay in sheep?']],
  sell:[['rep','{t} ship out {p}. Early read: {n} sold high, or sold the farm.'],['fan','Trading {p}?? Sir this is a Wendy\'s.']],

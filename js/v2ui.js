@@ -20,7 +20,7 @@ G.crest=(t,sz)=>{const c1=t.col,c2=t.c2||'#f3c53d',v=t.id%4,sh='M20 1L38 6v16c0 
 const ring=(k,v)=>`<div class="ring${v<25?' low':''}" style="--v:${Math.round(v)};--rc:${RC[k]}"><div><span>${MI[k]}</span><b>${Math.round(v)}</b></div><small>${SH[k]}</small></div>`;
 G.dash=()=>{const s=S(),t=G.my(),room=G.capRoom();
   return `<section class="panel dash"><div class="rings">${G.KEYS.map(k=>ring(k,s.m[k])).join('')}</div>
-   <div class="money"><div><small>Cash</small><b class="gold">${G.$(s.cash)}</b></div>${G.tier()>=3||s.god?`<div><small>Team budget</small><b>${G.$(t.cash)}</b></div><div><small>Cap room</small><b class="${room<0?'r':''}">${G.$(room)}</b></div>`:`<div><small>Salary</small><b>${G.$(G.ROLES[s.role].pay*(s.job.raise||1))}/yr</b></div><div><small>Monthly net</small><b>${(()=>{const f=G.flow(),n=f.inc.reduce((a,x)=>a+x[1],0)-f.out.reduce((a,x)=>a+x[1],0);return (n<0?'-':'+')+G.$(Math.abs(n));})()}</b></div>`}<div><small>Net worth</small><b>${G.$(G.netWorth())}</b></div></div>
+   <div class="money"><div><small>Cash</small><b class="gold">${G.$(s.cash)}</b></div>${G.tier()>=3||s.god?`<div><small>Team budget</small><b>${G.$(t.cash)}</b></div><div><small>Cap room</small><b class="${room<0?'r':''}">${G.$(room)}</b></div>`:`<div><small>${G.incomeInfo&&s.role==='heir'?'Allowance':'Salary'}</small><b>${G.incomeInfo?G.$(G.incomeInfo().yr+(G.incomeInfo().side||0)):G.$(G.ROLES[s.role].pay*(s.job.raise||1))}/yr</b></div><div><small>Monthly net</small><b>${(()=>{const f=G.flow(),n=f.inc.reduce((a,x)=>a+x[1],0)-f.out.reduce((a,x)=>a+x[1],0);return (n<0?'-':'+')+G.$(Math.abs(n));})()}</b></div>`}<div><small>Net worth</small><b>${G.$(G.netWorth())}</b></div></div>
    <div class="mini"><span>⚡ Energy ${Math.round(s.energy)}</span><span>🔥 Stress ${Math.round(s.stress)}</span>${s.hot?'<span class="hot">🌡️ Hot seat</span>':''}${s.notice?'<span class="hot">⚠️ On notice</span>':''}${G.comp().length?`<span class="hot">🚫 ${esc(G.comp()[0])}</span>`:''}</div></section>`;};
 const COMMON=['press','pitchOwner','network','rest'];
 G.v2hub=()=>{const s=S(),t=G.my(),rk=s.teams.filter(x=>x.conf===t.conf).sort((a,b)=>G.pts(b)-G.pts(a)||b.w-a.w).findIndex(x=>x.id===t.id)+1,po=s.po;
@@ -37,6 +37,10 @@ G.v2hub=()=>{const s=S(),t=G.my(),rk=s.teams.filter(x=>x.conf===t.conf).sort((a,
    <div class="mut sm">Do as much or as little as you like. Time only moves when you press End week. Repeating the same thing pays less, and big moves need a cooldown.</div>
    <div class="axg">${ax.map(a=>`<button class="ax" data-a="ax" data-id="${a.id}" ${(G.coolLeft(a.id)||s.phase==='review')?'disabled':''}><span class="axi">${a.ic}</span><span class="axt"><b>${a.t}</b><small>${a.d}</small></span><em>${G.coolLeft(a.id)?'⏳ '+G.coolLeft(a.id)+'w':(s.wa['ax:'+a.id]?'×'+s.wa['ax:'+a.id]:'')}</em></button>`).join('')}</div>
    ${log?`<h4>This week</h4>${log}`:''}</section>
+  ${G.briefHtml?G.briefHtml():''}
+  ${G.heirPathHtml?G.heirPathHtml():''}
+  ${G.incomeHtml?G.incomeHtml():''}
+  ${G.splitHtml?G.splitHtml():''}
   ${G.advHtml?G.advHtml():''}
   <div class="advbar"><button class="big" data-a="advance">${adv}</button><button class="skipb" data-a="skipOpen" aria-label="Skip ahead">⏩<small>Skip</small></button></div>
   <div class="two"><section class="panel"><h3>Board objectives ${G.objLate()?`<span class="grade g${gr.letter}">${gr.letter}</span>`:'<span class="tagi Medium">in progress</span>'}</h3>${gr.rows.map(o=>`<div class="kv"><span>${o.part>=1?'✅':G.objLate()?(o.part>=0.5?'🟡':'⬜'):'⏳'} ${esc(o.t)} <span class="tagi ${o.imp}">${o.imp}</span></span><b class="sm">${esc(o.txt)}</b></div>`).join('')}<div class="mut sm">${G.objLate()?'':'Letter grade appears from week 20. '}Graded at season's end. Feeds your boss review with your whole body of work.</div></section>
@@ -47,12 +51,12 @@ function pickModal(a,ps){ov(`<div class="modal"><h3>${a.ic} ${esc(a.t)}</h3><div
 function runAX(id,k){const r=G.doAX(id,k);if(!r.ok){toast(r.m||'Not now.');return;}closeOv();toast(r.m);G.buzz(10);
   if(r.ui==='nego')return negoModal();if(r.ui==='calls')return callsModal(r.m);render();pump();}
 function ticketsModal(){const s=S(),b=s.biz;ov(`<div class="modal"><h3>🎟️ Ticket & concession prices</h3><div class="mut sm">Market reference: $${G.tixRef()} avg ticket. Higher prices = more per head, fewer heads, grumpier fans.</div>
-  <label class="gf">Average ticket: $<b id="tv">${b.tix}</b><input type="range" id="tix" min="40" max="260" step="1" value="${b.tix}"></label>
-  <label class="gf">Concession prices ×<b id="cv">${b.conc.toFixed(2)}</b><input type="range" id="conc" min="0.8" max="1.4" step="0.05" value="${b.conc}"></label>
+  <label class="gf">Average ticket: $<b id="tv">${b.tix}</b><input type="range" id="tix" min="40" max="260" step="1" value="${b.tix}"></label><input type="text" inputmode="decimal" class="sldin" data-sync="tix" aria-label="Type ticket price" value="${b.tix}">
+  <label class="gf">Concession prices ×<b id="cv">${b.conc.toFixed(2)}</b><input type="range" id="conc" min="0.8" max="1.4" step="0.05" value="${b.conc}"></label><input type="text" inputmode="decimal" class="sldin" data-sync="conc" aria-label="Type concession multiplier" value="${b.conc}">
   <div class="msg" id="proj"></div><button class="big" data-a="tixDo">Set prices</button><button class="ghost" data-a="close2">Cancel</button></div>`);
   const upd=()=>{const t=+$('#tix').value,c=+$('#conc').value;$('#tv').textContent=t;$('#cv').textContent=c.toFixed(2);const a=G.attendanceFor(t,c);$('#proj').textContent=`Projected crowd ${a.toLocaleString()} · gate ≈ ${G.$(a*t*41/1e6)}/yr`;};$('#tix').oninput=upd;$('#conc').oninput=upd;upd();}
 function budgetModal(){const s=S(),b=s.bud,own=s.role==='owner';ov(`<div class="modal"><h3>📊 Budget allocation</h3><div class="mut sm">Ops budget ${G.$(s.budTot)}/yr. Scouting = faster prospect reads. Training = development + faster injury recovery. Facilities = attendance + FA appeal. Marketing = sponsors + fans.</div>
-  ${['scout','train','fac','mkt'].map(k=>`<label class="gf">${{scout:'🔭 Scouting',train:'🏋️ Training',fac:'🏟️ Facilities',mkt:'📣 Marketing'}[k]}: <b id="b${k}v">${b[k]}</b>%<input type="range" id="b${k}" min="0" max="70" value="${b[k]}"></label>`).join('')}
+  ${['scout','train','fac','mkt'].map(k=>`<label class="gf">${{scout:'🔭 Scouting',train:'🏋️ Training',fac:'🏟️ Facilities',mkt:'📣 Marketing'}[k]}: <b id="b${k}v">${b[k]}</b>%<input type="range" id="b${k}" min="0" max="70" value="${b[k]}"></label><input type="text" inputmode="decimal" class="sldin" data-sync="b${k}" aria-label="Type ${k} share">`).join('')}
   ${own?`<label class="gf">Total ops budget $M/yr<input type="number" id="btot" min="6" max="30" value="${s.budTot}"></label>`:''}
   <button class="big" data-a="budDo">Set budget</button><button class="ghost" data-a="close2">Cancel</button></div>`);
   ['scout','train','fac','mkt'].forEach(k=>{$('#b'+k).oninput=e=>{$('#b'+k+'v').textContent=e.target.value;};});}
@@ -61,7 +65,8 @@ function negoModal(msg){const s=S(),n=s.nego;if(!n){closeOv();render();pump();re
   ov(`<div class="modal nego"><h3>✍️ ${n.src==='fa'?'Free agent':'Contract extension'}: ${esc(p.n)}</h3><div class="mut sm">${G.NATS[p.nat][0]} ${p.pos} · OVR ${p.ovr} · age ${p.age}${n.src==='fa'?'':' · morale '+Math.round(p.mor)} · agent: <b>${n.agent}</b></div>
    <div class="kv"><span>Their ask</span><b class="gold">${G.$(n.ask)} × ${n.yrs} yrs</b></div><div class="kv"><span>Current deal</span><b>${n.src==='fa'?'—':G.$(p.sal)+' · '+p.yrs+'y'}</b></div><div class="kv"><span>Cap room now</span><b>${G.$(G.capRoom())}</b></div>
    ${n.bluff?`<div class="msg">${esc(msg||'')}</div><div class="row"><button class="big2" data-a="negoBluff" data-k="1">Call the bluff</button><button class="big2 ghost2" data-a="negoBluff" data-k="0">Match it</button></div>`:
-   `<div class="g2"><label class="gf">Salary $M/yr<input type="number" id="ns" step="0.05" min="0.775" value="${(n.ask*0.94).toFixed(2)}"></label><label class="gf">Years<select id="ny">${yrs}</select></label>
+   `${G.sldHtml?G.sldHtml({id:'nego',label:'Your offer ($M/yr)',min:0.775,max:+(n.ask*1.4).toFixed(2),value:+(n.ask*0.94).toFixed(2)}):''}<input type="hidden" id="ns" value="${(n.ask*0.94).toFixed(2)}">
+   <div class="g2"><label class="gf">Years<select id="ny">${yrs}</select></label>
     <label class="gf">Signing bonus<select id="nb"><option value="0">None</option><option value="1">25% up front</option><option value="2">50% up front</option></select></label>
     <label class="gf">Promise<select id="np"><option value="">None</option><option value="${pk}">${pk==='top6'?'Top-six role':pk==='top4'?'Top-four minutes':'Starter\'s net'}</option><option value="ice">Regular spot</option></select></label></div>
     <label class="chk"><input type="checkbox" id="nt"> No-trade clause (NTC)</label><label class="chk"><input type="checkbox" id="nm"> No-movement clause (NMC: no trades, no waivers)</label>
@@ -122,13 +127,14 @@ G.draftUI=()=>{const s=S();if(!G.canDraft()||(s.dr&&s.dr.done))return false;G.dr
 G.v2love=()=>{const s=S(),L=s.love,p=G.partner();const st={single:'Single',dating:'Dating',living:'Living together',engaged:'Engaged 💍',married:'Married 💒'}[L.status];
   const b=(k,x,l,sub)=>`<button class="free" data-a="love" data-k="${k}" data-x="${x||''}"><span><b>${l}</b><br><span class="mut sm">${sub}</span></span></button>`;
   let h=`<section class="panel love"><h3>Love life <span class="mut sm">${st}</span></h3>`;
+  if(s.age<18)return `<section class="panel love"><h3>Friends & family</h3><div class="mut sm">You're ${s.age}. Dating opens at 18; bars and the dating app at 21. For now your world is school, friends, family and hockey.</div></section>`;
   if(p){const wk=G.weeksTogether();h+=`<div class="pcard"><div class="av">${['🧑','👩','👨','🧑‍🦱','👩‍🦰','🧔'][p.n.length%6]}</div><div><b>${esc(p.n)}</b>, ${p.age} · ${esc(p.job)}<br><span class="mut sm">${esc(p.trait)} · ${wk} weeks together</span>${bar(p.rel,'family')}</div><b>${Math.round(p.rel)}</b></div>
     <h4>Spend time</h4><div class="grid2">${b('date','dinner','🍝 Dinner date',''+G.$(0.0015))}${b('date','movie','🎬 Movie night','cheap')}${b('date','game','🏒 Bring them to a game','free')}${b('date','trip','🏖️ Weekend getaway',''+G.$(0.006))}${b('date','gift','🎁 Thoughtful gift',''+G.$(0.002))}${b('date','talk','💬 A real talk','free')}</div>
     <h4>Milestones</h4><div class="grid2">${L.status==='dating'?b('movein','','🏠 Ask to move in','rel 65+, 8+ weeks'):''}${['dating','living'].includes(L.status)?b('propose','','💍 Propose','rel 75+, 18+ weeks · ring '+G.$(Math.max(0.008,G.cashScale()*1.2))):''}
      ${L.status==='engaged'?b('wed','big','💒 Big wedding',''+G.$(Math.max(0.03,G.cashScale()*3)))+b('wed','small','⚖️ Courthouse + tacos','cheap'):''}${['living','married'].includes(L.status)?b('baby','','👶 Try for a baby','rel 60+'):''}${b('breakup','',L.status==='married'?'📝 Divorce':'💔 Break up','it\'s over')}</div>
     ${L.status==='engaged'?`<label class="chk"><input type="checkbox" data-a2="prenup" ${G.ui.prenup?'checked':''}> Sign a prenup (protects your cash in a divorce; they won't love it)</label>`:''}`;}
   else{if(L.cand){const c=L.cand;h+=`<div class="pcard cand"><div class="av">✨</div><div><b>${esc(c.n)}</b>, ${c.age} · ${esc(c.job)}<br><span class="mut sm">${esc(c.trait)} · met via ${c.src}</span></div></div><div class="row"><button class="big2" data-a="love" data-k="askout">Ask them out</button><button class="big2 ghost2" data-a="love" data-k="pass">Pass</button></div>`;}
-    h+=`<h4>Meet someone</h4><div class="grid2">${b('bar','','🍸 Hit the bar','~50%')}${b('friends','','👯 Friends set you up','friend trust 40+')}${b('app','','📱 Dating app','swipe 3 profiles/week')}</div><div class="mut sm">Team events and galas (Network action) are another way to meet people.</div>`;}
+    h+=`<h4>Meet someone</h4><div class="grid2">${s.age>=21?b('bar','','🍸 Hit the bar','~50%'):''}${b('friends','','👯 Friends set you up','friend trust 40+')}${s.age>=21?b('app','','📱 Dating app','swipe 3 profiles/week'):''}</div>${s.age<21?'<div class="mut sm">Bars and the dating app open at 21.</div>':''}<div class="mut sm">Team events and galas (Network action) are another way to meet people.</div>`;}
   if(L.kids.length)h+=`<h4>Kids</h4><div class="mut">${L.kids.map(k=>`👶 ${esc(k.n)} (${k.age})`).join(' · ')}</div>`;if(L.due)h+='<div class="mut sm">🍼 Baby on the way.</div>';
   if(ui2.loveMsg)h+=`<div class="msg">${esc(ui2.loveMsg)}</div>`;return h+`<div class="mut sm">Your partner notices road trips, deadline week, promotions, firings and scandals.</div></section>`;};
 const ui2={loveMsg:''};
@@ -181,7 +187,7 @@ G.act2=(a,d,el)=>{const s=S();
   case 'tixDo':return runAX('tickets',`${$('#tix').value}|${$('#conc').value}`);
   case 'budDo':return runAX('budget',['scout','train','fac','mkt'].map(k=>$('#b'+k).value).concat($('#btot')?[$('#btot').value]:[]).join('|'));
   case 'close2':closeOv();render();pump();return;
-  case 'negoOffer':{const r=G.negoOffer({sal:+$('#ns').value,yrs:+$('#ny').value,bonus:+$('#nb').value,ntc:$('#nt').checked,nmc:$('#nm').checked,promise:$('#np').value||null});
+  case 'negoOffer':{const r=G.negoOffer({sal:+(document.querySelector('[data-sld=nego]')&&G.sldVal?G.sldVal('nego').toFixed(3):$('#ns').value),yrs:+$('#ny').value,bonus:+$('#nb').value,ntc:$('#nt').checked,nmc:$('#nm').checked,promise:$('#np').value||null});
     if(r.res==='accept'||r.res==='reject'||r.res==='x'){closeOv();toast(r.m);ui2.loveMsg='';H().ui.tradeMsg=r.m;render();pump();}else negoModal(r.m);return;}
   case 'negoBluff':{const r=G.negoBluff(d.k==='1');if(!s.nego){closeOv();toast(r.m);render();pump();}else negoModal(r.m);return;}
   case 'negoWalk':s.nego=null;closeOv();toast('You walked away from the table.');render();return;

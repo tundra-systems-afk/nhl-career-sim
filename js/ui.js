@@ -96,7 +96,7 @@ function sellModal(id){
 /* ---------- life ---------- */
 function life(){
   const s=S(),stake=s.stake,t=G.my();
-  const fr=G.FREE.map(f=>`<button class="free" data-a="free" data-id="${f.id}"><span class="fi">${f.ic}</span><span><b>${f.t}</b><br><span class="mut sm">⚡${f.en} · ${G.$(G.freeCost(f))}</span></span></button>`).join('');
+  const fr=(G.freeView?G.freeView():G.FREE).map(f=>`<button class="free" data-a="free" data-id="${f.id}"><span class="fi">${f.ic}</span><span><b>${f.t}</b><br><span class="mut sm">⚡${f.en} · ${G.$(G.freeCost(f))}</span></span></button>`).join('');
   const ct=s.contacts.map(c=>`<div class="kv"><span>${{friend:'🍻',partner:'💞',agent:'🕴️',reporter:'🎙️'}[c.k]||'👤'} ${esc(c.n)} <span class="mut sm">${c.k}</span></span><b>${bar(c.rel)}</b>${c.rel>=55&&!(c.cd>s.week)?`<button class="sm2" data-a="favor" data-k="${c.k}">Favor</button>`:`<span class="sm mut" style="width:52px;text-align:right">${c.rel}</span>`}</div>`).join('');
   const riv=s.teams.filter(x=>x.id!==s.tid&&Math.abs(x.rel)>=4).sort((a,b)=>Math.abs(b.rel)-Math.abs(a.rel)).slice(0,4).map(x=>`<div class="kv"><span>📞 ${esc(x.gm)} <span class="mut sm">${x.ab} GM</span></span><b class="${x.rel>0?'g':'r'}">${x.rel>0?'+':''}${x.rel}</b></div>`).join('');
   return `${G.v2love?G.v2love():''}${G.lifeMoney?G.lifeMoney():''}<section class="panel"><h3>Free time <span class="mut sm">(as often as you like; repeats pay less)</span></h3><div class="grid2">${fr}</div>${ui.lifeMsg?`<div class="msg">${esc(ui.lifeMsg)}</div>`:''}</section>
@@ -131,8 +131,9 @@ function me(){
    <div class="row"><button class="big2" data-a="browse">Look at openings</button></div>
    <div class="row"><button class="ghost2" data-a="backstab">🔪 Backstab boss</button><button class="ghost2" data-a="leak">📰 Leak to media</button></div>${ui.meMsg?`<div class="msg">${esc(ui.meMsg)}</div>`:''}
    ${offers?`<h3>Job offers</h3>${offers}<div class="mut sm">Up = promotion · Lateral = same level (usually blocked mid-season) · Down = demotion (to chase a Cup or rebuild rep). Burned bridges shrink offers from good teams.</div>`:''}</section>
-  ${G.meMoney?G.meMoney():''}
+  ${G.incomeHtml?G.incomeHtml():''}${G.meMoney?G.meMoney():''}
   <section class="panel"><h3>Team books (per year)</h3><div class="kv"><span>Gate</span><b>${G.$(l.gate)}</b></div><div class="kv"><span>TV (${t.tv.type})</span><b>${G.$(l.tv)}</b></div><div class="kv"><span>Sponsors</span><b>${G.$(l.sp)}</b></div><div class="kv"><span>Concessions (beer ${'$'+t.arena.beer})</span><b>${G.$(l.conc)}</b></div><div class="kv"><span>Payroll + opex + ops budget</span><b>-${G.$(l.pay+l.opex+(l.bud||0)+(l.debt||0))}</b></div><div class="kv"><span>Season profit so far</span><b class="${t.profit>=0?'g':'r'}">${G.$(t.profit)}</b></div></section>
+  ${G.webHtml?G.webHtml():''}${G.famHtml?G.famHtml():''}${G.takeoverHtml?G.takeoverHtml():''}${G.ybizHtml?G.ybizHtml():''}${G.ambHtml?G.ambHtml():''}
   ${G.v2me?G.v2me():''}${G.v2cap?G.v2cap():''}
   <section class="panel"><h3>History</h3>${hist}</section>
   <section class="panel"><h3>Settings</h3><div class="kv"><span>Text size</span></div><div class="tss">${[['n','Normal'],['l','Large'],['xl','Extra Large']].map(([k,l])=>`<button class="${G.textSize()===k?'on':''}" data-a="tsize" data-k="${k}">${l}</button>`).join('')}</div><label class="chk"><input type="checkbox" data-a="godToggle" ${s.god?'checked':''}> God Mode (editor; marks this season)</label>${s.god?'<button class="big2" data-a="godOpen">Open God Mode editor</button>':''}<div class="row"><button class="ghost2" data-a="newgame">New game</button><button class="ghost2" data-a="retire">Retire</button></div></section>`;}

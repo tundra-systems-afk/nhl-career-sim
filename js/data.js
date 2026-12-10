@@ -9,7 +9,7 @@ G.cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 G.chance=p=>G.rnd()<p;
 G.shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(G.rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 G.gauss=()=>{let u=0;for(let i=0;i<4;i++)u+=G.rnd();return(u-2)*1.73;};
-G.$=m=>{const a=Math.abs(m),s=m<0?'-':'';if(a>=1000)return s+'$'+(a/1000).toFixed(2)+'B';if(a>=100)return s+'$'+Math.round(a)+'M';if(a>=1)return s+'$'+a.toFixed(1)+'M';if(a>=0.001)return s+'$'+Math.round(a*1000)+'K';return '$0';};
+G.$=m=>{const a=Math.abs(m),s=m<0?'-':'';if(a>=1000)return s+'$'+(a/1000).toFixed(2)+'B';if(a>=100)return s+'$'+Math.round(a)+'M';if(a>=1)return s+'$'+a.toFixed(1)+'M';if(a>=0.00995)return s+'$'+Math.round(a*1000)+'K';if(a>=0.001)return s+'$'+(a*1000).toFixed(1).replace(/\.0$/,'')+'K';if(a>=0.000005)return s+'$'+(Math.round(a*1e5)*10);return '$0';};
 
 // [city, nickname, abbr, color, conf(0 E / 1 W), market 1-3]
 G.TEAMS=[

@@ -233,3 +233,23 @@ button,.opt,.ax{transition:background .18s ease,border-color .18s ease}
 .ico{width:24px;height:24px;color:var(--g);flex:none}
 nav button .ico,#nav button .ico{width:26px;height:26px;color:var(--m)}#nav button.on .ico{color:var(--g)}
 .axi .ico{width:26px;height:26px}
+/* money sliders */
+.sld{margin:12px 0}
+.sldtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.sldlbl{color:var(--m);font-size:.84rem}.sldval{font-weight:600;color:var(--t);text-align:right}
+.sldr{width:100%;height:44px;accent-color:var(--g);margin:0}
+.sldrow{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.sldin{width:100%;min-height:48px;font-size:1.05rem;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#080d1c;color:var(--t);font-family:inherit}
+.sldin:focus{outline:1px solid var(--g);border-color:var(--g)}
+.sldchips{display:flex;gap:8px}
+.chip2{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--p2);color:var(--t);font:inherit;font-size:.92rem}
+.chip2:active{border-color:var(--g);color:var(--g)}
+.sldmsg{color:var(--g);font-size:.84rem;min-height:1.2em;margin-top:4px}
+.sldread{margin-top:8px}.rd{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.92rem}.rd:last-child{border-bottom:0}.rd span{color:var(--m)}
+.msg{background:var(--p2);border-left:2px solid var(--g);padding:8px 10px;border-radius:6px;margin:8px 0;font-size:.9rem}
+.big{background:linear-gradient(180deg,#e0c88f,#c4a769);color:#14100a;border:0;font-weight:700;border-radius:12px}
+.modal .ghost{border-radius:12px}
+.sm2{background:var(--p2);border:1px solid var(--line);color:var(--t);border-radius:10px;min-height:44px;padding:0 14px;font:inherit}
+.sm2:disabled{opacity:.4}
+.ghost2{background:transparent}
+.famtree{margin:8px 0}

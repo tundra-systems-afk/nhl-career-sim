@@ -17,8 +17,8 @@ G.STOCKS=[['IDX','Notes 500 Index Fund','Index fund',100,.07,.15,.015],['PUCK','
  ['BETO','Bet-O-Matic','Sports betting',19,.08,.45,0],['FROS','Frostbrew Lager','Beer',55,.05,.18,.035],['BLAD','Bladeworks Skates','Skate maker',23,.07,.28,.01],
  ['STRM','StreamBox Media','Streaming',61,.09,.42,0],['MAPL','Maple Freight Rail','Transport',88,.05,.16,.04],['NRTH','Northstar Bank','Banking',47,.06,.22,.03],
  ['GLDN','Golden Rink Pharma','Pharma',35,.07,.35,.01],['ICEC','IceCo Resurfacing','Arena equipment',16,.05,.24,.025]].map(([s,n,sec,p,mu,sig,div])=>({s,n,sec,p,mu,sig,div}));
-G.COINS=[['BCRN','BitCrown','Blue chip',30000,-.0031,.13,0],['ETHK','Etherink','Mid-cap',1800,-.015,.19,0],['SOLR','Solaris','Mid-cap',95,-.0248,.23,0],
- ['PUCKC','PuckCoin','Meme (hockey)',0.08,-.0976,.33,1],['GOON','GoonToken','Meme',0.004,-.107,.36,1],['ZDOG','ZamboniDoge','Meme',0.0006,-.12,.38,1]].map(([s,n,sec,p,mu,sig,meme])=>({s,n,sec,p,mu,sig,meme}));
+G.COINS=[['BCRN','BitCrown','Blue chip',30000,.0007,.075,0],['ETHK','Etherink','Mid-cap',1800,-.0004,.10,0],['SOLR','Solaris','Mid-cap',95,-.0009,.12,0],
+ ['PUCKC','PuckCoin','Meme (hockey)',0.08,-.0378,.16,1],['GOON','GoonToken','Meme',0.004,-.0398,.18,1],['ZDOG','ZamboniDoge','Meme',0.0006,-.044,.20,1]].map(([s,n,sec,p,mu,sig,meme])=>({s,n,sec,p,mu,sig,meme}));
 G.BIZ=[
  {k:'camp',n:'Hockey skills clinic',ic:'⛸️',cost:0.04,y:.16,risk:.5,need:S=>G.tier()>=2||R[S.role].tr==='c',needT:'coach track or tier 2+',rep:0.15},
  {k:'wash',n:'Car wash',ic:'🧽',cost:0.12,y:.10,risk:.4,need:()=>true},
@@ -71,17 +71,19 @@ G.flow=()=>{const S=G.S,f=F(),M=2.5,gross=R[S.role].pay/26*(S.job.raise||1);cons
 G.news=(ic,m)=>{const f=F();f.news.unshift({w:G.S.week,s:G.S.season,ic,m});f.news=f.news.slice(0,8);};
 G.mktWeek=()=>{const S=G.S,f=F();
   G.STOCKS.forEach(x=>{const m=S.mkt[x.s];let r=x.mu/W-x.sig*x.sig/(2*W)+x.sig/Math.sqrt(W)*gs();
-    if(x.s!=='IDX'){if(chance(0.03)){const b=chance(0.55);const d=(b?1:-1)*(0.06+G.rnd()*0.1);r+=d;G.news(b?'📈':'📉',`${x.n} ${b?'beat':'missed'} earnings (${d>0?'+':''}${Math.round(d*100)}%).`);}
-      if(chance(0.005)){const d=-(0.2+G.rnd()*0.15);r+=d;G.news('🚨',`Scandal at ${x.n}: ${pick(['accounting probe','CEO resigns','product recall','data breach'])} (${Math.round(d*100)}%).`);}
+    if(x.s!=='IDX'){r-=0.0012+(['BETO','STRM','FROS','BLAD'].includes(x.s)?0.002:0); // offsets the average news drift so mu stays the real expected return
+      if(chance(0.03)){const b=chance(0.6);const d=(b?1:-1)*(0.06+G.rnd()*0.1);r+=d;G.news(b?'📈':'📉',`${x.n} ${b?'beat':'missed'} earnings (${d>0?'+':''}${Math.round(d*100)}%).`);}
+      if(chance(0.003)){const d=-(0.1+G.rnd()*0.12);r+=d;G.news('🚨',`Scandal at ${x.n}: ${pick(['accounting probe','CEO resigns','product recall','data breach'])} (${Math.round(d*100)}%).`);}
+      if(chance(0.0025)){const d=0.25+G.rnd()*0.35;r+=d;G.news('💎',`${x.n} gets a takeover offer (+${Math.round((Math.exp(d)-1)*100)}%).`);}
       if(['BETO','STRM','FROS','BLAD'].includes(x.s)&&chance(0.01)){const d=0.15+G.rnd()*0.1;r+=d;G.news('🤝',`The league signs a deal with ${x.n} (+${Math.round(d*100)}%).`);}}
     m.p=Math.max(0.5,+(m.p*Math.exp(r)).toFixed(2));m.h.push(m.p);m.h=m.h.slice(-26);
     if(f.stk[x.s]&&x.div)S.cash=r5(S.cash+f.stk[x.s]*m.p/1e6*x.div/W);});
-  G.COINS.forEach(x=>{const m=S.mkt[x.s];let r=x.mu+x.sig*gs(); // mu here = weekly log drift, calibrated so mean weekly return is ~+0.4% (blue chip) down to ~-1% (memes)
-    if(m.dump){r=-(0.5+G.rnd()*0.2);m.dump=0;G.news('💥',`${x.n} dumped after the pump (${Math.round((Math.exp(r)-1)*100)}%).`);}
-    else if(x.meme){if(chance(0.01)){r=Math.log(3+G.rnd()*3);G.news('🚀',`${x.n} MOONSHOT: ×${Math.exp(r).toFixed(1)} in a week.`);}
-      else if(chance(0.04)){r=0.35+G.rnd()*0.25;m.dump=1;G.news('📣',`${x.n} pumping on social media (+${Math.round((Math.exp(r)-1)*100)}%). Careful.`);}
-      else if(chance(0.008)){r=Math.log(0.04);G.news('🪤',`RUG PULL: ${x.n}'s developers vanished (−96%).`);if(x.s==='PUCKC')G.coinScandal();}}
-    if(chance(0.006)){r-=0.25;const lost=Object.keys(f.cry).length?0.12:0;for(const s in f.cry)f.cry[s]=+(f.cry[s]*(1-lost)).toFixed(6);G.news('🏴‍☠️',`Exchange hack: crypto prices −25%${lost?'; you lost 12% of your coins':''}.`);}
+  G.COINS.forEach(x=>{const m=S.mkt[x.s];let r=x.mu+x.sig*gs(); // mu = weekly log drift, calibrated (with pumps/moonshots/rugs) so expected value is ~flat-to-slightly-positive; memes are lottery tickets: median loses, ~1 in 5 wins big
+    if(m.dump&&chance(0.55)){r=-(0.5+G.rnd()*0.2);m.dump=0;G.news('💥',`${x.n} dumped after the pump (${Math.round((Math.exp(r)-1)*100)}%).`);}
+    else if(x.meme){m.dump=0;if(chance(0.006)){r=Math.log(3+G.rnd()*3);G.news('🚀',`${x.n} MOONSHOT: ×${Math.exp(r).toFixed(1)} in a week.`);}
+      else if(chance(0.04)){r=0.35+G.rnd()*0.25;m.dump=1;G.news('📣',`${x.n} pumping on social media (+${Math.round((Math.exp(r)-1)*100)}%). Could keep going, could dump.`);}
+      else if(chance(0.003)){r=Math.log(0.04);G.news('🪤',`RUG PULL: ${x.n}'s developers vanished (−96%).`);if(x.s==='PUCKC')G.coinScandal();}}
+    if(chance(0.002)){r-=0.15;const lost=Object.keys(f.cry).length?0.05:0;for(const s in f.cry)f.cry[s]=+(f.cry[s]*(1-lost)).toFixed(6);G.news('🏴‍☠️',`Exchange hack: crypto prices −15%${lost?'; you lost 5% of your coins':''}.`);}
     if(x.meme&&m.p<x.p*0.002&&chance(0.08)){r=Math.log(x.p*0.02/m.p);const had=!!f.cry[x.s];delete f.cry[x.s];delete f.cb[x.s];G.news('🔁',`${x.n} relaunched as a new token.${had?' Your old tokens are worthless.':''}`);}
     r=cl(r,-3.5,3.2);m.p=Math.max(x.p*1e-4,+(m.p*Math.exp(r)).toPrecision(5));m.h.push(m.p);m.h=m.h.slice(-26);});};
 G.finWeek=()=>{const S=G.S;if(!S||S.fired)return;const f=F();G.mktWeek();
@@ -92,17 +94,17 @@ G.finWeek=()=>{const S=G.S;if(!S||S.fired)return;const f=F();G.mktWeek();
   f.car.val=r5(f.car.val*(1-0.15/W));f.watch.val=r5(f.watch.val*(1+0.01/W));
   if(f.student>0&&S.phase==='reg'){f.student=Math.max(0,r5(f.student*(1+0.05/W)-0.0003));}
   // endorsements
-  f.end.forEach(e=>{if(e.left>0){S.cash=r5(S.cash+e.pay);e.left--;if(e.risky&&chance(0.02)){e.left=0;G.info('SPONSOR SCANDAL','Bet-O-Matic is under investigation. Your face is on their billboard.','🚨','Media −4. The deal is dead.');G.fx({md:-4});}}});
+  f.end.forEach(e=>{if(e.left>0){S.cash=r5(S.cash+e.pay);e.left--;if(e.risky&&chance(0.008)){e.left=0;G.info('SPONSOR SCANDAL','Bet-O-Matic is under investigation. Your face is on their billboard.','🚨','Media −4. The deal is dead.');G.fx({md:-4});}}});
   f.end=f.end.filter(e=>e.left>0);
   // businesses
   f.biz.forEach(b=>{const d=G.BIZ.find(x=>x.k===b.k);const inc=G.bizInc(b);S.cash=r5(S.cash+inc);b.tot=r5((b.tot||0)+inc);
     if(b.stw>0&&--b.stw===0)b.st='ok';
     if(d.rep&&chance(0.3))S.h.rep=cl(S.h.rep+d.rep,0,100);
     if(d.appr)b.val=r5(b.val*Math.exp(d.appr/W+0.04/Math.sqrt(W)*gs()));else b.val=r5(Math.max(b.cost*0.2,b.val*(1+(inc*W/Math.max(0.001,b.val)-0.1)/W*0.5)));
-    if(d.startup){if(chance(0.006)){b.val=r5(b.cost*b.lvl*ri(4,8));G.news('💰',`A big brand wants to buy your ${d.n}. Valuation jumped to ${G.$(b.val)}.`);}else if(chance(0.004)){b.val=r5(b.val*0.15);G.news('🧯',`Your ${d.n} burned through its cash. Worth ${G.$(b.val)} now.`);}}
-    if(b.st==='ok'&&chance(0.022*d.risk)){const e=pick(['bad','suit','boom','boom']);if(e==='bad'){b.st='bad';b.stw=6;G.news('😬',`Bad manager at your ${d.n}. Income down for 6 weeks (or replace him).`);}
-      else if(e==='suit'){const c=r5(b.cost*(0.05+G.rnd()*0.12));S.cash=r5(S.cash-c);G.news('⚖️',`Lawsuit at your ${d.n}: settled for ${G.$(c)}.`);if(d.pod)G.fx({md:-3});}
-      else{b.st='boom';b.stw=8;G.news('🔥',`Your ${d.n} is booming. Income up for 8 weeks.`);}}});
+    if(d.startup){if(chance(0.009)){b.val=r5(b.cost*b.lvl*ri(4,10));G.news('💰',`A big brand wants to buy your ${d.n}. Valuation jumped to ${G.$(b.val)}.`);}else if(chance(0.003)){b.val=r5(b.val*0.3);G.news('🧯',`Your ${d.n} burned through its cash. Worth ${G.$(b.val)} now.`);}}
+    if(b.st==='ok'&&chance(0.018*d.risk)){const q=G.rnd(),e=q<0.55?'boom':q<0.85?'bad':'suit';if(e==='bad'){b.st='bad';b.stw=4;G.news('😬',`Slow stretch at your ${d.n} (staffing trouble). Income down for 4 weeks (or replace him).`);}
+      else if(e==='suit'){const c=r5(b.cost*(0.03+G.rnd()*0.07));S.cash=r5(S.cash-c);G.news('⚖️',`Lawsuit at your ${d.n}: settled for ${G.$(c)}.`);if(d.pod)G.fx({md:-3});}
+      else if(b.lvl>=2&&chance(0.2)){b.st='boom';b.stw=12;b.val=r5(b.val*1.6);G.news('🏆',`Your ${d.n} became the place to be. Value +60%, income up for 12 weeks.`);}else{b.st='boom';b.stw=8;G.news('🔥',`Your ${d.n} is booming. Income up for 8 weeks.`);}}});
   // lifestyle effects
   const c=G.comfort(),dl=f.ls-G.lsDef();let st=-(c-1)*0.35-f.car.i*0.12-(dl>0?dl*0.5:dl*-0.4*-1)+(S.cash<0?2:0);
   S.stress=cl(S.stress+st,0,100);if(f.watch.i)S.h.conn=cl(S.h.conn+0.04*f.watch.i,0,100);
@@ -111,7 +113,7 @@ G.finWeek=()=>{const S=G.S;if(!S||S.fired)return;const f=F();G.mktWeek();
   // trust-fund family pressure
   if(f.bg==='trust'&&chance(0.035))G.queueDyn(G.famPressureCard(),null,false);
   // insider tip temptation
-  if(G.stkVal()+S.cash>0.01&&f.tipS!==S.season&&chance(0.01)){f.tipS=S.season;G.queueDyn(G.insiderCard(),null,false);}
+  if(G.stkVal()+S.cash>0.005&&S.phase!=='review'&&chance(0.045))G.queueDyn(G.insiderCard(),null,false);
   if(f.tipWk&&S.week>=f.tipWk+1)f.tipWk=0;
   f.nwh.push(+G.netWorth().toFixed(4));f.nwh=f.nwh.slice(-30);};
 const nw0=G.nextWeek;G.nextWeek=(...a)=>{const r=nw0(...a);try{G.finWeek();}catch(e){console.error(e);}return r;};
@@ -165,20 +167,29 @@ G.AX.push({id:'endorse',ic:'📣',t:'Endorsement deal',d:'Lend your face to a br
 G.AX.push({id:'sidegig',ic:'💼',t:'Side gig',d:'Extra cash on your own time.',ap:1,en:12,ok:S=>G.tier()<=2,
   pick:S=>{const r=G.S.role;const L=[];if(r==='videoCoach')L.push({k:'film',l:'Freelance film breakdowns',s:'~$2.5K · small risk the team minds'});if(r==='scout'||r==='dirScout')L.push({k:'guide',l:'Write a draft guide',s:'~$3K · rep +'});
     if(['asstCoach','ahlCoach','videoCoach'].includes(r))L.push({k:'camp',l:'Run a weekend skills camp',s:'~$4K · rep +, tiring'});L.push({k:'ref',l:'Referee beer-league games',s:'~$1K · stress relief'});if(r==='heir')L.push({k:'intern',l:'Paid internship',s:'~$1K'});return L;},
-  run:k=>{const S=G.S,amt={film:0.0025,guide:0.003,camp:0.004,ref:0.001,intern:0.001}[k]||0.001;G.fx({cash:amt});if(k==='film'&&chance(0.12)){G.fx({ow:-1.5});return `Made ${G.$(amt)}. The head coach found out you sell breakdowns. He's not thrilled.`;}
+  run:k=>{const S=G.S,amt={film:0.0025,guide:0.003,camp:0.004,ref:0.001,intern:0.001}[k]||0.001;G.fx({cash:amt});if(k==='film'&&chance(0.06)){G.fx({ow:-1.5});return `Made ${G.$(amt)}. The head coach found out you sell breakdowns. He's not thrilled.`;}
     if(k==='guide'||k==='camp')G.fx({rp:1});if(k==='ref')G.fx({st:-3});return `Side gig done: +${G.$(amt)}.`;}});
 G.CD.endorse=3;G.CD.sidegig=2;
 const ep1=G.effortPools;G.effortPools=id=>{if(id==='endorse'||id==='sidegig')return {power:false,career:false,cash:true};return ep1(id);};
 /* ---------- bonuses at season review ---------- */
 const rv0=G.review;G.review=()=>{const r=rv0();try{const S=G.S,po=S.po||{},pay=R[S.role].pay*(S.job.raise||1);if(r&&r.res!=='fired'&&G.tier()>=2&&S.role!=='owner'&&po.made&&!S.ss.poBonus){S.ss.poBonus=1;const b=r5(pay*(0.03+0.04*(po.won||0)));S.cash=r5(S.cash+b);(r.extra=r.extra||[]).push(`🏆 Playoff bonus: ${G.$(b)}.`);}}catch(e){}return r;};
 /* ---------- cards: insider tip, coin scandal, family pressure ---------- */
-G.insiderCard=()=>{const x=pick(G.STOCKS.filter(s=>s.s!=='IDX'));return {ti:'A TIP',ic:'🤫',tx:`${(G.S.contacts.find(c=>c.k==='friend')||{n:'A friend'}).n} leans in: "${x.n} gets bought out Monday. Don't ask how I know." That's insider trading if it's true.`,
-  o:[['Buy big (20% of your cash)',{act:'insider',args:{s:x.s,pct:0.2}},'You placed the order. Now you wait.'],['Buy a little',{act:'insider',args:{s:x.s,pct:0.04}},'Small bet. Small risk. Still a risk.'],['Report it to compliance',{rp:2,md:1},'Clean hands. The league notes it.'],['Pretend you never heard it',{},'Smart.']]};};
-G.ACT.insider=a=>{const S=G.S,f=F(),m=S.mkt[a.s],amt=r5(S.cash*a.pct);if(amt<=0)return 'You had nothing to bet.';const q=amt*1e6/m.p;S.cash=r5(S.cash-amt);f.stk[a.s]=(f.stk[a.s]||0)+q;f.cb[a.s]=(f.cb[a.s]||0)+amt;f.tipWk=S.week;
-  if(chance(0.6)){m.p=+(m.p*1.3).toFixed(2);G.news('📈',`${a.s} jumps 30% on buyout news.`);}else{m.p=+(m.p*0.92).toFixed(2);G.news('📉',`${a.s} buyout rumor was wrong.`);}
-  if(chance(a.pct>0.1?0.3:0.12)){const fine=r5(Math.max(0.002,amt*0.6));S.cash=r5(S.cash-fine);
-    if(a.pct>0.1&&chance(0.35)&&G.S.role!=='owner'){G.queueDyn({ti:'LEAGUE PROBE',ic:'🚨',tx:`Regulators flagged your ${a.s} trade. The team can't have this.`,o:[['Clean out your desk',{fire:'insider trading',md:-6},'You are fired. The fine was '+G.$(fine)+'.']]},null,true);}
-    else G.info('INSIDER TRADING PROBE',`Regulators flagged your ${a.s} trade. Fine: ${G.$(fine)}. The story is everywhere.`,'🚨','Media −6, Reputation −5.');G.fx({md:-6,rp:-5});}return '';};
+G.TIPSRC=[['A teammate\'s brother-in-law','🍻'],['The owner, three drinks in','👔'],['Your bartender','🍸'],['A business contact','💼'],['A guy in the next stall at the gym','🏋️'],['An agent who owes you one','🕴️']];
+G.insiderCard=()=>{const S=G.S,coin=chance(0.35),x=pick(coin?G.COINS:G.STOCKS.filter(s=>s.s!=='IDX')),src=pick(G.TIPSRC),kind=G.rnd()<0.76?'real':G.rnd()<0.8?'bogus':'setup';
+  const up=coin?0.3+G.rnd()*1.2:0.12+G.rnd()*0.45,dn=0.05+G.rnd()*0.3,risk=0.02+G.rnd()*0.06;
+  const what=coin?pick(['gets listed on the big exchange Friday','has a celebrity endorsement dropping','is about to be bought by a bank']):pick(['gets bought out Monday','blows out earnings next week','lands a league deal']);
+  const t={s:x.s,coin,kind,up:+up.toFixed(3),dn:+dn.toFixed(3),risk:+risk.toFixed(3),src:src[0]};
+  return {ti:'A TIP',ic:src[1],tx:`${src[0]} leans in: "${x.n} ${what}. Don't ask how I know." If it's true, trading on it is illegal.`,
+  o:[['Bet big (20% of your cash)',{act:'insider',args:Object.assign({pct:0.2},t)},'You placed the order. Now you wait.'],['Bet a little (4%)',{act:'insider',args:Object.assign({pct:0.04},t)},'Small bet. Smaller risk. Still a risk.'],['Report it to compliance',{rp:2,md:1},'Clean hands. The league notes it.'],['Pretend you never heard it',{},'Smart.']]};};
+G.ACT.insider=a=>{const S=G.S,f=F(),m=S.mkt[a.s],amt=r5(S.cash*a.pct);if(amt<=0||!m)return 'You had nothing to bet.';const q=amt*1e6/m.p;S.cash=r5(S.cash-amt);const book=a.coin?f.cry:f.stk;book[a.s]=(book[a.s]||0)+q;f.cb[a.s]=(f.cb[a.s]||0)+amt;
+  let out;if(a.kind==='real'){if(chance(0.1))a.up=a.coin?2+G.rnd()*4:1+G.rnd()*1.5;m.p=+(m.p*(1+a.up)).toPrecision(6);G.news('📈',`${a.s} jumps ${Math.round(a.up*100)}%. The tip was real.`);out=`The tip was real: ${a.s} +${Math.round(a.up*100)}%.`;}
+  else{m.p=+(m.p*(1-a.dn)).toPrecision(6);G.news('📉',`${a.s} falls ${Math.round(a.dn*100)}%. Whatever you heard, it was wrong.`);out=a.kind==='setup'?`It was a setup: ${a.s} −${Math.round(a.dn*100)}%, and someone was watching the trades.`:`The tip was garbage: ${a.s} −${Math.round(a.dn*100)}%.`;}
+  // risk scales with the bet, the tip's heat, and setups; nothing to catch if the tip was bogus (no inside info) unless it was a setup
+  const pc=a.kind==='bogus'?0.01:cl(a.risk+a.pct*0.25,0,0.4)*(a.kind==='setup'?2.5:1);
+  if(chance(pc)){const fine=r5(Math.max(0.002,amt*(0.4+G.rnd()*0.6)));S.cash=r5(S.cash-fine);G.fx({md:-4-Math.round(a.pct*20),rp:-3-Math.round(a.pct*15)});
+    if(S.role!=='owner'&&chance(0.03+a.pct*0.4)){G.queueDyn({ti:'LEAGUE PROBE',ic:'🚨',tx:`Regulators flagged your ${a.s} trade (tip from ${a.src.toLowerCase()}). Fine: ${G.$(fine)}. The team can't keep you.`,o:[['Clean out your desk',{fire:'insider trading'},'You are fired.']]},null,true);}
+    else G.info('INSIDER TRADING PROBE',`Regulators flagged your ${a.s} trade. Fine: ${G.$(fine)}. The story is everywhere.`,'🚨','Media and reputation take a hit.');}
+  return out;};
 G.coinScandal=()=>{const S=G.S,p=G.roster(S.tid).sort((a,b)=>b.ovr-a.ovr)[ri(0,6)];if(!p)return;const held=(F().cry.PUCKC||0)>0;
   G.queueDyn({ti:'PUCKCOIN SCANDAL',ic:'🪙',tx:`${p.n} promoted PuckCoin to his followers. It just rug-pulled. Fans lost money.${held?' Reporters also want to know if YOU owned it.':''}`,
    o:G.canRoster()||S.role==='headCoach'?[['Suspend him a game',{lk:-3,md:3,fn:2},'Firm. The room is split.'],['Back him: "He was scammed too."',{md:-4,fn:-2,lk:2},'Loyal. Unpopular.'],['Make him do a fan town hall',{md:1,fn:1},'Awkward, but it helps.']]:

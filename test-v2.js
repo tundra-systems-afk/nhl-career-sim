@@ -97,8 +97,8 @@ const {chromium}=require('playwright-core');const {execSync}=require('child_proc
    const p=ps[0],o=p.ovr;G.attrSet(p,{sk:p.at.sk+10});const up=p.ovr>o;const gk=ps.find(x=>x.pos==='G');
    return {bad,up,gk:gk&&gk.at&&gk.at.rf!=null&&gk.at.sk==null,n:ps.length};});
  ok('attributesFeedOvr',r.bad===0&&r.up&&r.gk,r);
- r=await ev(()=>{const S=G.S;S.week=3;const t=S.teams.find(x=>x.id!==S.tid);const mine=G.roster(S.tid).sort((a,b)=>a.ovr-b.ovr),their=G.roster(t.id).sort((a,b)=>a.ovr-b.ovr);
-   const bad=G.tbEval(t.id,[mine[0].id],[their[their.length-1].id],0);const fair=G.tbEval(t.id,[mine[mine.length-1].id],[their[0].id],0);return {bad:bad.ok,fair:fair.ok,m:bad.m};});
+ r=await ev(()=>{const S=G.S;S.week=3;const t=S.teams.filter(x=>x.id!==S.tid).sort((a,b)=>G.payroll(a.id)-G.payroll(b.id))[0];const mine=G.roster(S.tid).sort((a,b)=>a.ovr-b.ovr),their=G.roster(t.id).sort((a,b)=>a.ovr-b.ovr);
+   const bad=G.tbEval(t.id,[mine[0].id],[their[their.length-1].id],0);const fair=G.tbEval(t.id,[mine[mine.length-1].id],[their[0].id],0);return {bad:bad.ok,fair:fair.ok,m:bad.m,fm:fair.m};});
  ok('tradeBuilderEval',!r.bad&&r.fair,r);
  r=await ev(()=>{const S=G.S;S.adv=null;const l=G.advList();return {n:l.length,ok:l.every(a=>a.k&&a.who)};});
  ok('advisorsList',r.ok,r);

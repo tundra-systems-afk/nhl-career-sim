@@ -13,7 +13,7 @@ const {chromium}=require('playwright-core');
  await p.click('[data-a=start]');
  out.start=await ev(()=>({role:G.S.role,age:G.S.age,tags:G.S.tags,cash:G.S.cash}));
  // advance to week 8 quickly resolving cards with first option
- async function clearOv(pick=0){for(let i=0;i<30;i++){const k=await ev(()=>{const o=document.querySelector('#ov');if(!o.className.includes('show'))return 'none';if(o.querySelector('.rev'))return 'rev';if(o.querySelector('[data-a=opt]'))return 'card';if(o.querySelector('[data-a=cont]'))return 'res';return 'other'});if(k==='none'||k==='rev'||k==='other')return k;if(k==='card')await p.locator('[data-a=opt]').nth(pick).click();else await p.click('[data-a=cont]');}}
+ async function clearOv(pick=0){for(let i=0;i<30;i++){const k=await ev(()=>{const o=document.querySelector('#ov');if(!o.className.includes('show'))return 'none';if(o.querySelector('.rev'))return 'rev';if(o.querySelector('[data-a=opt]'))return 'card';if(o.querySelector('[data-a=cont]'))return 'res';return o.className.includes('cardov')?'wait':'other'});if(k==='wait'){await p.waitForTimeout(250);continue;}if(k==='none'||k==='rev'||k==='other')return k;if(k==='card')await p.locator('[data-a=opt]').nth(pick).click();else await p.click('[data-a=cont]');}}
  for(let i=0;i<8;i++){await clearOv();await p.click('[data-a=advance]');}await clearOv();
  // 2 poach flow forced: Up offer
  const poach=async(tag,optIdx,label)=>{

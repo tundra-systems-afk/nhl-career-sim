@@ -240,7 +240,7 @@ G.advGen=()=>{const S=G.S;G.staffEnsure(S);const out=[],rl=S.role,lines=G.canLin
   const r=G.roster(S.tid),act=G.active(S.tid);
   // assistant coach: lines, slumps
   const cold=r.filter(p=>p.form<-0.5&&p.pos!=='G').sort((a,b)=>b.ovr-a.ovr)[0];
-  if(cold){if(['videoCoach','asstCoach','ahlCoach'].includes(rl))up('ac',`${cold.n} is in a slump. Cut him a video package?`,'Costs a little energy. Lifts form.','slumpVid',{pid:cold.id});
+  if(cold){if(['videoCoach','asstCoach','ahlCoach'].includes(rl))up('ac',`${cold.n} is in a slump. Cut him a video package?`,'Costs a little time. Lifts form.','slumpVid',{pid:cold.id});
     else if(lines)up('ac',`${cold.n} is ice cold. Drop him a line for a week?`,'Shakes him up. Small morale hit, better lines.','slumpDrop',{pid:cold.id});
     else if(['gm','president'].includes(rl))up('ac',`${cold.n} is slumping. Have the coaches work with him?`,'Passes it down to the staff.','slumpPass',{pid:cold.id});}
   if(lines){const L=G.lineup(S.tid),au=G.autoLines(S.tid),cur=L.F.flat().slice(0,6).reduce((a,id)=>a+((P(id)||{}).ovr||0),0),best=au.F.flat().slice(0,6).reduce((a,id)=>a+((P(id)||{}).ovr||0),0);
@@ -278,7 +278,7 @@ G.advDo=(i,acc)=>{const S=G.S,a=(S.adv&&S.adv.list||[])[i];if(!a)return {ok:0,m:
    case 'ltir':if(p){const r=G.setLtir(p);m=r.m;}break;
    case 'pracNormal':S.prac='normal';m='Practice eased to normal.';break;
    case 'gRotate':S.gRot='rotate';m='Goalies rotate: the backup starts 1 in 3.';break;
-   case 'rest':S.energy=cl(S.energy+25,0,100);S.stress=cl(S.stress-6,0,100);m='A real day off. Energy +25.';break;
+   case 'rest':S.energy=cl(S.energy+25,0,100);S.stress=cl(S.stress-6,0,100);m='A real day off. Stress down.';break;
    case 'autoFix':{const r=G.autoFix();m=r.length?r.join('; '):'Roster is fine.';break;}
    case 'extend':if(p){p.extOK=1;const n=G.negoStart(p.id,'ext');if(n){ui='nego';m='Talks open.';}}break;
    case 'capFix':{const c=G.active(S.tid).filter(x=>!x.nmc&&G.wvExempt(x)).sort((a,b)=>b.sal-a.sal)[0];if(c){const r=G.sendDown(c);m=r.m;}else m='No clean fix. Do it by hand.';break;}

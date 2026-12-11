@@ -12,7 +12,7 @@ const last=n=>{const p=String(n||'').trim().split(' ');return p.length>1?p.slice
 G.asWoman=c=>{if(!c)return c;c.gender='f';if(!c.bio&&G.BIOS)c.bio=pick(G.BIOS);if(!G.isWomanName(c.n))c.n=G.womanName(c.n?last(c.n):null);return c;};
 const mp=G.mkPerson;G.mkPerson=src=>G.asWoman(mp(src));
 /* partner / candidate / deck / exes already in a save */
-G.womenEnsure=S=>{if(!S||!S.love)return;const L=S.love;
+G.womenEnsure=S=>{G.noEnergy(S);if(!S||!S.love)return;const L=S.love;
   (S.contacts||[]).forEach(c=>{if(c.k==='partner')G.asWoman(c);});
   if(L.cand)G.asWoman(L.cand);if(L.deck)L.deck.forEach(G.asWoman);
   if(Array.isArray(L.exes))L.exes=L.exes.map(x=>typeof x==='string'?(G.isWomanName(x)?x:G.womanName(last(x))):x);
@@ -23,11 +23,8 @@ const nw=G.nextWeek;G.nextWeek=(...a)=>{const r=nw(...a);try{G.womenEnsure(G.S);
 const gp0=G.partner;G.partner=(...a)=>{const p=gp0(...a);if(p&&p.gender!=='f')G.asWoman(p);return p;};
 const bp=G.becomePartner;G.becomePartner=(c,st,rel)=>{G.asWoman(c);return bp(c,st,rel);};
 if(G.ACT.newPartner){const np=G.ACT.newPartner;G.ACT.newPartner=a=>{const r=np(a);const p=G.S.contacts.find(c=>c.k==='partner');if(p)G.asWoman(p);return r;};}
-/* energy: current value, cost of an action, refill timing */
-G.energyCap=()=>G.S&&G.S.tags&&G.S.tags.includes('health')?85:100;
-G.energyNow=()=>Math.round(G.S?G.S.energy:0);
-G.axCost=(a,id)=>{const S=G.S;if(!a)a=G.AX.find(x=>x.id===id);if(!a)return 0;const n=(S.wa&&S.wa['ax:'+a.id])||0;return Math.round((a.en||0)*(1+0.15*Math.min(n,4)));};
-G.energyRefillText=()=>{const S=G.S;if(S.phase==='review')return 'Energy refills fully when the next season starts.';return `Energy refills +45 when you press End week (cap ${G.energyCap()}).`;};
+/* v2.4.3b: no energy, no action cap. S.energy stays pinned at 100 so legacy code paths never find the player tired. */
+G.noEnergy=S=>{if(!S||S.__ne)return;try{Object.defineProperty(S,'energy',{get:()=>100,set(){},enumerable:true,configurable:true});S.__ne=1;}catch(e){}};
 })(window.G=window.G||{});
 /* ---------- life feed: everything that happens is written down and stays ---------- */
 (function(G){
@@ -36,7 +33,6 @@ G.feedAdd=(kind,t,m,wk)=>{const S=G.S;if(!S||!m)return;S.feed2=S.feed2||[];const
   S.feed2.push(e);if(S.feed2.length>400)S.feed2.splice(0,S.feed2.length-400);};
 const lr=G.logRes;G.logRes=(t,m)=>{const r=lr(t,m);try{G.feedAdd('act',t,m);}catch(e){}return r;};
 const ch=G.choose;G.choose=(q,i)=>{let c=null,ti='';try{c=G.getCard(q);ti=c?G.fill(c.ti,q.ctx):'';}catch(e){}const r=ch(q,i);try{if(r&&r.res)G.feedAdd('event',ti,r.res);}catch(e){}return r;};
-const df=G.doFree;if(df)G.doFree=(...a)=>{const r=df(...a);try{if(r&&r.m&&r.ok!==0)G.feedAdd('life','Free time',r.m);}catch(e){}return r;};
 const la=G.loveAct;if(la)G.loveAct=(...a)=>{const r=la(...a);try{if(r&&r.m&&r.ok!==0&&r.ui!=='app')G.feedAdd('love','Love life',r.m);}catch(e){}return r;};
 const nw=G.nextWeek;G.nextWeek=(...a)=>{const S=G.S;const before=S?S.week:0;const r=nw(...a);try{const T=G.S;if(T&&T.ss){const g=(T.ss.lastWeek||[]);if(g.length){const w=g.filter(x=>x.won).length;G.feedAdd('game','Games',g.map(x=>`${x.won?'Won':x.ot?'Lost in OT':'Lost'} ${x.sc} vs ${x.opp}`).join(' · '),before);}}}catch(e){}return r;};
 })(window.G=window.G||{});
@@ -44,14 +40,17 @@ const nw=G.nextWeek;G.nextWeek=(...a)=>{const S=G.S;const before=S?S.week:0;cons
 (function(G){
 'use strict';
 const S=()=>G.S,pick=G.pick;
-/* ---------- feed writers: action results and quiet weeks ---------- */
+/* ---------- weekly rules: unlimited actions, repeats pay less and then backfire; a few big moves are once a week ---------- */
+G.ONCE_WEEK=['pitchBoss','pitchOwner','pitchHC','hcRequest','callGM','talks','gmhire','mandate','upgrade','arena','investors','budget','tickets','concBid','ahlRec','stake','endorse','hAsst','hDept','hSucc','hBoard'];
+G.BACKFIRE={st:3,rp:-1};
 const da=G.doAX;
-G.doAX=(id,k)=>{const S0=S();const a=G.AX.find(x=>x.id===id);const e0=S0?S0.energy:0,cost=a?G.axCost(a):0;const r=da(id,k);
-  try{if(r&&r.ok&&a){if(/tired: gains trimmed, but still positive/.test(r.m)){r.m=r.m.replace(/\(([^)]*?)\s*·?\s*tired: gains trimmed, but still positive\)|\(tired: gains trimmed, but still positive\)/,(m0,pre)=>`(${pre?pre+' · ':''}tired: energy was ${Math.round(e0)}/${G.energyCap()}, below the ${Math.max(15,cost)} needed for full effect, so gains are trimmed)`);r.m+=' '+G.energyRefillText();}
+G.doAX=(id,k)=>{const S0=S();const a=G.AX.find(x=>x.id===id);const n=S0&&S0.wa?(S0.wa['ax:'+id]||0):0;
+  if(a&&n>=1&&G.ONCE_WEEK.includes(id))return {ok:0,m:`${a.t} is a once-a-week move, and you already made it. Advance the week and try again.`};
+  const r=da(id,k);
+  try{if(r&&r.ok&&a){if(n===1)r.m+=' Second time this week, so it did less.';if(n>=2){G.resetD();G.fx({st:G.BACKFIRE.st+(n-2)*2,rp:G.BACKFIRE.rp});r.m+=` You have done this ${n+1} times this week. People notice, and it wears on you a little.`;}
     G.feedAdd('act',a.t,r.m);}}catch(e){}
   return r;};
-G.tiredMsg=(what,need)=>`Too tired to ${what}. Energy ${G.energyNow()}/${G.energyCap()}, needs ${need}. ${G.energyRefillText()}`;
-const dfree=G.doFree;G.doFree=id=>{const f=G.FREE.find(x=>x.id===id),e0=G.energyNow();const r=dfree(id);try{if(r&&r.ok&&f&&e0<f.en){r.m+=` You were tired (energy ${e0}/${G.energyCap()}, needs ${f.en}), so you got less out of it. ${G.energyRefillText()}`;}}catch(e){}return r;};
+const dfree=G.doFree;G.doFree=id=>{const n=(S().wa&&S().wa['free:'+id])||0;const r=dfree(id);try{if(r&&r.ok){if(n>=2){G.resetD();G.fx({st:3+(n-2)*2,rp:-1});r.m+=' Again? It starts to feel like a habit, and not a good one.';}else if(n===1)r.m+=' Second time this week, so it did less.';G.feedAdd('life','Free time',r.m);}}catch(e){}return r;};
 const nwk=G.nextWeek;G.nextWeek=(...a)=>{const S0=S(),w0=S0?S0.week:0,s0=S0?S0.season:0,hero=S0&&S0.role==='heir';const r=nwk(...a);
   try{const T=S();if(T&&T.feed2&&!T.feed2.some(e=>e.s===s0&&e.w===w0&&e.k!=='game'&&e.k!=='week'))G.feedAdd('week','Quiet week',pick(hero?G.KIDQUIET:G.QUIET),w0);}catch(e){}return r;};
 const ng=G.newGame;G.newGame=(...a)=>{const r=ng(...a);try{const T=S();if(T){T.feed2=[];G.feedAdd('week','Day one',`You start as ${G.ROLES[T.role].t} of the ${G.my().city} ${G.my().nick}. Press Advance to begin.`,0);}}catch(e){}return r;};

@@ -572,7 +572,7 @@ AX({id:'network',ic:'🍸',t:'Network',d:'League contacts, media, events. Might 
   run:k=>{const S=G.S;if(k==='league'){const t=pick(S.teams.filter(x=>x.id!==S.tid));G.rel(t.id,5);G.fx({cn:3});return `Drinks with ${t.gm} (${t.ab}). Relation +5, connections up.`;}
     if(k==='media'){const r=S.contacts.find(c=>c.k==='reporter');if(r)r.rel=cl(r.rel+6,0,100);G.fx({md:2,cn:1});return 'Coffee with the beat writers. Off the record, on your side.';}
     G.fx({fn:2,cn:1,fol:3});let m='You worked the room at the gala.';if(G.meet&&S.love.status==='single'&&chance(0.45)){G.meet('event');m+=' Someone caught your eye. (Life tab)';}return m;}});
-AX({id:'rest',ic:'🛌',t:'Rest & recover',d:'Energy +25, stress -12.',ap:1,ok:()=>true,run:()=>{G.fx({en:25,st:-12});return 'You slept nine hours. Nobody called. Suspicious, but nice.';}});
+AX({id:'rest',ic:'🛌',t:'Rest & recover',d:'Take a breather. Stress -12.',ap:1,ok:()=>true,run:()=>{G.fx({st:-12});return 'You slept nine hours. Nobody called. Suspicious, but nice.';}});
 Object.assign(A,{vote:a=>{const S=G.S,t=G.my();if(chance(cl(a.p,0.1,0.9))){S.biz.arena='new';t.debt=(t.debt||0)+150;G.fx({fn:6,leg:8,md:3});G.buzz([60,40,120]);return 'The vote PASSES. New arena: bigger, louder, more suites. (Team share: $150M of debt.)';}G.fx({fn:-3,md:-3});return 'The vote FAILS. The city keeps its money. You keep the old building.';},
  kick:()=>{if(chance(0.25)){G.S.suspended=(G.S.suspended||0)+1;G.fx({md:-8,rp:-6});return 'The envelope made the news. League probe. Suspended 1 week.';}return '';}});
 const tj1=G.takeJob;

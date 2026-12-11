@@ -38,7 +38,6 @@ function hub(){
    ${s.ss&&s.ss.lastWeek&&s.po===null&&s.week>0?'':''}
    <button class="big" data-a="advance">${adv}</button></section>
    <div class="two"><section class="panel"><h3>Meters</h3>${meters}
-   <div class="mrow"><span class="mi">⚡</span><span class="ml">Energy</span>${bar(s.energy,'en')}<b>${Math.round(s.energy)}</b></div>
    <div class="mrow"><span class="mi">🔥</span><span class="ml">Stress</span>${bar(s.stress,'st')}<b>${Math.round(s.stress)}</b></div></section>
    <section class="panel"><h3>Your seat</h3>
     <div class="kv"><span>Boss</span><b>${esc(G.bossName())}</b></div>
@@ -96,7 +95,7 @@ function sellModal(id){
 /* ---------- life ---------- */
 function life(){
   const s=S(),stake=s.stake,t=G.my();
-  const fr=(G.freeView?G.freeView():G.FREE).map(f=>`<button class="free" data-a="free" data-id="${f.id}"><span class="fi">${f.ic}</span><span><b>${f.t}</b><br><span class="mut sm">⚡${f.en} · ${G.$(G.freeCost(f))}</span></span></button>`).join('');
+  const fr=(G.freeView?G.freeView():G.FREE).map(f=>`<button class="free" data-a="free" data-id="${f.id}"><span class="fi">${f.ic}</span><span><b>${f.t}</b><br><span class="mut sm">${G.$(G.freeCost(f))}</span></span></button>`).join('');
   const ct=s.contacts.map(c=>`<div class="kv"><span>${{friend:'🍻',partner:'💞',agent:'🕴️',reporter:'🎙️'}[c.k]||'👤'} ${esc(c.n)} <span class="mut sm">${c.k}</span></span><b>${bar(c.rel)}</b>${c.rel>=55&&!(c.cd>s.week)?`<button class="sm2" data-a="favor" data-k="${c.k}">Favor</button>`:`<span class="sm mut" style="width:52px;text-align:right">${c.rel}</span>`}</div>`).join('');
   const riv=s.teams.filter(x=>x.id!==s.tid&&Math.abs(x.rel)>=4).sort((a,b)=>Math.abs(b.rel)-Math.abs(a.rel)).slice(0,4).map(x=>`<div class="kv"><span>📞 ${esc(x.gm)} <span class="mut sm">${x.ab} GM</span></span><b class="${x.rel>0?'g':'r'}">${x.rel>0?'+':''}${x.rel}</b></div>`).join('');
   return `${G.v2love?G.v2love():''}${G.lifeMoney?G.lifeMoney():''}<section class="panel"><h3>Free time <span class="mut sm">(as often as you like; repeats pay less)</span></h3><div class="grid2">${fr}</div>${ui.lifeMsg?`<div class="msg">${esc(ui.lifeMsg)}</div>`:''}</section>
@@ -169,11 +168,11 @@ function pump(){
 }
 function cardScreen(q){
   const c=G.getCard(q),x=q.ctx;
-  ov(`<div class="card frame-choice"><span class="ribbon">${esc(c.cat||'Decision')}</span><div class="cic">${c.ic||'🃏'}</div><div class="ct">${esc(G.fill(c.ti,x))}</div><p>${esc(G.fill(c.tx,x))}</p>${c.o.map((o,i)=>`<button class="opt" data-a="opt" data-i="${i}"><span class="ol">${'ABCD'[i]||i+1}</span><span class="ot">${esc(G.fill(o[0],x))}</span></button>`).join('')}</div>`,'cardov');}
+  ov(`<div class="card frame-choice"><span class="ribbon">${esc(c.cat||'Decision')}</span><div class="cic">${c.ic||'🃏'}</div><div class="ct">${esc(G.fill(c.ti,x))}</div><p>${esc(G.fill(c.tx,x))}</p>${c.o.map((o,i)=>`<button class="opt blue" data-a="opt" data-i="${i}"><span class="ol">${'ABCD'[i]||i+1}</span><span class="ot">${esc(G.fill(o[0],x))}</span></button>`).join('')}<button class="surp" data-a="surprise">🎲 Surprise me</button></div>`,'cardov');}
 function chipsFromD(){const d=G.D,out=[];G.KEYS.forEach(k=>{if(d[k])out.push(`<span class="chip ${d[k]>0?'g':'r'}">${MI[k]} ${G.KN[k]} ${sgn(d[k])}</span>`);});
   if(d.cash)out.push(`<span class="chip ${d.cash>0?'g':'r'}">💵 ${d.cash>0?'+':'-'}${G.$(Math.abs(d.cash))}</span>`);if(d.tcash)out.push(`<span class="chip ${d.tcash>0?'g':'r'}">🏦 team ${d.tcash>0?'+':'-'}${G.$(Math.abs(d.tcash))}</span>`);if(d.stress)out.push(`<span class="chip ${d.stress<0?'g':'r'}">🔥 Stress ${sgn(d.stress)}</span>`);
   if(S().god){['perf','rep','conn'].forEach(k=>{if(d[k])out.push(`<span class="chip">${k} ${sgn(d[k])}</span>`);});}return out.join('');}
-function resultScreen(res){ov(`<div class="card res frame-result"><span class="ribbon">Result</span><div class="cic">✅</div><p>${esc(res)}</p><div class="chips">${chipsFromD()}</div><button class="opt" data-a="cont">Continue</button><div class="tapany">Tap anywhere to continue</div></div>`,'cardov');}
+function resultScreen(res){ov(`<div class="card res frame-result"><span class="ribbon">Result</span><div class="cic">✅</div><div class="ct">Result</div><p>${esc(res)}</p><div class="chips">${chipsFromD()}</div><button class="opt" data-a="cont">Continue</button><div class="tapany">Tap anywhere to continue</div></div>`,'cardov');}
 function reviewScreen(){
   const s=S(),rv=G.review(),t=G.my();
   if(s.fired)return firedScreen();
@@ -198,7 +197,7 @@ function godOpen(){
   const cards=G.DECK.map(c=>`<option value="${c.id}">${c.ti}</option>`).join('');
   ov(`<div class="modal god"><h3>God Mode <span class="god">God Mode</span></h3><div class="mut sm">Edits apply live. This season is marked.</div>
   <h4>Meters</h4><div class="g2">${G.KEYS.map(k=>sl('m.'+k,G.KN[k],Math.round(s.m[k]),0,100)).join('')}</div>
-  <h4>You</h4><div class="g2">${G.moneyField?G.moneyField('Cash',s.cash,'data-g="cash"'):sl('cash','Cash ($M)',s.cash,null,null,0.01)}${sl('age','Age',s.age,0,110)}${sl('energy','Energy',Math.round(s.energy),0,100)}${sl('stress','Stress',Math.round(s.stress),0,100)}${sl('fol','Followers',s.fol)}${sl('h.perf','Performance',Math.round(s.h.perf),0,100)}${sl('h.rep','Reputation',Math.round(s.h.rep),0,100)}${sl('h.conn','Connections',Math.round(s.h.conn),0,100)}${sl('week','Week',s.week,0,30)}${sl('capspace','Cap space ($M)',+(G.cap()-G.payroll(s.tid)).toFixed(1),null,null,0.5)}${sl('stake.pct','Your stake %',s.stake.pct,0,100,0.1)}${sl('tcash','Team budget ($M)',G.my().cash,null,null,1)}</div>
+  <h4>You</h4><div class="g2">${G.moneyField?G.moneyField('Cash',s.cash,'data-g="cash"'):sl('cash','Cash ($M)',s.cash,null,null,0.01)}${sl('age','Age',s.age,0,110)}${sl('stress','Stress',Math.round(s.stress),0,100)}${sl('fol','Followers',s.fol)}${sl('h.perf','Performance',Math.round(s.h.perf),0,100)}${sl('h.rep','Reputation',Math.round(s.h.rep),0,100)}${sl('h.conn','Connections',Math.round(s.h.conn),0,100)}${sl('week','Week',s.week,0,30)}${sl('capspace','Cap space ($M)',+(G.cap()-G.payroll(s.tid)).toFixed(1),null,null,0.5)}${sl('stake.pct','Your stake %',s.stake.pct,0,100,0.1)}${sl('tcash','Team budget ($M)',G.my().cash,null,null,1)}</div>
   <label class="gf">Role<select data-g="role">${Object.keys(R).map(r=>`<option value="${r}" ${r===s.role?'selected':''}>${R[r].t}</option>`).join('')}</select></label>
   <h4>Team rating</h4><div class="g2"><label class="gf">Team<select id="gt">${tm}</select></label><label class="gf">Rating adj (±)<input type="number" id="gtv" value="0" step="1"></label></div><button class="sm2" data-a="godTeam">Apply rating adj</button>
   <h4>Standings</h4><div class="g2"><label class="gf">Team<select id="gs">${tm}</select></label><label class="gf">W<input id="gsw" type="number" value="0"></label><label class="gf">L<input id="gsl" type="number" value="0"></label><label class="gf">OTL<input id="gso" type="number" value="0"></label></div><button class="sm2" data-a="godStand">Set record</button>

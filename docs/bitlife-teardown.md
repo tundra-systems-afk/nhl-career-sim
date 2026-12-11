@@ -1,6 +1,6 @@
 # BitLife teardown (for Franchise Ladder)
 
-Status: DRAFT v1, written early so a parallel build can start. Sections marked [HANDS-ON] come from playing a real BitLife Unity WebGL build on 2026-12-11. Sections marked [PUBLIC, not hands-on] come from the wiki and store listings.
+Status: v1.1 (played to about age 26, not 30; the web build renders about 20 to 45 s per action under software GL). DRAFT v1, written early so a parallel build can start. Sections marked [HANDS-ON] come from playing a real BitLife Unity WebGL build on 2026-12-11. Sections marked [PUBLIC, not hands-on] come from the wiki and store listings.
 
 Goal from Quinn: Franchise Ladder should feel "for real close" to BitLife in layout and flow, but not be a literal copy. Mirror the structure, rhythm and proportions. Use our own words, art, icons, colors (close in feel, not identical hexes), names and fonts.
 
@@ -108,3 +108,24 @@ RULES BELOW ARE DRAFT; refined in a later pass. See section 9 for the mapping ta
 8. Info popup: red frame with x at top-left, no buttons.
 9. Menus are full-screen takeovers with steel-blue title bar and X/back at left; identity strip stays visible; rows 63 px with icon, bold title, grey subtitle, chevron; locked rows greyed.
 10. Depth cap: 3 screens then a popup. Taps per period: 1 for a quiet period, 3 for a decision, never more than 4 for a deliberate action.
+
+
+## 9. Additions from later play [HANDS-ON]
+- Bank balance turns green when positive (first paycheck: $9,666, later $18,757). It is plain dark blue at $0.
+- Left nav button: Infant, School and Job are orange (active); Occupation (unemployed adult) is teal. Orange means "this stage has something to do".
+- Decision cards can have 4 options (Citizen / Drugs: ignore, sell, turn in, consume). Buttons then crowd the card bottom and overlap the Age button area; the dimmed Age button is still visible but inert.
+- A pending popup blocks the Age button entirely. Info cards (red, x at top-left) must be dismissed at the x; result cards dismiss on any tap.
+- Job flow: nav (Occupation) -> Jobs list (sorted by salary, high to low, scrolls) -> job card (title, career, employer, salary, education, work experience) -> "Apply for this position" -> blue "Welcome aboard" result card. 4 taps plus list scrolling. The left nav button then becomes "Job".
+- University prompt at 18 is a red card with a dropdown (major) plus two buttons ("Apply" / "College is not for me").
+- Screens needing a requirement show it as a labeled stat bar inside the card (Looks on First Kiss).
+
+## 10. Takeaways (prose drafted with local qwen2.5:7b, edited)
+1. One fixed, oversized advance button; most periods cost one tap.
+2. Cost scales with importance: quiet period 1 tap, decision 3 taps, deliberate action 3 to 4.
+3. Three popup frames (red choice with ribbon, blue result, red info with x) teach the player what a card is before reading it.
+4. Menus are full-screen, at most 3 levels, with the identity and money strip always visible; locked rows are greyed to show the roadmap.
+5. Four stat bars always on screen below the nav; the context nav button changes by stage and glows orange when it has work.
+
+## 11. Not done / still to refine
+- Played ages 0 to about 26 only; ages 27 to 30 not reached. Not captured: Relationship detail page, Assets contents, Activities sub-lists (Doctor, Love), Mind & Body. Use public wiki for those; treat as [PUBLIC, not hands-on].
+- Pixel values are from 360x810 canvas screenshots; hex colors approximate.

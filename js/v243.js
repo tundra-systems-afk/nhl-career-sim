@@ -28,3 +28,14 @@ G.energyNow=()=>Math.round(G.S?G.S.energy:0);
 G.axCost=(a,id)=>{const S=G.S;if(!a)a=G.AX.find(x=>x.id===id);if(!a)return 0;const n=(S.wa&&S.wa['ax:'+a.id])||0;return Math.round((a.en||0)*(1+0.15*Math.min(n,4)));};
 G.energyRefillText=()=>{const S=G.S;if(S.phase==='review')return 'Energy refills fully when the next season starts.';return `Energy refills +45 when you press End week (cap ${G.energyCap()}).`;};
 })(window.G=window.G||{});
+/* ---------- life feed: everything that happens is written down and stays ---------- */
+(function(G){
+G.feedAdd=(kind,t,m)=>{const S=G.S;if(!S||!m)return;S.feed2=S.feed2||[];const e={s:S.season,w:S.week,age:S.age,k:kind||'info',t:String(t||'').slice(0,80),m:String(m).slice(0,400)};
+  const last=S.feed2[S.feed2.length-1];if(last&&last.m===e.m&&last.t===e.t&&last.w===e.w&&last.s===e.s)return;
+  S.feed2.push(e);if(S.feed2.length>400)S.feed2.splice(0,S.feed2.length-400);};
+const lr=G.logRes;G.logRes=(t,m)=>{const r=lr(t,m);try{G.feedAdd('act',t,m);}catch(e){}return r;};
+const ch=G.choose;G.choose=(q,i)=>{let c=null,ti='';try{c=G.getCard(q);ti=c?G.fill(c.ti,q.ctx):'';}catch(e){}const r=ch(q,i);try{if(r&&r.res)G.feedAdd('event',ti,r.res);}catch(e){}return r;};
+const df=G.doFree;if(df)G.doFree=(...a)=>{const r=df(...a);try{if(r&&r.m&&r.ok!==0)G.feedAdd('life','Free time',r.m);}catch(e){}return r;};
+const la=G.loveAct;if(la)G.loveAct=(...a)=>{const r=la(...a);try{if(r&&r.m&&r.ok!==0&&r.ui!=='app')G.feedAdd('love','Love life',r.m);}catch(e){}return r;};
+const nw=G.nextWeek;G.nextWeek=(...a)=>{const S=G.S;const before=S?S.week:0;const r=nw(...a);try{const T=G.S;if(T&&T.ss){const g=(T.ss.lastWeek||[]);if(g.length){const w=g.filter(x=>x.won).length;G.feedAdd('game','Games',g.map(x=>`${x.won?'Won':x.ot?'Lost in OT':'Lost'} ${x.sc} vs ${x.opp}`).join(' · '));}}}catch(e){}return r;};
+})(window.G=window.G||{});

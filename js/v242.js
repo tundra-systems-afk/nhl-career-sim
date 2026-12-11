@@ -158,3 +158,16 @@ G.playAsNext=name=>{const S=G.S,L=S.love,kid=(L.kids||[]).find(x=>x.n===name);if
   G.famEnsure(S);S.fam.dad={n:old,age:oldAge,health:70,rel:70};S.web.hist.push({s:S.season,t:`Generation ${S.gen}: ${kid.n} takes over from ${old}`});G.syncStaff();G.mkObj();
   return `You are now ${kid.n}, ${S.age}, the owner's child. ${old} stays on as chair. You start as Assistant to the GM with a 30% family trust. Earn the rest.`;};
 })(window.G=window.G||{});
+/* ---------- money display: exact dollars, header 2 decimals, weekly change ---------- */
+(function(G){
+G.$exact=m=>{m=+m;if(!isFinite(m))return '$0';const d=Math.round(Math.abs(m)*1e6);return (m<0&&d>0?'-':'')+'$'+d.toLocaleString('en-US');};
+G.$delta=m=>{m=+m;if(!isFinite(m)||Math.round(Math.abs(m)*1e6)===0)return '$0';return (m>0?'+':'-')+G.$exact(Math.abs(m)).replace('-','');};
+G.$hdr=m=>{m=+m;if(!isFinite(m))return '$0';const a=Math.abs(m),s=m<0?'-':'';
+  if(a<999.995)return G.$(m);
+  const U=[[1e9,'Qa'],[1e6,'T'],[1e3,'B']];
+  for(const [d,u] of U){if(a>=d){let v=a/d;if(+v.toFixed(2)>=1000&&d<1e15){const nx=U[U.findIndex(x=>x[0]===d)-1];return s+'$'+(a/nx[0]).toFixed(2)+nx[1];}return s+'$'+v.toFixed(2)+u;}}
+  return G.$(m);};
+const nw=G.nextWeek;G.nextWeek=(...a)=>{const S=G.S;const c0=S?S.cash:0,n0=S?G.netWorth():0;const r=nw(...a);
+  try{const T=G.S;if(T&&T===S){T.cashWk=+(T.cash-c0).toFixed(6);T.nwWk=+(G.netWorth()-n0).toFixed(6);T.wkN=(T.wkN||0)+1;}}catch(e){}
+  return r;};
+})(window.G=window.G||{});

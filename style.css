@@ -269,3 +269,11 @@ nav button .ico,#nav button .ico{width:26px;height:26px;color:var(--m)}#nav butt
 .adv .row.wrap{flex-wrap:wrap}
 .chk{display:flex;gap:8px;align-items:flex-start;min-height:44px}
 html,body{max-width:100%;overflow-x:hidden}
+/* money display */
+.cashtap{cursor:pointer;text-decoration:underline dotted rgba(212,175,55,.7);text-underline-offset:3px}
+.hdwk{display:block;font-size:.7rem;line-height:1.1;text-align:right;font-variant-numeric:tabular-nums}
+.hdwk.g,.wkchg b.g{color:#3ddc97}.hdwk.r,.wkchg b.r{color:#ff8a8a}
+.cashpop{position:absolute;z-index:60;background:var(--p2);border:1px solid var(--g);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:92vw}
+.cashpop small{color:var(--m);font-size:.74rem}.cashpop b{color:var(--g);font-size:1.05rem;font-variant-numeric:tabular-nums}
+.fullfig{font-variant-numeric:tabular-nums;font-size:.92em;overflow-wrap:anywhere}
+.wkchg{margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}.wkchg b{font-variant-numeric:tabular-nums}

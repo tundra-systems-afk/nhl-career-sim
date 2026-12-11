@@ -1,0 +1,45 @@
+// v2.4.2 money display tests: node test-v242-display.js  (serve folder on :8765)
+const vm=require('vm'),fs=require('fs');
+const files=['data.js','v2data.js','engine.js','cards.js','career.js','v2core.js','v2cards.js','v2life.js','v2sandbox.js','v24.js','v24money.js','v24eco.js','v241.js','v242.js'];
+const ctx={console,Math,Date,JSON,setTimeout,clearTimeout,navigator:{},localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};ctx.window=ctx;vm.createContext(ctx);
+files.forEach(f=>vm.runInContext(fs.readFileSync('js/'+f,'utf8'),ctx));const G=ctx.G;
+const R={};const eq=(k,a,b)=>{R[k]=a===b?'PASS':`FAIL got ${JSON.stringify(a)} want ${JSON.stringify(b)}`;};
+eq('exactExample',G.$exact(65121.324123),'$65,121,324,123');
+eq('exactSmall',G.$exact(0.25),'$250,000');
+eq('exactZero',G.$exact(0),'$0');
+eq('exactNeg',G.$exact(-1.5),'-$1,500,000');
+eq('deltaPos',G.$delta(1.20455),'$1,204,550'.replace(/^/,'+'));
+eq('deltaNeg',G.$delta(-1.20455),'-$1,204,550');
+eq('deltaZero',G.$delta(0),'$0');
+eq('hdr2dpB',G.$hdr(65121.324123),'$65.12B');
+eq('hdr2dpB2',G.$hdr(61500),'$61.50B');
+eq('hdr2dpT',G.$hdr(1234567),'$1.23T');
+eq('hdr2dpQa',G.$hdr(1.5e9),'$1.50Qa');
+eq('hdrBelowBUnchanged',G.$hdr(3.4),G.$(3.4));
+eq('hdrRoundingEdge',G.$hdr(999999.9),'$1.00T');
+eq('hdrNeg',G.$hdr(-65000),'-$65.00B');
+// weekly change recorded
+G.newGame({name:'Q',role:'owner',age:40,god:false});const c0=G.S.cash;G.nextWeek();
+eq('weeklyChangeRecorded',typeof G.S.cashWk==='number'&&Math.abs(G.S.cashWk-(G.S.cash-c0))<1e-6,true);
+// browser checks
+const {chromium}=require('playwright-core');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({viewport:{width:412,height:915},isMobile:true,hasTouch:true,colorScheme:'dark',serviceWorkers:'block'});const p=await c.newPage();p.setDefaultTimeout(5000);const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://localhost:8765/index.html');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(600);
+await p.evaluate(()=>{G.newGame({name:'Quinn',role:'owner',age:40,god:true});G.S.cash=65121.324123;G.S.queue.length=0;G.uiH.closeOv();G.uiH.render();});await p.waitForTimeout(400);
+const hdr=await p.evaluate(()=>document.querySelector('#hd .hr b.gold').textContent);eq('uiHeaderTwoDecimals',hdr,'$65.12B');
+await p.evaluate(()=>{G.nextWeek();G.S.queue.length=0;G.uiH.closeOv();G.uiH.render();});await p.waitForTimeout(400);
+const wk=await p.evaluate(()=>{const d=document.querySelector('#hd .hdwk');return d?[d.textContent,G.S.cashWk]:null;});eq('uiHeaderWeeklyChangeShown',!!wk&&/^[-+]?\$/.test(wk[0])&&wk[1]!=null,true);
+const ex=await p.evaluate(()=>G.$exact(G.S.cash));
+await p.click('#hd .cashtap');await p.waitForTimeout(250);
+const pop=await p.evaluate(()=>{const x=document.getElementById('cashpop');return x?x.innerText:null;});
+eq('uiTapShowsExact',!!pop&&pop.includes(ex)&&/\$\d{1,3}(,\d{3})+/.test(pop),true);
+await p.evaluate(()=>{const x=document.getElementById('cashpop');x&&x.remove();});
+await p.evaluate(()=>{G.uiH.tab='me';G.uiH.render();});await p.waitForTimeout(400);
+const me=await p.evaluate(()=>{const n=[...document.querySelectorAll('#main .panel')].find(x=>x.querySelector('h3')&&/^Net worth/.test(x.querySelector('h3').textContent.trim()));return n?n.innerText:'';});
+eq('uiMeCashFullDigits',me.includes(ex),true);
+eq('uiMeNetWorthFullDigits',me.includes(await p.evaluate(()=>G.$exact(G.netWorth()))),true);
+eq('uiMeWeeklyChangeExact',me.includes('Cash change last week')&&me.includes(await p.evaluate(()=>G.$delta(G.S.cashWk))),true);
+const sw=await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);eq('uiMeNoOverflow412',sw,true);
+eq('uiNoPageErrors',errs.length===0,true);
+console.log(JSON.stringify(R,null,1));await b.close();process.exit(Object.values(R).some(v=>v!=='PASS')?1:0);})();

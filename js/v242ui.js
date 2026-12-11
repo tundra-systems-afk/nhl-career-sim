@@ -86,3 +86,32 @@ let pend=0;const mo=new MutationObserver(()=>{if(pend)return;pend=requestAnimati
 const startMO=()=>{mo.observe(document.body,{childList:true,subtree:true,characterData:true});G.deEmoji();};
 if(document.body)startMO();else document.addEventListener('DOMContentLoaded',startMO);
 })(window.G=window.G||{});
+/* ---------- v2.4.2 money display: header with 2 decimals, tap for exact, full digits in Me finances, weekly change ---------- */
+(function(G){
+'use strict';
+const S=()=>G.S;
+G.moneyPanelHtml=()=>{const s=S();if(!s||s.cashWk==null)return '';
+  return `<div class="wkchg"><div class="kv"><span>Cash change last week</span><b class="${s.cashWk>0?'g':s.cashWk<0?'r':''}">${G.$delta(s.cashWk)}</b></div><div class="kv"><span>Net worth change last week</span><b class="${s.nwWk>0?'g':s.nwWk<0?'r':''}">${G.$delta(s.nwWk)}</b></div><div class="kv"><span>Cash now</span><b class="gold">${G.$exact(s.cash)}</b></div><div class="kv"><span>Net worth now</span><b>${G.$exact(G.netWorth())}</b></div></div>`;};
+function decorate(){const s=S();if(!s)return;
+  const hb=document.querySelector('#hd .hr b.gold');
+  if(hb){hb.textContent=G.$hdr(s.cash);hb.classList.add('cashtap');hb.setAttribute('data-cashpop','1');hb.setAttribute('role','button');hb.setAttribute('tabindex','0');
+    const hr=hb.parentNode;let d=hr.querySelector('.hdwk');if(s.cashWk!=null){if(!d){d=document.createElement('span');d.className='hdwk';hr.appendChild(d);}d.textContent=(s.cashWk===0?'':(s.cashWk>0?'+':'-'))+G.$(Math.abs(s.cashWk));d.className='hdwk '+(s.cashWk>0?'g':s.cashWk<0?'r':'');d.title='Cash change last week: '+G.$delta(s.cashWk);}else if(d)d.remove();}
+  const nwp=[...document.querySelectorAll('#main .panel')].find(x=>x.querySelector('h3')&&/^Net worth/.test(x.querySelector('h3').textContent.trim()));
+  if(nwp){const kvs=[...nwp.querySelectorAll('.kv')];const cash=kvs.find(k=>k.querySelector('span')&&k.querySelector('span').textContent.trim()==='Cash');if(cash&&cash.querySelector('b')){cash.querySelector('b').textContent=G.$exact(s.cash);cash.querySelector('b').classList.add('fullfig');}
+    const tot=kvs.find(k=>k.querySelector('span')&&k.querySelector('span').textContent.trim()==='Total');if(tot&&tot.querySelectorAll('b').length){const bb=tot.querySelectorAll('b');bb[bb.length-1].textContent=G.$exact(G.netWorth());bb[bb.length-1].classList.add('fullfig');}
+    if(!nwp.querySelector('.wkchg'))nwp.insertAdjacentHTML('beforeend',G.moneyPanelHtml().replace(/<div class="kv"><span>(Cash now|Net worth now)[\s\S]*?<\/b><\/div>/g,''));}
+  const mp=[...document.querySelectorAll('#main .panel')].find(x=>x.querySelector('h3')&&/^Money$/.test(x.querySelector('h3').textContent.trim()));
+  if(mp){const g=mp.querySelector('.money');if(g){const bs=[...g.children];bs.forEach(d=>{const sm=d.querySelector('small'),b=d.querySelector('b');if(!sm||!b)return;if(/^(Cash|Net worth)$/.test(sm.textContent.trim())){if(sm.textContent.trim()==='Cash')b.textContent=G.$exact(s.cash);else b.textContent=G.$exact(G.netWorth());b.classList.add('fullfig');}});
+      if(!mp.querySelector('.wkchg')&&G.moneyPanelHtml()){g.insertAdjacentHTML('afterend',G.moneyPanelHtml());}}}
+}
+G.moneyDecorate=decorate;
+function pop(el){const s=S();if(!s)return;let p=document.getElementById('cashpop');if(p){p.remove();return;}
+  p=document.createElement('div');p.id='cashpop';p.className='cashpop';p.innerHTML=`<small>Exact cash</small><b>${G.$exact(s.cash)}</b><small>Net worth ${G.$exact(G.netWorth())}</small>${s.cashWk!=null?`<small>Last week: ${G.$delta(s.cashWk)}</small>`:''}`;
+  document.body.appendChild(p);const r=el.getBoundingClientRect();p.style.top=(r.bottom+6+window.scrollY)+'px';p.style.right='8px';
+  setTimeout(()=>document.addEventListener('click',close,true),0);}
+function close(e){const p=document.getElementById('cashpop');if(!p)return;if(e&&e.target.closest&&e.target.closest('[data-cashpop]'))return;p.remove();document.removeEventListener('click',close,true);}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cashpop]');if(t){e.preventDefault();pop(t);}});
+let q=0;const schedule=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{decorate();}catch(e){}});};
+new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
+schedule();
+})(window.G=window.G||{});

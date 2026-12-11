@@ -85,7 +85,7 @@ G.obsGen=()=>{const S=G.S;G.staffEnsure(S);G.heirEnsure(S);const out=[],r=G.rost
 const al0=G.advList;G.advList=()=>{const S=G.S;if(!S||S.phase==='review')return [];if(S.role!=='heir')return al0();G.heirEnsure(S);
   if(!S.adv||S.adv.tk!==S.tk||S.adv.role!=='heir'){S.adv={tk:S.tk,role:'heir',list:G.obsGen()};}return S.adv.list;};
 G.obsKnown=who=>!!(G.S.inf&&G.S.inf.known[who]);
-G.pitchOdds=a=>{const S=G.S,inf=G.heirEnsure(S);const tl=G.heirTL();return cl(0.18+(inf.trust[a.who]||0)/220+inf.v/280+a.q/280+tl*0.05+(S.m.owner-50)/450,0.08,0.85);};
+G.heirPitchOdds=a=>{const S=G.S,inf=G.heirEnsure(S);const tl=G.heirTL();return cl(0.18+(inf.trust[a.who]||0)/220+inf.v/280+a.q/280+tl*0.05+(S.m.owner-50)/450,0.08,0.85);};
 G.obsDo=(i,mode)=>{const S=G.S,inf=G.heirEnsure(S),a=((S.adv&&S.adv.list)||[])[i];if(!a)return {ok:0,m:'Gone.'};
   const p=a.args.pid?P(a.args.pid):null,nm=staffName(a.who),gm=gmName();
   if(mode===0||mode==='dismiss'){S.adv.list.splice(i,1);return {ok:1,m:'Dismissed.'};}
@@ -102,7 +102,7 @@ G.obsDo=(i,mode)=>{const S=G.S,inf=G.heirEnsure(S),a=((S.adv&&S.adv.list)||[])[i
     if(a.k==='talk')return {ok:0,m:'There is nothing to recommend here.'};
     if(inf.pw===S.week+S.season*40)return {ok:0,m:`${gm} has heard enough from you this week.`};inf.pw=S.week+S.season*40;S.adv.list.splice(i,1);inf.pitches++;
     if(mode==='decide'&&a.k==='cover'&&G.has('scoutAssign')){S.ss.scout=(S.ss.scout||0)+2;infAdd(3,a.who);G.logRes('Scouts','Coverage reassigned by your department.');return {ok:1,m:'You send the scouts to the thin regions. Your department, your call. Influence +.'};}
-    const p0=G.pitchOdds(a);
+    const p0=G.heirPitchOdds(a);
     if(chance(p0)){inf.adopted++;infAdd(5,a.who);G.remember('gm','adopt',`You recommended: ${a.t}`,4);let m='';
       if(a.k==='bench'&&p){p.form=cl(p.form+0.25,-1,1);p.mor=cl(p.mor-4,0,100);S.lines=G.autoLines(S.tid);S.linesTid=S.tid;m=`${gm} sits ${p.n} for a game.`;}
       else if(a.k==='ltir'&&p){m=G.setLtir(p).m;}

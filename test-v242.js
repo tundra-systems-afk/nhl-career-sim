@@ -50,7 +50,7 @@ function step(n){for(let i=0;i<n;i++){if(G.S.phase==='review')break;G.nextWeek()
  // pitching once he has the title
  S.hk.tl=1;S.adv=null;G.advList();let adopted=0,tries=0;for(let i=0;i<60;i++){nw('heir',20,false);const s=G.S;G.heirEnsure(s);s.hk.tl=1;s.inf.v=40;s.adv=null;const L=G.advList();const idx=L.findIndex(x=>x.k!=='talk');if(idx<0)continue;tries++;const rr=G.obsDo(idx,'pitch');if(s.inf.adopted)adopted++;}
  ok('pitchSometimesWorksSometimesNot',tries>10&&adopted>0&&adopted<tries,{tries,adopted});
- const s2=nw('heir',20,false);G.heirEnsure(s2);s2.hk.tl=1;s2.adv=null;const o1=G.pitchOdds({who:'ac',q:60});s2.inf.trust.ac=80;s2.inf.v=60;ok('trustRaisesPitchOdds',G.pitchOdds({who:'ac',q:60})>o1);}
+ const s2=nw('heir',20,false);G.heirEnsure(s2);s2.hk.tl=1;s2.adv=null;const o1=G.heirPitchOdds({who:'ac',q:60});s2.inf.trust.ac=80;s2.inf.v=60;ok('trustRaisesPitchOdds',G.heirPitchOdds({who:'ac',q:60})>o1);}
 // 7) title promotion
 {const S=nw('heir',19,false);G.heirEnsure(S);S.hk.fo=3;S.inf.v=25;G.heirTitleCheck();ok('promotesToAssistantToGM',S.hk.tl===1&&G.heirTitle().t==='Assistant to the GM');
  S.age=22;S.hk.fo=6;S.inf.v=50;S.m.owner=60;G.heirTitleCheck();ok('promotesToDirector',S.hk.tl===2);

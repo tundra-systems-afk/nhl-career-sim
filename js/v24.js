@@ -10,21 +10,21 @@ const role=(...rs)=>S=>rs.includes(S.role);
 /* ---------- who controls what ---------- */
 G.TRADERS=['gm','president'];              // full trade powers
 G.PITCHERS=['agm','headCoach'];            // can pitch a deal to the GM
-G.canTrade=()=>G.TRADERS.includes(G.S.role)||!!G.S.god;
+G.canTrade=()=>G.TRADERS.includes(G.S.role)||G.godPow();
 G.canPitchTrade=()=>G.PITCHERS.includes(G.S.role);
-G.canSign=()=>['gm','agm','president'].includes(G.S.role)||!!G.S.god;
-G.canRoster=()=>['gm','agm','president'].includes(G.S.role)||!!G.S.god;
-G.canLines=()=>G.S.role==='headCoach'||!!G.S.god;
-G.canScoutAssign=()=>['dirScout','gm','agm','president'].includes(G.S.role)||!!G.S.god;
-G.canAhl=()=>['ahlCoach','agm','gm','president'].includes(G.S.role)||!!G.S.god;
+G.canSign=()=>['gm','agm','president'].includes(G.S.role)||G.godPow();
+G.canRoster=()=>['gm','agm','president'].includes(G.S.role)||G.godPow();
+G.canLines=()=>G.S.role==='headCoach'||G.godPow();
+G.canScoutAssign=()=>['dirScout','gm','agm','president'].includes(G.S.role)||G.godPow();
+G.canAhl=()=>['ahlCoach','agm','gm','president'].includes(G.S.role)||G.godPow();
 G.canDraft=()=>['scout','dirScout','agm','gm','president'].includes(G.S.role);
 G.hasPress=()=>['headCoach','ahlCoach','gm','president','owner','heir'].includes(G.S.role);
 G.teamTabs=()=>{const r=G.S.role,t=[['market','Market'],['roster','Roster'],['lines','Lines'],['farm','Pipeline'],['fa','Free agents'],['scout','Scouting']];
-  if(['scout','dirScout','agm','gm','president'].includes(r)||G.S.god)t.push(['abroad','Overseas']);return t;};
+  if(['scout','dirScout','agm','gm','president'].includes(r)||G.godPow())t.push(['abroad','Overseas']);return t;};
 /* buying/selling outside your job is refused at the engine level too */
 const buy0=G.buy;G.buy=(pid,sh)=>{const S=G.S;if(!G.canTrade()&&!G.canPitchTrade())return {ok:0,m:'Trades are the GM\'s call, not yours.'};const r=buy0(pid,sh);if(r&&r.ok)G.logRes('Trade',r.m);return r;};
 const sell0=G.sell;G.sell=(id,b,sh)=>{if(!G.canTrade()&&!G.canPitchTrade())return {ok:0,m:'Trades are the GM\'s call, not yours.'};const r=sell0(id,b,sh);if(r&&r.ok)G.logRes('Trade',r.m);return r;};
-const sa0=G.scoutAbroad;if(sa0)G.scoutAbroad=()=>{const r=G.S.role;if(!['scout','dirScout','agm','gm','president'].includes(r)&&!G.S.god)return {ok:0,m:'Overseas scouting belongs to the front office.'};return sa0();};
+const sa0=G.scoutAbroad;if(sa0)G.scoutAbroad=()=>{const r=G.S.role;if(!['scout','dirScout','agm','gm','president'].includes(r)&&!G.godPow())return {ok:0,m:'Overseas scouting belongs to the front office.'};return sa0();};
 G.ovrT=o=>o>=90?'t9':o>=80?'t8':o>=70?'t7':o>=60?'t6':'t5';
 G.ovrB=(o,pot,cls)=>`<span class="ob ${G.ovrT(o)} ${cls||''}"><b>${Math.round(o)}</b>${pot&&pot>o?`<small>POT ${Math.round(pot)}</small>`:''}</span>`;
 G.logRes=(t,m)=>{const S=G.S;if(!S||!m)return;S.alog=S.alog||[];S.alog.unshift({w:S.week,t,m:String(m).slice(0,220)});S.alog=S.alog.slice(0,16);};
@@ -116,8 +116,8 @@ const setOk=(id,f)=>{const a=ax(id);if(a)a.ok=f;};
 setOk('mentor',role('asstCoach','headCoach','ahlCoach'));
 setOk('press',S=>G.hasPress());
 setOk('callGM',S=>['gm','president','agm'].includes(S.role)&&S.phase==='reg'&&S.week<=G.DEADLINE);
-setOk('pipeline',S=>['agm','gm','president','ahlCoach'].includes(S.role)||S.god);
-setOk('scouts',S=>['dirScout','gm','agm','president'].includes(S.role)||S.god);
+setOk('pipeline',S=>['agm','gm','president','ahlCoach'].includes(S.role)||G.godPow());
+setOk('scouts',S=>['dirScout','gm','agm','president'].includes(S.role)||G.godPow());
 setOk('investors',S=>['president','owner','heir'].includes(S.role));
 setOk('pitchOwner',S=>G.tier()>=3&&S.role!=='owner');
 setOk('cover',role('scout','dirScout','agm','gm'));

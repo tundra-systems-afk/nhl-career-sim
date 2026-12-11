@@ -119,6 +119,6 @@ const a20=G.act2;G.act2=(a,d,el)=>{const s=S(),st=G.startSt&&G.startSt();
 const c20=G.change2;G.change2=el=>{const a=el.dataset.a2,s=S();
   if(a==='tbTeam'){const b=tb();b.tid=+el.value;b.get=[];tbModal();return true;}
   if(a==='tbCash'){const b=tb();b.cash=Math.max(0,+el.value||0);tbModal();return true;}
-  if(a==='cash0in'){const st=G.startSt();st.cash0=el.value===''?null:+el.value;return true;}
+  if(a==='cash0in'||(el.dataset&&el.dataset.a2==='cash0in')){const st=G.startSt();st.cash0=el.value===''?null:+el.value;return true;}
   return c20(el);};
 })(window.G=window.G||{});

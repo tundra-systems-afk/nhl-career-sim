@@ -1,6 +1,6 @@
 // v2.4.1 headless tests: node test-v241.js
 const vm=require('vm'),fs=require('fs');
-const files=['data.js','v2data.js','engine.js','cards.js','career.js','v2core.js','v2cards.js','v2life.js','v2sandbox.js','v24.js','v24money.js','v24eco.js','v241.js'];
+const files=['data.js','v2data.js','engine.js','cards.js','career.js','v2core.js','v2cards.js','v2life.js','v2sandbox.js','v24.js','v24money.js','v24eco.js','v241.js','v242.js'];
 function load(){const ctx={console,Math,Date,JSON,setTimeout,clearTimeout,navigator:{},localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};ctx.window=ctx;vm.createContext(ctx);files.forEach(f=>vm.runInContext(fs.readFileSync('js/'+f,'utf8'),ctx));return ctx.G;}
 const G=load();const R={};const ok=(k,v,info)=>{R[k]=v?'PASS':'FAIL'+(info?' '+JSON.stringify(info):'');};
 const BAD=/\b(bar|bars|flirt\w*|nightlife|beer|wine|cocktail\w*|drinks?|girlfriend|boyfriend|romantic\w*|dating|date night|kiss\w*|hook ?up)\b/i;

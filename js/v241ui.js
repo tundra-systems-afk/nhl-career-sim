@@ -5,8 +5,7 @@ const H=()=>G.uiH;const S=()=>G.S;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $$=v=>G.$(v);
 /* parse "2.5k", "1.2m", "$300", "1,200" → $M */
-G.parseAmt=str=>{if(str==null)return NaN;let s=String(str).trim().toLowerCase().replace(/[$,\s]/g,'');const m=s.match(/^(-?\d*\.?\d+)([kmb])?$/);if(!m)return NaN;let v=+m[1];
-  if(m[2]==='k')v/=1000;else if(m[2]==='b')v*=1000;return v;};
+G.parseAmt=str=>G.parseMoney(str);
 G.fmtAmt=v=>$$(v);
 /* slider block: id, label, min,max (in $M or units), value, unit ('$'|'%'|''), chips fractions of max */
 G.sldHtml=(o)=>{const pct=o.max>o.min?(o.value-o.min)/(o.max-o.min)*100:0;

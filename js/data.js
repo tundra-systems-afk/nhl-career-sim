@@ -9,7 +9,24 @@ G.cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 G.chance=p=>G.rnd()<p;
 G.shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(G.rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 G.gauss=()=>{let u=0;for(let i=0;i<4;i++)u+=G.rnd();return(u-2)*1.73;};
-G.$=m=>{const a=Math.abs(m),s=m<0?'-':'';if(a>=1000)return s+'$'+(a/1000).toFixed(2)+'B';if(a>=100)return s+'$'+Math.round(a)+'M';if(a>=1)return s+'$'+a.toFixed(1)+'M';if(a>=0.00995)return s+'$'+Math.round(a*1000)+'K';if(a>=0.001)return s+'$'+(a*1000).toFixed(1).replace(/\.0$/,'')+'K';if(a>=0.000005)return s+'$'+(Math.round(a*1e5)*10);return '$0';};
+/* God Mode edits state; it does not grant role powers unless the sandbox switch (godAuth) is on */
+G.godPow=()=>!!(G.S&&G.S.god&&G.S.godAuth);
+/* money: internal unit is $M. Compact, correct at any size: $950, $1.2K, $3.4M, $540M, $61.5B, $61.5T, $1.2Qa */
+G.$=m=>{m=+m;if(!isFinite(m))return '$0';const a=Math.abs(m),s=m<0?'-':'';
+  const big=(v,u)=>{let t=v.toFixed(1);return s+'$'+t+u;};
+  if(a>=1e9)return big(a/1e9,'Qa');
+  if(a>=1e6){const v=a/1e6;return v.toFixed(1)==='1000.0'?big(v/1000,'Qa'):big(v,'T');}
+  if(a>=1000){const v=a/1000;return v.toFixed(1)==='1000.0'?big(v/1000,'T'):big(v,'B');}
+  if(a>=100){const r=Math.round(a);return r>=1000?big(a/1000,'B'):s+'$'+r+'M';}
+  if(a>=1){const t=a.toFixed(1);return t==='100.0'?s+'$100M':s+'$'+t+'M';}
+  if(a>=0.00995){const k=Math.round(a*1000);return k>=1000?s+'$1.0M':s+'$'+k+'K';}
+  if(a>=0.001){return s+'$'+(a*1000).toFixed(1).replace(/\.0$/,'')+'K';}
+  if(a>=0.000005)return s+'$'+(Math.round(a*1e5)*10);return '$0';};
+/* parse typed money to $M. Bare numbers are DOLLARS. Accepts 65000000000, 65,000,000,000, $65B, 65b, 65 billion, 65bn, 1.5T, 500M, 250k */
+G.parseMoney=str=>{if(str==null)return NaN;let t=String(str).trim().toLowerCase().replace(/[$,_\s]+/g,'');if(!t)return NaN;
+  const m=t.match(/^(-?\d*\.?\d+)(thousand|k|million|mil|mm|m|billion|bil|bn|b|trillion|tn|t|quadrillion|qa|q)?$/);if(!m)return NaN;
+  const v=parseFloat(m[1]);const u=m[2]||'';const mult=!u?1:/^(thousand|k)$/.test(u)?1e3:/^(million|mil|mm|m)$/.test(u)?1e6:/^(billion|bil|bn|b)$/.test(u)?1e9:/^(trillion|tn|t)$/.test(u)?1e12:1e15;
+  return v*mult/1e6;};
 
 // [city, nickname, abbr, color, conf(0 E / 1 W), market 1-3]
 G.TEAMS=[

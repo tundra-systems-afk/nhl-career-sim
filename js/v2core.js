@@ -154,8 +154,8 @@ G.weeklyFinance=()=>{const S=G.S,t=G.my(),l=G.revLines(),po=S.phase==='po',REG=G
 G.netWorth=()=>+(G.S.cash+G.stakeVal()-(G.S.debt||0)).toFixed(3);
 
 /* ---------- compliance, waivers, LTIR, call-ups ---------- */
-G.canRoster=()=>{const S=G.S;return ['gm','agm','president','owner'].includes(S.role)||S.god;};
-G.canLines=()=>{const S=G.S;return S.role==='headCoach'||S.god;};
+G.canRoster=()=>{const S=G.S;return ['gm','agm','president','owner'].includes(S.role)||G.godPow();};
+G.canLines=()=>{const S=G.S;return S.role==='headCoach'||G.godPow();};
 G.comp=()=>{const S=G.S,a=G.active(S.tid),iss=[];if(a.length>23)iss.push(`Roster ${a.length}/23`);if(a.length<20)iss.push(`Roster ${a.length}/20 min`);
   const room=G.capRoom();if(room<0)iss.push(`Over the cap by ${G.$(-room)}`);if(a.filter(p=>p.pos==='G').length<2)iss.push('Need 2 goalies');return iss;};
 G.wvExempt=p=>p.age<=21||(p.elc&&p.age<=23)||(p.wvx!=null&&p.wvx>=G.S.week);
@@ -523,7 +523,7 @@ AX({id:'st',ic:'🎯',t:'Run special teams',d:'Drill the power play or penalty k
 AX({id:'mentor',ic:'🧑‍🏫',t:'Mentor a player',d:'Extra development for a young player this season.',ap:1,en:8,ok:role('asstCoach','headCoach','ahlCoach','videoCoach'),
   pick:()=>G.org(G.S.tid).filter(p=>p.age<=24&&p.ment!==G.S.season&&p.lvl!=='JR').sort((a,b)=>b.pot-a.pot).slice(0,10).map(p=>({k:p.id,l:`${p.n} (${p.pos}, ${p.age}, ${p.lvl})`,s:`OVR ${p.ovr} · morale ${Math.round(p.mor)}`})),
   run:k=>{const p=P(k);p.ment=G.S.season;p.mor=cl(p.mor+5,0,100);G.fx({pf:1,lk:1});return `You're working with ${p.n} every morning. Development boost this season.`;}});
-AX({id:'lines',ic:'📋',t:'Set lines & goalie',d:'Build lines, pick the starter. Chemistry grows weekly.',ap:0,ok:S=>S.role==='headCoach'||S.god,nav:'lines',run:()=>''});
+AX({id:'lines',ic:'📋',t:'Set lines & goalie',d:'Build lines, pick the starter. Chemistry grows weekly.',ap:0,ok:S=>S.role==='headCoach'||G.godPow(),nav:'lines',run:()=>''});
 AX({id:'practice',ic:'⛸️',t:'Practice intensity',d:'Hard = sharper, more injuries. Light = fresh legs.',ap:1,en:5,ok:role('headCoach','ahlCoach'),pick:()=>[['light','Light','Fewer injuries, slight rust'],['normal','Normal','Balanced'],['hard','Hard','+0.4 rating, injury risk ×1.6, room grumbles']].map(([k,l,s])=>({k,l:l+(G.S.prac===k?' ✓':''),s})),
   run:k=>{const S=G.S;S.prac=k;if(k==='hard')G.fx({lk:-1});if(k==='light')G.fx({lk:1,st:-2});return `Practice set to ${k}.`;}});
 AX({id:'tactics',ic:'⏱️',t:'Timeouts & goalie pull',d:'How you manage late, close games.',ap:0,ok:role('headCoach'),pick:()=>[['agg','Aggressive','Pull early (2+ min), burn the timeout to set it up'],['bal','Balanced','Standard pull at ~1:30'],['con','Conservative','Pull late, save the timeout']].map(([k,l,s])=>({k,l:l+(G.S.tac===k?' ✓':''),s})),
@@ -538,12 +538,12 @@ AX({id:'meeting',ic:'🤝',t:'Player meeting',d:'Talk to a player, or make a pro
 AX({id:'press',ic:'🎙️',t:'Press conference',d:'Answers move Media, Fans and the room.',ap:1,en:6,ok:S=>G.tier()>=2||S.role==='heir',run:()=>G.pressConf()});
 AX({id:'callGM',ic:'📞',t:'Call a GM',d:'Player-for-player frameworks. Talks can leak.',ap:1,en:6,ok:S=>['gm','president','agm','dirScout','owner'].includes(S.role)&&S.phase==='reg'&&S.week<=G.DEADLINE,
   pick:()=>G.S.teams.filter(t=>t.id!==G.S.tid).sort((a,b)=>b.rel-a.rel).map(t=>({k:t.id,l:`${t.city} ${t.nick} · GM ${t.gm}`,s:`relation ${t.rel>0?'+':''}${t.rel} · ${G.rec(t)}`})),run:k=>{const r=G.callGM(+k);if(r.fail)return {fail:1,m:r.m};return r;}});
-AX({id:'talks',ic:'✍️',t:'Contract talks',d:'Extend your players or sign free agents.',ap:1,en:5,ok:S=>['gm','agm','president'].includes(S.role)||S.god,
+AX({id:'talks',ic:'✍️',t:'Contract talks',d:'Extend your players or sign free agents.',ap:1,en:5,ok:S=>['gm','agm','president'].includes(S.role)||G.godPow(),
   pick:()=>{const S=G.S,ag=S.role==='agm';const own=G.org(S.tid).filter(p=>(p.yrs<=1||S.expiring.includes(p.id))&&p.lvl!=='JR'&&(!ag||p.sal<=1.5||p.ovr<68)).map(p=>({k:'x:'+p.id,l:`Extend ${p.n} (${p.pos} ${p.ovr}, ${p.age})`,s:`${S.expiring.includes(p.id)?'UNSIGNED':p.yrs+'y left'} · ${G.$(p.sal)}`}));
     const fa=(S.fa||[]).filter(p=>!ag||p.ask<=1.5).sort((a,b)=>b.ovr-a.ovr).slice(0,8).map(p=>({k:'f:'+p.id,l:`FA: ${p.n} (${p.pos} ${p.ovr}, ${p.age})`,s:`asks ${G.$(p.ask)}`}));return own.concat(fa);},
   run:k=>{const [s,id]=k.split(':');const n=G.negoStart(id,s==='f'?'fa':'ext');if(!n)return {fail:1,m:'Gone.'};return {m:'Talks open.',ui:'nego'};}});
-AX({id:'pipeline',ic:'🏗️',t:'AHL / ECHL pipeline',d:'Call-ups, send-downs, development plans.',ap:0,ok:S=>['agm','gm','president','owner','ahlCoach'].includes(S.role)||S.god,nav:'farm',run:()=>''});
-AX({id:'scouts',ic:'🗺️',t:'Scouting network',d:'Assign scouts to regions; see the draft board.',ap:0,ok:S=>['dirScout','gm','scout','agm','president','owner'].includes(S.role)||S.god,nav:'scout',run:()=>''});
+AX({id:'pipeline',ic:'🏗️',t:'AHL / ECHL pipeline',d:'Call-ups, send-downs, development plans.',ap:0,ok:S=>['agm','gm','president','owner','ahlCoach'].includes(S.role)||G.godPow(),nav:'farm',run:()=>''});
+AX({id:'scouts',ic:'🗺️',t:'Scouting network',d:'Assign scouts to regions; see the draft board.',ap:0,ok:S=>['dirScout','gm','scout','agm','president','owner'].includes(S.role)||G.godPow(),nav:'scout',run:()=>''});
 AX({id:'tickets',ic:'🎟️',t:'Ticket & concession prices',d:'Attendance reacts to price and winning.',ap:1,en:3,ok:role('president','owner'),ui:'tickets',
   run:k=>{const S=G.S,[t,c]=k.split('|').map(Number);S.biz.tix=cl(Math.round(t),40,260);S.biz.conc=cl(c,0.8,1.4);return `Prices set: avg ticket $${S.biz.tix}, concessions ×${S.biz.conc.toFixed(2)}. Projected crowd ${G.attendance().toLocaleString()}.`;}});
 AX({id:'budget',ic:'📊',t:'Budget allocation',d:'Scouting, training, facilities, marketing.',ap:1,en:3,ok:role('president','owner'),ui:'budget',

@@ -139,17 +139,21 @@ G.balOk=ti=>{const S=G.S;if(ti==='GOOD PRESS')return G.has('press');if(S.role===
 /* ---------- next generation ---------- */
 G.kidEnsure=()=>{const S=G.S,L=S.love;if(!L||!L.kids)return;L.kids.forEach(k=>{if(k.int==null&&k.age>=16){const r=G.rnd();k.int=r<0.35?'team':r<0.60?'neutral':'none';}});};
 const cs=G.continueSeason;G.continueSeason=(...a)=>{const S=G.S;const r=cs(...a);try{if(S.love&&S.love.kids){S.love.kids.forEach(k=>{k.age=(k.age||0)+1;});G.kidEnsure();G.nextGenCheck();}}catch(e){console.error(e);}return r;};
+G.BOYS=['Mason','Liam','Owen','Jack','Finn','Leo','Connor','Luke','Ethan'];G.kidG=k=>k.g||(G.BOYS.includes(k.n)?'m':'f');
+G.PR={m:{s:'he',o:'him',p:'his',S:'He',P:'His'},f:{s:'she',o:'her',p:'her',S:'She',P:'Her'}};
 G.nextGenCheck=()=>{const S=G.S;if(!['owner','president'].includes(S.role)||S.age<58||S.ngDone&&S.ngDone>=S.season-1)return;
   const kid=(S.love.kids||[]).filter(k=>k.age>=22&&!k.ngSeen).sort((a,b)=>b.age-a.age)[0];if(!kid)return;kid.ngSeen=true;S.ngDone=S.season;
-  if(kid.int==='none'){G.queueDyn({ti:'NEXT GENERATION',ic:'📇',tx:`${kid.n} (${kid.age}) tells you plainly that they don't want to run the team. They have their own career and their own plans.`,
-    o:[['Respect it and name a successor to run the team',{act:'ngPres',args:{n:kid.n}},''],['Offer a small stake so the family stays involved',{act:'ngStake',args:{n:kid.n}},''],['Ask them to reconsider',{act:'ngPush',args:{n:kid.n}},'']]},null,false);}
-  else if(kid.int==='team'){G.queueDyn({ti:'NEXT GENERATION',ic:'📇',tx:`${kid.n} (${kid.age}) wants to work in the family business and has the degree to start. It is a good time to plan the handoff.`,
-    o:[[`Hand over the team and continue as ${kid.n}`,{act:'ngPlay',args:{n:kid.n}},''],['Start them in the front office and wait',{fm:3,ow:1},'They start on Monday.']]},null,false);}
+  const pr=G.PR[G.kidG(kid)];
+  if(kid.int==='none'){G.queueDyn({ti:'NEXT GENERATION',ic:'📇',tx:`${kid.n} (${kid.age}) tells you plainly that ${pr.s} doesn't want to run the team. ${pr.S} has ${pr.p} own career and ${pr.p} own plans.`,
+    o:[['Respect it and name a successor to run the team',{act:'ngPres',args:{n:kid.n,g:G.kidG(kid)}},''],['Offer a small stake so the family stays involved',{act:'ngStake',args:{n:kid.n,g:G.kidG(kid)}},''],['Ask them to reconsider',{act:'ngPush',args:{n:kid.n,g:G.kidG(kid)}},'']]},null,false);}
+  else if(kid.int==='team'){const son=G.kidG(kid)==='m';G.queueDyn({ti:'NEXT GENERATION',ic:'📇',tx:`${kid.n} (${kid.age}) wants to work in the family business and has the degree to start. It is a good time to plan the handoff.`,
+    o:[son?[`Hand over the team and continue as ${kid.n}`,{act:'ngPlay',args:{n:kid.n,g:'m'}},'']:[`Name ${kid.n} to the board`,{fm:4,ow:1,act:'ngBoard',args:{n:kid.n,g:'f'}},''],[`Start ${pr.o} in the front office and wait`,{fm:3,ow:1},`${pr.S} starts on Monday.`]]},null,false);}
   else{G.queueDyn({ti:'NEXT GENERATION',ic:'📇',tx:`${kid.n} (${kid.age}) hasn't decided. A summer in the front office might help.`,o:[['Offer a summer internship',{fm:2},'They accept. You will find out.'],['Leave it alone',{},'You leave it.']]},null,false);}};
 Object.assign(G.ACT,{
  ngPres:a=>{G.fx({fm:3});G.S.web.hist.push({s:G.S.season,t:`${a.n} chose a different career. You named a successor outside the family.`});return `${a.n} thanks you. A search committee starts looking for a team president. The family keeps its shares.`;},
  ngStake:a=>{const S=G.S;const pct=2;if(S.stake&&S.stake.pct>pct+10){S.stake.pct=+(S.stake.pct-pct).toFixed(2);}G.fx({fm:5});return `${a.n} accepts ${pct}% as a gift and no obligations. Family relationships improve.`;},
- ngPush:a=>{const S=G.S;G.fx({fm:-4});const k=(S.love.kids||[]).find(x=>x.n===a.n);if(k&&chance(0.2)){k.int='neutral';return `${a.n} says they will think about it.`;}return `${a.n} stays firm. You let it drop.`;},
+ ngPush:a=>{const S=G.S;G.fx({fm:-4});const k=(S.love.kids||[]).find(x=>x.n===a.n);if(k&&chance(0.2)){k.int='neutral';return `${a.n} says ${(G.PR[a.g]||G.PR.m).s} will think about it.`;}return `${a.n} stays firm. You let it drop.`;},
+ ngBoard:a=>{G.fx({fm:4});return `${a.n} joins the board. The family keeps the team in good hands.`;},
  ngPlay:a=>G.playAsNext(a.n)});
 G.playAsNext=name=>{const S=G.S,L=S.love,kid=(L.kids||[]).find(x=>x.n===name);if(!kid)return 'No such heir.';const old=S.name,oldAge=S.age;
   S.gen=(S.gen||1)+1;S.name=kid.n;S.age=Math.max(22,kid.age);S.heir=true;S.role='heir';S.hk={grades:75,shadow:3,intern:2,dinner:2,jr:2,biz:3,fo:3,board:0,rebel:false,notes:[],tl:1};S.inf={v:25,trust:{ac:15,tr:15,cap:15,sc:15},known:{},pitches:0,adopted:0,pw:-1};

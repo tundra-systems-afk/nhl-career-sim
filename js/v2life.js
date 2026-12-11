@@ -25,7 +25,7 @@ G.loveAct=(k,arg)=>{const S=G.S,L=S.love,p=G.partner(),sc=G.cashScale(),need=(ap
     if(chance(0.45+charm()+(c.src==='friends'?0.15:0)+(c.trait==='Hockey superfan'?0.1:0)-(c.trait==='Hates hockey'?0.1:0))){G.becomePartner(c,'dating',48);G.fx({fm:4,st:-4});S.ss.love.push(`Started dating ${c.n}`);return {ok:1,m:`First date with ${c.n} went great. You're dating!`};}
     L.cand=null;G.fx({st:4});return {ok:1,m:`${c.n.split(' ')[0]} said no. "It's not you, it's your schedule."`};}
   case 'pass':L.cand=null;return {ok:1,m:'You let it go.'};
-  case 'date':{if(!p)return {ok:0,m:'No partner.'};const D={dinner:[1,10,0.0015,6,'Dinner downtown'],movie:[1,5,0.0004,4,'Movie night'],game:[1,5,0,5,'Brought them to a game'],trip:[2,10,0.006,12,'Weekend getaway'],gift:[0,0,0.002,4,'A thoughtful gift'],talk:[1,0,0,3,'A real talk']}[arg];
+  case 'date':{if(!p)return {ok:0,m:'No partner.'};const D={dinner:[1,10,0.0015,6,'Dinner downtown'],movie:[1,5,0.0004,4,'Movie night'],game:[1,5,0,5,'Brought her to a game'],trip:[2,10,0.006,12,'Weekend getaway'],gift:[0,0,0.002,4,'A thoughtful gift'],talk:[1,0,0,3,'A real talk']}[arg];
     if(!D)return {ok:0,m:'?'};if(e=need(D[0],D[1],D[2]))return {ok:0,m:e};pay(D[0],D[1],D[2]);let d=D[3];
     if(arg==='game')d=p.trait==='Hockey superfan'?9:p.trait==='Hates hockey'?-3:d;if(arg==='trip'&&p.trait==='Adventurous')d+=4;if(arg==='dinner'&&p.trait==='Homebody')d-=2;if(arg==='talk'&&p.trait==='Family-first')d+=3;if(S.stress>75)d-=2;
     p.rel=cl(p.rel+d,0,100);G.fx({fm:Math.round(d/2),st:arg==='trip'?-15:-5});return {ok:1,m:`${D[4]} with ${p.n.split(' ')[0]}. Relationship ${d>=0?'+':''}${d}.`};}
@@ -34,7 +34,7 @@ G.loveAct=(k,arg)=>{const S=G.S,L=S.love,p=G.partner(),sc=G.cashScale(),need=(ap
   case 'propose':{if(!p||!['dating','living'].includes(L.status))return {ok:0,m:'Not now.'};if(p.rel<75||G.weeksTogether()<18)return {ok:0,m:'Too soon (relationship 75+ and 18+ weeks together).'};const ring=+(Math.max(0.008,sc*1.2)).toFixed(4);
     if(e=need(1,10,ring))return {ok:0,m:e};pay(1,10,ring);if(chance(0.25+p.rel/120)){L.status='engaged';L.eng=S.season*30+S.week;G.fx({fm:10,fol:4});G.buzz([50,30,50,30,150]);S.ss.love.push(`Engaged to ${p.n}`);
       S.feed.unshift({u:S.ppl.handle,t:`Congrats to ${S.name}, engaged to ${p.n} this week. The ring reportedly cost more than a fourth-liner.`,k:'rep',w:S.week,like:ri(80,600),id:Math.random()});return {ok:1,m:`${p.n.split(' ')[0]} said YES. 💍`};}
-    p.rel=cl(p.rel-15,0,100);G.fx({fm:-6,st:10});return {ok:1,m:'They said no. On the jumbotron. Relationship -15.'};}
+    p.rel=cl(p.rel-15,0,100);G.fx({fm:-6,st:10});return {ok:1,m:'She said no. On the jumbotron. Relationship -15.'};}
   case 'wed':{if(!p||L.status!=='engaged')return {ok:0,m:'Not engaged.'};if(S.season*30+S.week-L.eng<6)return {ok:0,m:'Give it 6+ weeks to plan.'};const big=arg!=='small',cost=+(big?Math.max(0.03,sc*3):0.002).toFixed(4);if(e=need(2,15,cost))return {ok:0,m:e};pay(2,15,cost);
     L.status='married';L.prenup=!!(G.ui&&G.ui.prenup);if(L.prenup)p.rel=cl(p.rel-5,0,100);G.fx({fm:12,st:-5,fn:big?2:0,fol:big?6:1});G.buzz([60,40,60,40,200]);S.ss.love.push(`Married ${p.n}`);return {ok:1,m:big?`A big wedding. Half the team got on the dance floor. ${p.n.split(' ')[0]} is your spouse now.`:`Courthouse wedding, tacos after. Perfect.`};}
   case 'baby':{if(!p||!['living','married'].includes(L.status))return {ok:0,m:'Not now.'};if(p.rel<60)return {ok:0,m:'Relationship needs to be 60+.'};if(L.due)return {ok:0,m:'Already expecting!'};if(e=need(1,5,0))return {ok:0,m:e};pay(1,5,0);
@@ -53,8 +53,8 @@ G.loveWeek=()=>{const S=G.S,L=S.love,p=G.partner(),w=S.week;
   if(w-L.lastDate>=3)p.rel=cl(p.rel-1,0,100);
   S.m.family=cl(S.m.family+(p.rel-50)/60,0,100);
   if(S.hot&&chance(0.3))G.loveHit(p.rel>=55?2:-3,'the hot-seat headlines');
-  if(p.rel<=12&&chance(0.5)){G.queueDyn({ti:'WE NEED TO TALK',ic:'💬',tx:`${p.n} packed a bag. "I'm not sure I want this anymore."`,o:[['Fight for it',{act:'loveSave'},''],['Let them go',{act:'loveEnd'},'']]},null,true);}};
-Object.assign(A,{loveSave:()=>{const p=G.partner();if(!p)return '';if(chance(0.5)){p.rel=35;G.fx({fm:4,st:6});return 'You talked until 4 a.m. They stay. Things have to change.';}G.breakUp('them');return 'It wasn\'t enough.';},loveEnd:()=>{G.breakUp('them');return '';}});
+  if(p.rel<=12&&chance(0.5)){G.queueDyn({ti:'WE NEED TO TALK',ic:'💬',tx:`${p.n} packed a bag. "I'm not sure I want this anymore."`,o:[['Fight for it',{act:'loveSave'},''],['Let her go',{act:'loveEnd'},'']]},null,true);}};
+Object.assign(A,{loveSave:()=>{const p=G.partner();if(!p)return '';if(chance(0.5)){p.rel=35;G.fx({fm:4,st:6});return 'You talked until 4 a.m. She stays. Things have to change.';}G.breakUp('them');return 'It wasn\'t enough.';},loveEnd:()=>{G.breakUp('them');return '';}});
 // partner reactions to career events
 const fire1=G.fire;G.fire=r=>{const S=G.S;const was=!!S.fired;fire1(r);if(!was&&G.partner()){const p=G.partner();G.loveHit(p.rel>=50?3:-8,'you getting fired');}};
 const sr1=G.shadyRisk;G.shadyRisk=()=>{const n=G.S.queue.length;sr1();if(G.S.queue.length>n)G.loveHit(-6,'the scandal');};

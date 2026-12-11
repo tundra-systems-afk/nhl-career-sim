@@ -56,6 +56,8 @@ const fails=Object.values(R).filter(v=>v!=='PASS').length;
  okb('hubIsFeed',await p.evaluate(()=>!!document.querySelector('#main .story .fe')&&!!document.querySelector('.statbars')));
  okb('energyMeterOnHub',await p.evaluate(()=>/Energy\s*100\/100/.test(document.querySelector('.statbars').innerText.replace(/\n/g,' '))),await p.evaluate(()=>document.querySelector('.statbars').innerText));
  okb('advanceVisibleNoScroll',await p.evaluate(()=>{const r=document.querySelector('[data-a="advance"]').getBoundingClientRect();return r.top>=0&&r.bottom<=window.innerHeight;}));
+ okb('fourStatBarsPermanent',await p.evaluate(()=>document.querySelectorAll('#sbar .sb').length===4&&getComputedStyle(document.getElementById('sbar')).position==='fixed'));
+ okb('menuKeepsIdentityStrip',await p.evaluate(()=>{document.querySelector('[data-a="actMenu"]').click();const o=document.getElementById('ov').getBoundingClientRect(),h=document.getElementById('hd').getBoundingClientRect();const ok=o.top>=h.bottom-2&&h.height>0;document.querySelector('[data-a="close2"]').click();return ok;}));
  okb('bottomBarButtons',await p.evaluate(()=>['Team','Money','Activities','Life'].every(t=>[...document.querySelectorAll('#nav button')].some(b=>b.innerText.trim()===t))));
  // activities: nested menu, cost on buttons, locked items visible
  await p.evaluate(()=>document.querySelector('[data-a="actMenu"]').click());await p.waitForTimeout(100);
@@ -63,7 +65,7 @@ const fails=Object.values(R).filter(v=>v!=='PASS').length;
  const cats=await p.evaluate(()=>[...document.querySelectorAll('[data-a="actCat"]')].map(e=>e.dataset.k));let costOk=true,lockedSeen=false,optN=0;
  for(const k of cats){await p.evaluate(k=>document.querySelector(`[data-a="actCat"][data-k="${k}"]`).click(),k);await p.waitForTimeout(60);
   const r=await p.evaluate(()=>({opts:[...document.querySelectorAll('[data-a="actOpt"]')].map(e=>e.querySelector('em').innerText),lock:[...document.querySelectorAll('.aopt.locked')].map(e=>e.innerText)}));
-  optN+=r.opts.length;if(r.opts.some(t=>!/\d+|free/i.test(t)))costOk=false;if(r.lock.some(t=>/Unlocks|Needs/.test(t)))lockedSeen=true;}
+  optN+=r.opts.length;if(r.opts.some(t=>!/\d+|free/i.test(t)))costOk=false;if(r.lock.some(t=>/Unlocks|Needs/.test(t)))lockedSeen=true;await p.evaluate(()=>document.querySelector('[data-a="actBack"]').click());await p.waitForTimeout(40);}
  okb('everyOptionShowsCost',costOk&&optN>0,optN);okb('lockedItemsShowRequirement',lockedSeen);
  // result persistence: toast stays > 8s unless dismissed, and result lands in feed + log
  await p.evaluate(()=>{G.uiH.closeOv();const id=G.axFor(G.S).find(a=>!a.pick&&!a.ui&&!a.nav&&!G.coolLeft(a.id)).id;document.querySelector('[data-a="actMenu"]').click();});
@@ -82,6 +84,7 @@ const fails=Object.values(R).filter(v=>v!=='PASS').length;
  okb('requirementsUseIcons',await p.evaluate(()=>[...document.querySelectorAll('.kv')].some(k=>k.querySelector('svg.ico'))));
  // event pop-up
  await p.evaluate(()=>{G.uiH.ui.hubSub='story';G.uiH.render();G.queueDyn({ti:'TEST',ic:'📞',tx:'A test event.',o:[['A','x',''],['B','x','']].map(o=>[o[0],{},'ok'])},null,false);G.uiH.pump();});
+ okb('choicePopupHasRibbon',await p.evaluate(()=>!!document.querySelector('#ov .frame-choice .ribbon')));
  okb('eventIsPopup',await p.evaluate(()=>!!document.querySelector('#ov.show .card .opt[data-a="opt"]')||!!document.querySelector('#ov .card .opt[data-a="opt"]')));
  // dating card
  await p.evaluate(()=>{G.uiH.closeOv();G.S.queue.length=0;G.newGame({name:'Q',role:'gm',age:30,god:false});G.S.queue.length=0;G.uiH.tab='life';G.uiH.render();const b=document.querySelector('[data-a="love"][data-k="app"]');b&&b.click();});await p.waitForTimeout(450);

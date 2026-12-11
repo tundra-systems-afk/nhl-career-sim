@@ -1,0 +1,47 @@
+{
+ "label": "after",
+ "runs": {
+  "kid": {
+   "weeks": 30,
+   "taps": 139,
+   "scrolls": 0,
+   "hunts": 0,
+   "cards": 24,
+   "cardTaps": 48,
+   "advTaps": 30,
+   "actionTaps": 60,
+   "actionsDone": 30,
+   "actionScrolls": 0,
+   "advScrolls": 0,
+   "vanished": 0,
+   "resultsChecked": 30,
+   "leaks": [],
+   "emptyWeeks": 0,
+   "confusing": [],
+   "avgTaps": 4.63,
+   "scrollsPerWeek": 0,
+   "errs": []
+  },
+  "coach": {
+   "weeks": 30,
+   "taps": 195,
+   "scrolls": 0,
+   "hunts": 0,
+   "cards": 48,
+   "cardTaps": 96,
+   "advTaps": 30,
+   "actionTaps": 64,
+   "actionsDone": 30,
+   "actionScrolls": 0,
+   "advScrolls": 0,
+   "vanished": 0,
+   "resultsChecked": 22,
+   "leaks": [],
+   "emptyWeeks": 0,
+   "confusing": [],
+   "avgTaps": 6.5,
+   "scrollsPerWeek": 0,
+   "errs": []
+  }
+ }
+}

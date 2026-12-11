@@ -8,6 +8,14 @@ Play: https://tundra-systems-afk.github.io/nhl-career-sim/
 
 No build step: open `index.html` or serve the folder statically. See `DESIGN.md` for extension points. Tests: `npm i && python3 -m http.server 8765 & node test.js gm 35 412 915 1 && node test-flows.js && node tools/sim.js gm 40 3` (needs Chrome).
 
+## v2.4.3
+- **Women on the dating app:** the player is a man seeking women. Matches, partners, spouses and exes are women (female names, she/her, female avatars). Profile cards read "Woman, 27" and carry a short bio. Old saves with male partners are repaired on load. Tested over 40 seeds with no he/him in love text.
+- **BitLife-style core loop** (layout rules in `docs/bitlife-teardown.md`, our own text and art): the Hub is a story feed (newest at the bottom, auto-scrolled) with one fixed, oversized green **Advance** button. Events arrive as pop-up cards in three frames: choice (gold, ribbon), result (blue, tap anywhere), info (red, x at top-left). **Activities** is a full-screen menu under the name and cash strip: Quick picks, then Career, Team, Money, People, Life, then the activity (3 levels at most). Locked rows are greyed and say what unlocks them. Four permanent stat bars sit under the nav; Activities and Life glow when there is something to do. Everything that used to be on the Hub (board objectives, income, Staff room, Chirp) is under **Desk** and **More**.
+- **Results stay:** action and event results are written into the feed, the toast lasts at least 9s and has Log and x buttons, and Recent results is a scrollable log.
+- **Energy:** the meter (Energy 62/100) is always visible, each activity shows its energy cost, and a tired result says current energy, what is needed and when it refills.
+- **Fixed:** requirement lists no longer print the word "dot" (empty circle for unmet, check for met).
+- **Tests and tools:** `node test-v243.js` (logic plus a 412px browser pass; needs `python3 -m http.server 8765`), `node tools/playtest.js <url> <label> 30` (taps, scrolls, hunts, vanished results), `node tools/shots243.js`. Before/after numbers are in `docs/playtest-*-v243.json`.
+
 ## v2.4.2
 - **Authority gating:** every role has a real set of powers. Actions, staff suggestions and event options only appear when the role has the power. God Mode changes numbers only and no longer grants role powers (an opt-in "Sandbox: grant every role's powers" switch exists in the God Mode editor).
 - **Owner's Kid:** starts as Intern (observe, learn, give your read, build trust). Titles are earned: Assistant to the GM (recommend moves to the GM, who decides), Director of Player Development (runs a department), board seat. Signing, trading and lineup calls need a real job. The Staff room is a learning room (Shadow and ask why, Give your read, Recommend it to the GM, Not now) with influence and staff trust. The path timeline shows what each title unlocks.

@@ -27,7 +27,10 @@ for(const [name,cfg] of [['kid',{role:'heir',age:20}],['coach',{role:'headCoach'
   if(hasMenu){
     // tap Activities -> category -> option (-> pick)
     await click('[data-a="actMenu"]');M.taps++;wk.taps++;M.actionTaps++;await p.waitForTimeout(100);
-    const cat=await p.evaluate(()=>{const e=[...document.querySelectorAll('[data-a="actCat"]:not(.locked)')].find(x=>x.dataset.n!=='0');return e?e.dataset.k:null;});
+    const quick=await p.evaluate(()=>{const e=document.querySelector('.menu [data-a="actOpt"]:not([disabled])');return e?e.dataset.id:null;});
+    if(quick){await click(`[data-a="actOpt"][data-id="${quick}"]`);M.taps++;wk.taps++;M.actionTaps++;await p.waitForTimeout(150);
+      const pk0=await p.evaluate(()=>!!document.querySelector('.plist .pk'));if(pk0){await click('.plist .pk');M.taps++;wk.taps++;M.actionTaps++;await p.waitForTimeout(150);}did=true;}
+    const cat=did?null:await p.evaluate(()=>{const e=[...document.querySelectorAll('[data-a="actCat"]:not(.locked)')].find(x=>x.dataset.n!=='0');return e?e.dataset.k:null;});
     if(cat){await click(`[data-a="actCat"][data-k="${cat}"]`);M.taps++;wk.taps++;M.actionTaps++;await p.waitForTimeout(100);
       const opt=await p.evaluate(()=>{const e=document.querySelector('[data-a="actOpt"]:not(.locked):not([disabled])');return e?e.dataset.id:null;});
       if(opt){await p.evaluate(()=>{window.__r=null;});await click(`[data-a="actOpt"][data-id="${opt}"]`);M.taps++;wk.taps++;M.actionTaps++;await p.waitForTimeout(150);
@@ -47,6 +50,7 @@ for(const [name,cfg] of [['kid',{role:'heir',age:20}],['coach',{role:'headCoach'
      const needle=msg.slice(0,30);const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n,found=false;while((n=w.nextNode())){if(n.parentElement.closest('#toast'))continue;if(n.nodeValue.includes(needle)){const r=n.parentElement.getBoundingClientRect();if(r.bottom>0&&r.top<window.innerHeight-100&&r.width>0){found=true;break;}}}
      return {msg,seen:found};});
   if(vis.msg){M.resultsChecked++;if(!vis.seen)M.vanished++;}
+  if(did)await dismissCards(wk);
   // leaks / confusing labels
   const leak=await p.evaluate(()=>{const t=document.body.innerText;const m=t.match(/\b(dot|circle|check|undefined|NaN|\[object)\b[^\n]{0,30}/g);return m?m.slice(0,3):[];});
   if(leak.length)M.leaks.push(...leak);

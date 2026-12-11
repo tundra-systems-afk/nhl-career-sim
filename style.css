@@ -305,3 +305,40 @@ nav button.ctr{position:relative;color:var(--g,#f3c53d);font-weight:700}nav butt
 .advbar2{position:fixed;left:max(.6rem,env(safe-area-inset-left));right:max(.6rem,env(safe-area-inset-right));bottom:calc(4.75rem + env(safe-area-inset-bottom));max-width:880px;margin:0 auto;z-index:5}
 .story{padding-bottom:5.2rem}
 #toast.show{width:min(92vw,560px);box-sizing:border-box}
+
+/* v2.4.3 layout rules from docs/bitlife-teardown.md section 8 (our own colors and art) */
+body.v243 #app{padding-bottom:calc(11.2rem + env(safe-area-inset-bottom))}
+#sbar{position:fixed;left:0;right:0;bottom:0;z-index:7;background:#070b1a;border-top:1px solid #222d55;padding:.3rem max(.9rem,env(safe-area-inset-left)) calc(.3rem + env(safe-area-inset-bottom));display:none}
+body.v243 #sbar{display:block}
+#sbar .statbars{display:grid;grid-template-columns:1fr;gap:.12rem;margin:0;max-width:600px;margin:0 auto}
+#sbar .sb{grid-template-columns:7.2rem 1fr 3.6rem;grid-template-areas:"l b v";align-items:center;font-size:.76rem;gap:.4rem;height:1.05rem}
+#sbar .sb b{text-align:right}#sbar .sb i{height:.5rem}
+body.v243 nav{bottom:calc(4.6rem + env(safe-area-inset-bottom));padding-bottom:0}
+body.v243 nav button{padding:.35rem 0 .3rem}
+nav button.glow{color:#ffb454}nav button.glow .ico{color:#ffb454;animation:glw 1.6s infinite}@keyframes glw{50%{filter:drop-shadow(0 0 6px #ffb454)}}
+.advbar2{bottom:calc(9.6rem + env(safe-area-inset-bottom))}
+.advbar2 .big{font-size:1.35rem;padding:1.1rem;border:3px solid #fff;box-shadow:0 0 0 2px #1f8f5f,0 6px 18px #000a;background:linear-gradient(#4be39a,#1fae6c);color:#04210f;font-weight:900}
+.story{padding-bottom:7rem}
+#toast.show{bottom:calc(14.5rem + env(safe-area-inset-bottom))}
+#hd{position:sticky;top:0;z-index:25;background:#0b1020}
+.nameb{text-decoration:underline}.hl{cursor:pointer;min-height:44px}
+/* popups: 3 frame types */
+.frame-choice{position:relative;border-color:#f3c53d}.frame-result{border-color:#6aa0ff;background:linear-gradient(160deg,#16306a,#0e1d44)}
+.ribbon{position:absolute;top:.7rem;right:-.5rem;transform:rotate(4deg);background:#f3c53d;color:#1a1400;font-weight:800;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;padding:.2rem .7rem;border-radius:.3rem;box-shadow:0 2px 6px #0008}
+.frame-result .ribbon{background:#6aa0ff;color:#04122e}
+.tapany{margin-top:.6rem;text-align:center;color:#9fb6f0;font-size:.8rem}
+.frame-info{position:relative;border:2px solid #ff7a7a;padding-top:2.6rem}.frame-info>.xb{position:absolute;top:.4rem;left:.5rem}
+.xb{width:2.4rem;height:2.4rem;border-radius:50%;border:1px solid #3a4780;background:#0b1020;color:#fff;font-size:1.4rem;line-height:1}
+/* menus: full-screen takeovers under the identity strip */
+#ov.menuov{top:var(--hdh,4.6rem);padding:0;background:#0b1020;z-index:20}
+.menu{max-width:620px;margin:0 auto;min-height:100%}
+.mtitle{display:flex;align-items:center;gap:.7rem;padding:.6rem .8rem;background:#2b4a7a;position:sticky;top:0}.mtitle h3{margin:0;flex:1}.mtitle .xb{background:#1d2f52}
+.mnote{padding:.5rem .9rem}
+.mrow{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;min-height:63px;text-align:left;padding:.5rem .9rem;background:#101733;border:0;border-bottom:1px solid #222d55;color:#fff}.mrow b{font-size:1.05rem}.mrow small{display:block;color:var(--m,#9aa6d6)}.mrow .car{font-size:1.6rem;color:#7f93d8}.mrow.locked{opacity:.45}
+.menu .catb{padding:.5rem .6rem 1rem}.menu .aopt{min-height:63px}
+body.v243 nav{bottom:calc(5.5rem + env(safe-area-inset-bottom))}
+.advbar2{bottom:calc(10.5rem + env(safe-area-inset-bottom))}
+#toast.show{bottom:calc(15.5rem + env(safe-area-inset-bottom))}
+body.v243 #app{padding-bottom:calc(12.2rem + env(safe-area-inset-bottom))}
+#ov.show~#toast{display:none!important}
+.qh{padding:.6rem .9rem .1rem;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--g,#f3c53d)}

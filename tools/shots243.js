@@ -9,7 +9,7 @@ await start('headCoach',40);
 for(let i=0;i<4;i++){await tap('[data-a="advance"]');await p.evaluate(()=>{let g=0;while(g++<6){const o=document.querySelector('.card .opt[data-a="opt"]')||document.querySelector('.card .opt[data-a="cont"]');if(!o)break;o.click();}});await p.waitForTimeout(150);}
 await p.evaluate(()=>{G.uiH.closeOv();G.uiH.render();window.scrollTo(0,0)});await p.screenshot({path:out+'/hub-feed.png'});
 await tap('[data-a="actMenu"]');await tap('[data-a="actCat"][data-k="Team"]');await p.screenshot({path:out+'/activities-dropdown.png'});
-await tap('[data-a="actCat"][data-k="Life"]');await p.screenshot({path:out+'/activities-life-locked.png'});
+await tap('[data-a="actBack"]');await p.screenshot({path:out+'/activities-categories.png'});await tap('[data-a="actCat"][data-k="Life"]');await p.screenshot({path:out+'/activities-life-locked.png'});
 await p.evaluate(()=>{G.uiH.closeOv()});await p.evaluate(()=>{G.S.energy=12;G.uiH.render();});await tap('[data-a="actMenu"]');await tap('[data-a="actCat"][data-k="Career"]');
 const id=await p.evaluate(()=>document.querySelector('[data-a="actOpt"]:not([disabled])').dataset.id);await tap(`[data-a="actOpt"][data-id="${id}"]`);await p.waitForTimeout(300);await p.screenshot({path:out+'/tired-result.png'});
 await p.evaluate(()=>{G.uiH.closeOv();G.S.queue.length=0;G.queueDyn({ti:'A CALL FROM THE GM',ic:'📞',tx:'The GM wants your read on a trade rumor before the deadline.',o:[['Back the deal',{pf:2},'You back it.'],['Ask for a week',{rp:1},'You ask for time.'],['Stay out of it',{},'You stay out.']]},null,false);G.uiH.pump();});await p.waitForTimeout(300);await p.screenshot({path:out+'/event-popup.png'});

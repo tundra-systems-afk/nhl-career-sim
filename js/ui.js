@@ -17,12 +17,12 @@ const S=()=>G.S;
 /* ---------- header / nav ---------- */
 function header(){
   const s=S();if(!s){$('#hd').innerHTML='';return;}const t=G.my();
-  $('#hd').innerHTML=`<div class="hl">${G.crest?G.crest(t,36):''}<div><b>${esc(s.name)}</b> <span class="mut nw">· ${R[s.role].t}</span><span class="mut role2">${s.flags.interim?' (interim)':''}</span><br><span class="mut sm"><span class="nw">${t.nick}</span> · <span class="nw">Age ${s.age}</span> · <span class="nw">S${s.season}</span>${s.ss&&s.ss.godUsed?' <span class="god">God Mode</span>':''}</span></div></div>
+  $('#hd').innerHTML=`<div class="hl" data-a="tab" data-k="me">${G.crest?G.crest(t,36):''}<div><b class="nameb">${esc(s.name)}</b> <span class="mut nw">· ${R[s.role].t}</span><span class="mut role2">${s.flags.interim?' (interim)':''}</span><br><span class="mut sm"><span class="nw">${t.nick}</span> · <span class="nw">Age ${s.age}</span> · <span class="nw">S${s.season}</span>${s.ss&&s.ss.godUsed?' <span class="god">God Mode</span>':''}</span></div></div>
    <div class="hr"><b class="gold">${G.$(s.cash)}</b><br><span class="mut sm">${s.phase==='po'?'Playoffs':s.phase==='review'?'Review':'Wk '+s.week+'/'+G.REG}</span></div>`;
 }
 const TABS=[['hub','🏠','Hub'],['trade','🏒','Team'],['life','❤️','Life'],['chirp','🐦','Chirp'],['league','🏆','League'],['me','👤','Me']];
-function nav(){if(G.navBar&&S()){$('#nav').innerHTML=G.navBar(tab);return;}$('#nav').innerHTML=S()?TABS.map(([k,i,l])=>`<button data-a="tab" data-k="${k}" class="${tab===k?'on':''}"><span>${G.ico?G.ico(i,"nv"):i}</span>${l}</button>`).join(''):'';}
-function render(){const s=S();header();nav();if(!s){startScreen();return;}$('#main').innerHTML=({hub:G.v2hub||hub,trade,life,chirp,league,me})[tab]();G.save();}
+function nav(){if(G.navBar&&S()){$('#nav').innerHTML=G.navBar(tab);const sb=$('#sbar');if(sb)sb.innerHTML=G.statBars();document.body.classList.add('v243');return;}$('#nav').innerHTML=S()?TABS.map(([k,i,l])=>`<button data-a="tab" data-k="${k}" class="${tab===k?'on':''}"><span>${G.ico?G.ico(i,"nv"):i}</span>${l}</button>`).join(''):'';}
+function render(){const s=S();header();nav();if(!s){startScreen();return;}$('#main').innerHTML=({hub:G.v2hub||hub,trade,life,chirp,league,me})[tab]();G.save();if(G.afterRender)G.afterRender(tab);}
 G.render=render;
 
 /* ---------- hub ---------- */
@@ -169,11 +169,11 @@ function pump(){
 }
 function cardScreen(q){
   const c=G.getCard(q),x=q.ctx;
-  ov(`<div class="card"><div class="cic">${c.ic||'🃏'}</div><div class="ct">${esc(G.fill(c.ti,x))}</div><p>${esc(G.fill(c.tx,x))}</p>${c.o.map((o,i)=>`<button class="opt" data-a="opt" data-i="${i}"><span class="ol">${'ABCD'[i]||i+1}</span><span class="ot">${esc(G.fill(o[0],x))}</span></button>`).join('')}</div>`,'cardov');}
+  ov(`<div class="card frame-choice"><span class="ribbon">${esc(c.cat||'Decision')}</span><div class="cic">${c.ic||'🃏'}</div><div class="ct">${esc(G.fill(c.ti,x))}</div><p>${esc(G.fill(c.tx,x))}</p>${c.o.map((o,i)=>`<button class="opt" data-a="opt" data-i="${i}"><span class="ol">${'ABCD'[i]||i+1}</span><span class="ot">${esc(G.fill(o[0],x))}</span></button>`).join('')}</div>`,'cardov');}
 function chipsFromD(){const d=G.D,out=[];G.KEYS.forEach(k=>{if(d[k])out.push(`<span class="chip ${d[k]>0?'g':'r'}">${MI[k]} ${G.KN[k]} ${sgn(d[k])}</span>`);});
   if(d.cash)out.push(`<span class="chip ${d.cash>0?'g':'r'}">💵 ${d.cash>0?'+':'-'}${G.$(Math.abs(d.cash))}</span>`);if(d.tcash)out.push(`<span class="chip ${d.tcash>0?'g':'r'}">🏦 team ${d.tcash>0?'+':'-'}${G.$(Math.abs(d.tcash))}</span>`);if(d.stress)out.push(`<span class="chip ${d.stress<0?'g':'r'}">🔥 Stress ${sgn(d.stress)}</span>`);
   if(S().god){['perf','rep','conn'].forEach(k=>{if(d[k])out.push(`<span class="chip">${k} ${sgn(d[k])}</span>`);});}return out.join('');}
-function resultScreen(res){ov(`<div class="card res"><div class="cic">✅</div><p>${esc(res)}</p><div class="chips">${chipsFromD()}</div><button class="opt" data-a="cont">Continue</button></div>`,'cardov');}
+function resultScreen(res){ov(`<div class="card res frame-result"><span class="ribbon">Result</span><div class="cic">✅</div><p>${esc(res)}</p><div class="chips">${chipsFromD()}</div><button class="opt" data-a="cont">Continue</button><div class="tapany">Tap anywhere to continue</div></div>`,'cardov');}
 function reviewScreen(){
   const s=S(),rv=G.review(),t=G.my();
   if(s.fired)return firedScreen();

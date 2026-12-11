@@ -1,0 +1,51 @@
+{
+ "label": "before",
+ "runs": {
+  "kid": {
+   "weeks": 30,
+   "taps": 125,
+   "scrolls": 210,
+   "hunts": 30,
+   "cards": 24,
+   "cardTaps": 48,
+   "advTaps": 30,
+   "actionTaps": 46,
+   "actionsDone": 30,
+   "actionScrolls": 0,
+   "advScrolls": 210,
+   "vanished": 30,
+   "resultsChecked": 30,
+   "leaks": [
+    "dot Finish business school (3 ter",
+    "dot Front-office assistant projec",
+    "dot Staff influence 20+ (Assistan"
+   ],
+   "emptyWeeks": 0,
+   "confusing": [],
+   "avgTaps": 4.17,
+   "scrollsPerWeek": 7,
+   "errs": []
+  },
+  "coach": {
+   "weeks": 30,
+   "taps": 145,
+   "scrolls": 126,
+   "hunts": 39,
+   "cards": 27,
+   "cardTaps": 54,
+   "advTaps": 30,
+   "actionTaps": 60,
+   "actionsDone": 30,
+   "actionScrolls": 9,
+   "advScrolls": 117,
+   "vanished": 30,
+   "resultsChecked": 30,
+   "leaks": [],
+   "emptyWeeks": 0,
+   "confusing": [],
+   "avgTaps": 4.83,
+   "scrollsPerWeek": 4.2,
+   "errs": []
+  }
+ }
+}

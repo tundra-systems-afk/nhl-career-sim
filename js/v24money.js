@@ -148,7 +148,7 @@ G.bizSell=i=>{const S=G.S,f=F(),b=f.biz[i];if(!b)return {ok:0,m:'?'};const d=G.B
 /* giving, trips, gifts */
 const wkey=()=>G.S.season*40+G.S.week;
 G.give=k=>{const S=G.S,f=F();const n=S.wa['fin:give']||0,dm=1/Math.pow(1+n,0.8);
-  if(k==='vol'){if(S.energy<10)return {ok:0,m:'Too tired to volunteer.'};S.energy-=10;S.wa['fin:give']=n+1;G.fx({rp:1*dm,fn:1*dm,st:-4});return {ok:1,m:'You ran a free clinic at the community rink. Kids, parents, cocoa.'};}
+  if(k==='vol'){if(S.energy<10)return {ok:0,m:G.tiredMsg('volunteer',10)};S.energy-=10;S.wa['fin:give']=n+1;G.fx({rp:1*dm,fn:1*dm,st:-4});return {ok:1,m:'You ran a free clinic at the community rink. Kids, parents, cocoa.'};}
   const amt=Math.max(k==='big'?0.01:0.0005,G.netWorth()*(k==='big'?0.05:0.01));if(k==='big'&&wkey()-f.giveWk<4)return {ok:0,m:'Your foundation needs a month between big gifts.'};const e=pay(amt);if(e)return {ok:0,m:e};
   S.wa['fin:give']=n+1;if(k==='big'){f.giveWk=wkey();G.fx({rp:3*dm,fn:3*dm,md:2*dm,leg:2,st:-3});}else G.fx({rp:1.2*dm,fn:1*dm,leg:dm>0.5?1:0});return {ok:1,m:`Donated ${G.$(amt)} to youth hockey. The city noticed.`};};
 G.TRIPS={wknd:['Weekend getaway',0.002,15,20,0],beach:['Beach week',0.009,30,40,4],lux:['Luxury trip abroad',0.045,45,60,8]};

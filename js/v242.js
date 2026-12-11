@@ -139,7 +139,7 @@ G.balOk=ti=>{const S=G.S;if(ti==='GOOD PRESS')return G.has('press');if(S.role===
 /* ---------- next generation ---------- */
 G.kidEnsure=()=>{const S=G.S,L=S.love;if(!L||!L.kids)return;L.kids.forEach(k=>{if(k.int==null&&k.age>=16){const r=G.rnd();k.int=r<0.35?'team':r<0.60?'neutral':'none';}});};
 const cs=G.continueSeason;G.continueSeason=(...a)=>{const S=G.S;const r=cs(...a);try{if(S.love&&S.love.kids){S.love.kids.forEach(k=>{k.age=(k.age||0)+1;});G.kidEnsure();G.nextGenCheck();}}catch(e){console.error(e);}return r;};
-G.BOYS=['Mason','Liam','Owen','Jack','Finn','Leo','Connor','Luke','Ethan'];G.kidG=k=>k.g||(G.BOYS.includes(k.n)?'m':'f');
+G.BOYS=['Sam','Noah','Max','Ben','Mason','Liam','Owen','Jack','Finn','Leo','Connor','Luke','Ethan'];G.kidG=k=>k.g||(G.BOYS.includes(k.n)?'m':'f');
 G.PR={m:{s:'he',o:'him',p:'his',S:'He',P:'His'},f:{s:'she',o:'her',p:'her',S:'She',P:'Her'}};
 G.nextGenCheck=()=>{const S=G.S;if(!['owner','president'].includes(S.role)||S.age<58||S.ngDone&&S.ngDone>=S.season-1)return;
   const kid=(S.love.kids||[]).filter(k=>k.age>=22&&!k.ngSeen).sort((a,b)=>b.age-a.age)[0];if(!kid)return;kid.ngSeen=true;S.ngDone=S.season;

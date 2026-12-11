@@ -139,7 +139,7 @@ G.v2love=()=>{const s=S(),L=s.love,p=G.partner();const st={single:'Single',datin
   if(ui2.loveMsg)h+=`<div class="msg">${esc(ui2.loveMsg)}</div>`;return h+`<div class="mut sm">Your partner notices road trips, deadline week, promotions, firings and scandals.</div></section>`;};
 const ui2={loveMsg:''};
 function appModal(m){const s=S(),L=s.love,c=L.deck&&L.deck[0];if(!c){closeOv();ui2.loveMsg=m||'That\'s everyone for this week.';render();return;}
-  ov(`<div class="modal app"><h3>📱 Puckr <span class="mut sm">${L.deck.length} left</span></h3><div class="dcard" id="dcard"><div class="dav">${['🧑','👩','👨','🧑‍🦱','👩‍🦰','🧔','👱'][c.n.length%7]}</div><b>${esc(c.n.split(' ')[0])}, ${c.age}</b><div>${esc(c.job)}</div><div class="mut sm">${esc(c.trait)}</div><div class="hint"><span>✖ swipe left</span><span>swipe right ❤️</span></div></div>
+  ov(`<div class="modal app"><h3>📱 Puckr <span class="mut sm">${L.deck.length} left</span></h3><div class="dcard" id="dcard"><div class="dav">${['👩','👩‍🦰','👱‍♀️','👩‍🦱','👩‍🦳','👩🏽','👩🏻'][c.n.length%7]}</div><b>${esc(c.n.split(' ')[0])}, ${c.age}</b><div class="gtag">Woman, ${c.age}</div><div>${esc(c.job)}</div><div class="mut sm">${esc(c.trait)}</div>${c.bio?`<div class="bio">“${esc(c.bio)}”</div>`:''}<div class="hint"><span>✖ swipe left</span><span>swipe right ❤️</span></div></div>
    ${m?`<div class="msg">${esc(m)}</div>`:''}<div class="row"><button class="big2 ghost2" data-a="swipe" data-k="pass">✖ Pass</button><button class="big2" data-a="swipe" data-k="like">❤️ Like</button></div><button class="ghost" data-a="close2">Done swiping</button></div>`);}
 
 /* ---------- me: objectives, cap table, business ---------- */

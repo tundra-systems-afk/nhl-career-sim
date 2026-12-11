@@ -72,7 +72,7 @@ const byName=(n,cls)=>X[n]?svg(n,cls):(REP[n]&&old?old(REP[n],cls):'');
 G.ico=(e,cls)=>{if(X[e]||REP[e]&&!En[norm(e)]&&e.length>1&&/^[a-z0-9]+$/.test(e))return byName(e,cls)||e;const n=En[norm(e)];if(n){const r=byName(n,cls);if(r)return r;}return old?old(e,cls):e;};
 /* name-based lookup: G.ico('check') etc. works because the key is the icon name */
 const EMO=/(?:\p{Extended_Pictographic}(?:\ufe0f|\u200d\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*)/gu;const KEEP=new Set(['★','☆','♥','✓','✕','✖','•','·','→','←','↑','↓']);
-const SKIPSEL='.av,.post,.feed,.pbody,.chirp,textarea,input,select,option,script,style,svg';
+const SKIPSEL='.av,.dav,.post,.feed,.pbody,.chirp,textarea,input,select,option,script,style,svg';
 const iconFor=e=>{const n=En[norm(e)];if(n){const r=byName(n,'sm');if(r)return r;}const o=old?old(e,'sm'):e;return o!==e?o:'';};
 function fixNode(t){if(!t||!t.parentNode||t.__ei)return;const v=t.nodeValue;if(!v||v.length>600)return;EMO.lastIndex=0;if(!EMO.test(v))return;const par=t.parentNode;if(par.closest&&par.closest(SKIPSEL))return;
   EMO.lastIndex=0;const parts=[];let last=0,m;const rx=new RegExp(EMO.source,'gu');

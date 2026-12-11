@@ -66,6 +66,6 @@ function step(n){for(let i=0;i<n;i++){if(G.S.phase==='review')break;G.nextWeek()
 // 10) authority text shown
 {ok('everyHeirTitleHasAuthText',G.HEIR_TITLES.every(t=>t.t&&t.auth));ok('requirementsListed',[1,2,3].every(t=>G.heirReq(t).length>=2));}
 // 11) next generation
-{const S=nw('owner',60,false);S.love.kids=[{n:'Sam',age:23,int:'none'}];S.ngDone=0;G.nextGenCheck();const q=S.queue.find(x=>x.dyn&&x.dyn.ti==='NEXT GENERATION');ok('heirWalksAway',!!q&&/don't want to run/.test(q.dyn.tx)&&q.dyn.o.length===3);
+{const S=nw('owner',60,false);S.love.kids=[{n:'Sam',age:23,int:'none'}];S.ngDone=0;G.nextGenCheck();const q=S.queue.find(x=>x.dyn&&x.dyn.ti==='NEXT GENERATION');ok('heirWalksAway',!!q&&/(don't|doesn't) want to run/.test(q.dyn.tx)&&q.dyn.o.length===3);
  const S2=nw('owner',60,false);S2.love.kids=[{n:'Alex',age:24,int:'team'}];const msg=G.playAsNext('Alex');ok('nextGenPlaysAsHeir',G.S.role==='heir'&&G.S.name==='Alex'&&G.S.gen===2&&G.heirTL()===1&&!G.has('trade')&&/Alex/.test(msg),{role:G.S.role});}
 console.log(JSON.stringify(R,null,1));process.exit(Object.values(R).some(v=>v!=='PASS')?1:0);

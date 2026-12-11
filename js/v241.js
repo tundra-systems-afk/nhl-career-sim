@@ -452,7 +452,8 @@ G.driftMix=()=>{const S=G.S;const m=G.mixEnsure(S);const rec=G.record?G.record()
   let set=(m.setback+(G.BASE_MIX.setback-m.setback)*0.45+noise()-ctx*0.6);
   good=cl(good,...G.MIX_CLAMP.good);set=cl(set,...G.MIX_CLAMP.setback);
   let small=100-good-set;small=cl(small,...G.MIX_CLAMP.small);
-  const tot=good+small+set;S.mix={good:+(good/tot*100).toFixed(1),small:+(small/tot*100).toFixed(1),setback:+(set/tot*100).toFixed(1)};
+  {const rest=100-small,gs=good+set||1;good=cl(good/gs*rest,...G.MIX_CLAMP.good);set=cl(rest-good,...G.MIX_CLAMP.setback);small=100-good-set;}
+  S.mix={good:+good.toFixed(1),small:+small.toFixed(1),setback:+set.toFixed(1)};
   S.mix.lucky=S.mix.good>=58?'lucky':S.mix.setback>=16?'rough':'steady';return S.mix;};
 const cs2=G.continueSeason;G.continueSeason=(...a)=>{const r=cs2(...a);try{const S=G.S;G.driftMix();S.mixHist=(S.mixHist||[]).concat([Object.assign({s:S.season},S.mix)]).slice(-30);}catch(e){console.error(e);}return r;};
 /* weighted sampling by tone: scale candidate weights so expected tone shares ≈ season mix */

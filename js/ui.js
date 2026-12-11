@@ -9,7 +9,7 @@ G.ui=ui;
 const bar=(v,cls)=>`<div class="bar ${cls||''}${v<25?' low':''}"><i style="width:${Math.max(0,Math.min(100,v))}%"></i></div>`;
 const MI={owner:'👔',locker:'🏒',fans:'📣',media:'📰',family:'🏠'};
 const sgn=n=>{let r=Math.abs(n)<1?Math.round(n*10)/10:Math.round(n);if(r===0)r=n>0?0.1:-0.1;return (r>0?'+':'')+r;};
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),3200);}
+function toast(m){const t=$('#toast');t.innerHTML=`<span class="tm">${esc(m)}</span><button class="tl" data-a="logOpen">Log</button><button class="tx" data-a="toastX" aria-label="Dismiss">×</button>`;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),Math.min(20000,Math.max(9000,String(m).length*110)));}
 function ov(html,cls){const o=$('#ov');o.className='show '+(cls||'');o.innerHTML=html;o.scrollTop=0;}
 function closeOv(){const o=$('#ov');o.className='';o.innerHTML='';}
 const S=()=>G.S;
@@ -21,7 +21,7 @@ function header(){
    <div class="hr"><b class="gold">${G.$(s.cash)}</b><br><span class="mut sm">${s.phase==='po'?'Playoffs':s.phase==='review'?'Review':'Wk '+s.week+'/'+G.REG}</span></div>`;
 }
 const TABS=[['hub','🏠','Hub'],['trade','🏒','Team'],['life','❤️','Life'],['chirp','🐦','Chirp'],['league','🏆','League'],['me','👤','Me']];
-function nav(){$('#nav').innerHTML=S()?TABS.map(([k,i,l])=>`<button data-a="tab" data-k="${k}" class="${tab===k?'on':''}"><span>${G.ico?G.ico(i,"nv"):i}</span>${l}</button>`).join(''):'';}
+function nav(){if(G.navBar&&S()){$('#nav').innerHTML=G.navBar(tab);return;}$('#nav').innerHTML=S()?TABS.map(([k,i,l])=>`<button data-a="tab" data-k="${k}" class="${tab===k?'on':''}"><span>${G.ico?G.ico(i,"nv"):i}</span>${l}</button>`).join(''):'';}
 function render(){const s=S();header();nav();if(!s){startScreen();return;}$('#main').innerHTML=({hub:G.v2hub||hub,trade,life,chirp,league,me})[tab]();G.save();}
 G.render=render;
 

@@ -18,7 +18,7 @@ for(const [name,cfg] of paths){let acc={dead:0,rep:0,thin:0,drought:0};for(let r
    G.nextWeek();let q=0,had=0;while(G.S.queue.length&&q++<10){const it=G.S.queue.shift();const c=G.getCard(it);if(!c)continue;had++;const t=c.ti||c.id;if(recent.slice(-8).includes(t))rep++;recent.push(t);evs++;G.choose(it,Math.floor(G.rnd()*(c.o||[1]).length));}
    weeks++;acts+=meaningful;if(had)evW++;if(!had&&meaningful===0)dead++;
    // the bot does one meaningful thing a week
-   const a=G.axFor(G.S).filter(a=>!FILL.has(a.id)&&!(G.coolLeft&&G.coolLeft(a.id)))[0];try{if(a&&a.pick==null&&G.doAx)G.doAx(a.id);}catch(e){}}
+   const a=G.axFor(G.S).filter(a=>!FILL.has(a.id)&&!(G.coolLeft&&G.coolLeft(a.id)))[0];try{if(a&&G.doAX){let k;if(a.pick){const o=a.pick();if(Array.isArray(o)&&o.length){const x=o[Math.floor(G.rnd()*o.length)];k=x&&(x.k!=null?x.k:x.id);}else k='x';}if(!a.ui||k!=null)G.doAX(a.id,k);}}catch(e){}}
   G.review();G.continueSeason();let q=0;while(G.S.queue.length&&q++<20){const it=G.S.queue.shift();const c=G.getCard(it);if(c)G.choose(it,0);}}
  acc.dead+=dead/weeks;acc.rep+=evs?rep/evs:0;acc.thin+=1-Math.min(1,acts/weeks/5);acc.drought+=1-evW/weeks;}
  for(const k in acc)acc[k]/=RUNS;const score=100*(0.35*acc.dead+0.25*acc.rep+0.20*acc.thin+0.20*acc.drought);

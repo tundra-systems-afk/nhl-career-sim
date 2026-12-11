@@ -8,6 +8,14 @@ Play: https://tundra-systems-afk.github.io/nhl-career-sim/
 
 No build step: open `index.html` or serve the folder statically. See `DESIGN.md` for extension points. Tests: `npm i && python3 -m http.server 8765 & node test.js gm 35 412 915 1 && node test-flows.js && node tools/sim.js gm 40 3` (needs Chrome).
 
+## v2.4.2
+- **Authority gating:** every role has a real set of powers. Actions, staff suggestions and event options only appear when the role has the power. God Mode changes numbers only and no longer grants role powers (an opt-in "Sandbox: grant every role's powers" switch exists in the God Mode editor).
+- **Owner's Kid:** starts as Intern (observe, learn, give your read, build trust). Titles are earned: Assistant to the GM (recommend moves to the GM, who decides), Director of Player Development (runs a department), board seat. Signing, trading and lineup calls need a real job. The Staff room is a learning room (Shadow and ask why, Give your read, Recommend it to the GM, Not now) with influence and staff trust. The path timeline shows what each title unlocks.
+- **Money:** compact formatting everywhere ($1.2K, $3.4M, $61.5B, $1.2T). Typed amounts accept 65000000000, 65,000,000,000, 65B, 65 billion, 65bn, 1.5T, 500M, 250k, with a live preview. Applies to the God Mode starting cash and the editor's Set cash.
+- **Next generation:** an owner's or president's adult child who is not interested can walk away; you can also continue as a kid who wants the team.
+- **Icons:** remaining emoji in meters, tabs, Staff room cards and the Skip button are now thin-line SVG icons.
+- **Tests:** `node test-v242.js`, `node test-v242-money.js`, `node test-layout.js` (412px overflow and tap targets), `node tools/bored.js [dir]` (boredom score per path). Design notes: `docs/design-study.md`.
+
 ## v2.4.1
 - **Owner's Kid goal path:** school and junior ops intern (14-17), college and front-office assistant (18-21), team VP/board seat, then president or owner. Actions and events fit age and stage. Allowance, then stipend, then salary.
 - **Hard age gates:** no bars, nightlife, alcohol or dating under 21; no romance under 18. Tested for ages 14-17 (`node test-v241.js`).

@@ -13,6 +13,7 @@ No build step: open `index.html` or serve the folder statically. See `DESIGN.md`
 - **Owner's Kid:** starts as Intern (observe, learn, give your read, build trust). Titles are earned: Assistant to the GM (recommend moves to the GM, who decides), Director of Player Development (runs a department), board seat. Signing, trading and lineup calls need a real job. The Staff room is a learning room (Shadow and ask why, Give your read, Recommend it to the GM, Not now) with influence and staff trust. The path timeline shows what each title unlocks.
 - **Money:** compact formatting everywhere ($1.2K, $3.4M, $61.5B, $1.2T). Typed amounts accept 65000000000, 65,000,000,000, 65B, 65 billion, 65bn, 1.5T, 500M, 250k, with a live preview. Applies to the God Mode starting cash and the editor's Set cash.
 - **Next generation:** an owner's or president's adult child who is not interested can walk away; you can also continue as a kid who wants the team.
+- **Money display:** the header shows 2 decimals at B and above ($65.12B) and the change since last week; tapping the cash amount opens a popover with the exact figure. The Me and Life finances show cash and net worth with full digits and commas, plus the exact weekly change in cash and net worth.
 - **Icons:** remaining emoji in meters, tabs, Staff room cards and the Skip button are now thin-line SVG icons.
 - **Tests:** `node test-v242.js`, `node test-v242-money.js`, `node test-layout.js` (412px overflow and tap targets), `node tools/bored.js [dir]` (boredom score per path). Design notes: `docs/design-study.md`.
 

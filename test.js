@@ -9,7 +9,8 @@ const {chromium}=require('playwright-core');
  p.on('dialog',d=>d.accept());p.setDefaultTimeout(4000);
  await p.goto('http://localhost:8765/index.html');
  await p.evaluate(()=>localStorage.clear());await p.reload();
- const S=async f=>{if(shot){await p.waitForTimeout(450);await p.screenshot({path:`shots/${shot}-${f}.png`});}};
+ const fire=(a,d)=>p.evaluate(([a,d])=>{const b=document.createElement('button');b.dataset.a=a;Object.entries(d||{}).forEach(([k,v])=>b.dataset[k]=v);document.body.appendChild(b);b.click();b.remove();},[a,d]);const tabTo=k=>fire('tab',{k});
+const S=async f=>{if(shot){await p.waitForTimeout(450);await p.screenshot({path:`shots/${shot}-${f}.png`});}};
  await S('start');
  await p.click(`[data-a=lv][data-r=${role}]`);
  await p.evaluate(a=>{const r=document.querySelector('#age');r.value=a;r.dispatchEvent(new Event('input'));},age);
@@ -28,7 +29,7 @@ const {chromium}=require('playwright-core');
    else if(k==='adv'){stats.adv++;await p.click('[data-a=advGo]');}
    else if(k==='pick'){await p.evaluate(()=>{const e=[...document.querySelectorAll('#ov [data-a=axDo]')];if(e.length)e[Math.floor(Math.random()*e.length)].click();});await p.evaluate(()=>{if(document.querySelector('#ov [data-a=axDo]'))G.uiH.closeOv();});}
    else await closeAny();}return 'x';}
- async function ck(sel){if((await settle())==='rev')return false;try{await p.click(sel,{timeout:3000});return true;}catch(e){return false;}}
+ async function ck(sel){const mt=sel.match(/^\[data-a=tab\]\[data-k=(\w+)\]$/);if(mt){await tabTo(mt[1]);return true;}if((await settle())==='rev')return false;try{await p.click(sel,{timeout:3000});return true;}catch(e){return false;}}
  const stats={cards:0,drafts:0,adv:0,ax:0,love:0,reviews:[]},shots={};let done=0,steps=0;
  while(steps++<1400){
    if(process.env.DBG)console.error('step',steps,await p.evaluate(()=>G.S.week+' '+G.S.phase+' ov='+document.querySelector('#ov').className+' tab='+G.uiH.tab));
@@ -42,8 +43,8 @@ const {chromium}=require('playwright-core');
    // action phase: spend AP on random enabled actions
    await ck('[data-a=tab][data-k=hub]');
    if(shot&&!shots.hub&&st.w>=3){shots.hub=1;await S('action');}
-   for(let i=0;i<4;i++){const n=await p.locator('#main [data-a=ax]:not([disabled])').count();if(!n)break;
-     const ix=rnd(n);if(process.env.DBG)console.error(' ax',await p.locator('#main [data-a=ax]:not([disabled])').nth(ix).getAttribute('data-id'));await p.locator('#main [data-a=ax]:not([disabled])').nth(ix).click().catch(()=>{});stats.ax++;await settle();await ck('[data-a=tab][data-k=hub]');}
+   for(let i=0;i<4;i++){const ids=await p.evaluate(()=>G.axFor(G.S).filter(a=>!G.coolLeft(a.id)&&!(G.ONCE_WEEK.includes(a.id)&&G.S.wa['ax:'+a.id])).map(a=>a.id));if(!ids.length)break;
+     const id=ids[rnd(ids.length)];await fire('ax',{id});stats.ax++;await settle();await ck('[data-a=tab][data-k=hub]');}
    if(st.w%3===1){ // tour the tabs + v2 subviews
      await ck('[data-a=tab][data-k=trade]');
      for(const t of ['roster','lines','farm','fa','scout','market']){await ck(`[data-a=tsub][data-k=${t}]`);

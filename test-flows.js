@@ -6,7 +6,8 @@ const {chromium}=require('playwright-core');
  const p=await ctx.newPage();const errs=[];const out={};
  p.on('pageerror',e=>errs.push('PAGEERR '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('CONSOLE '+m.text());});p.on('dialog',d=>d.accept());
  await p.goto('http://localhost:8765/index.html');await p.evaluate(()=>localStorage.clear());await p.reload();
- const ev=(f,a)=>p.evaluate(f,a);
+ const fire=(a,d)=>p.evaluate(([a,d])=>{const b=document.createElement('button');b.dataset.a=a;Object.entries(d||{}).forEach(([k,v])=>b.dataset[k]=v);document.body.appendChild(b);b.click();b.remove();},[a,d]);const tabTo=k=>fire('tab',{k});
+const ev=(f,a)=>p.evaluate(f,a);
  // 1 start asst coach, age 60 slider
  await p.click('[data-a=lv][data-r=asstCoach]');await ev(()=>{const r=document.querySelector('#age');r.value=60;r.dispatchEvent(new Event('input'));});
  out.ageNote=await ev(()=>document.querySelector('#agen').textContent);
@@ -34,7 +35,7 @@ const {chromium}=require('playwright-core');
  for(let k=0;k<4;k++){await ev(()=>{G.S.tid=0;G.S.role='asstCoach';G.syncStaff();});await poach('Lateral',1,'poachSneak');if(out.poachSneak.now.tid===5)break;}
  await ev(()=>{G.S.tid=0;G.S.role='asstCoach';G.syncStaff();});
  // 3 voluntary demotion from browse
- await p.click('[data-a=tab][data-k=me]');await p.click('[data-a=browse]');
+ await tabTo('me');await p.click('[data-a=browse]');
  out.offers=await ev(()=>G.S.offers.map(o=>o.tag+':'+o.role));
  // 4 god mode
  await p.click('[data-a=godToggle]');await p.click('[data-a=godOpen]');

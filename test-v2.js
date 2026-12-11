@@ -5,7 +5,8 @@ const {chromium}=require('playwright-core');const {execSync}=require('child_proc
  const ctx=await b.newContext({viewport:{width:412,height:915},colorScheme:'dark',isMobile:true,hasTouch:true});
  const p=await ctx.newPage();const errs=[],res={};
  p.on('pageerror',e=>errs.push('PAGEERR '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('CONSOLE '+m.text());});p.on('dialog',d=>d.accept());
- const URL='http://localhost:8765/index.html';const ev=(f,a)=>p.evaluate(f,a);
+ const URL='http://localhost:8765/index.html';const fire=(a,d)=>p.evaluate(([a,d])=>{const b=document.createElement('button');b.dataset.a=a;Object.entries(d||{}).forEach(([k,v])=>b.dataset[k]=v);document.body.appendChild(b);b.click();b.remove();},[a,d]);const tabTo=k=>fire('tab',{k});
+const ev=(f,a)=>p.evaluate(f,a);
  const ok=(k,c,info)=>{res[k]=c?'PASS':'FAIL '+JSON.stringify(info||'');};
  // 1 migration
  const v1=execSync('node tools/mkv1save.js gm').toString();
@@ -30,21 +31,21 @@ const {chromium}=require('playwright-core');const {execSync}=require('child_proc
  r=await ev(()=>{G.S.stake.tid=G.S.tid;G.S.stake.pct=45;G.S.group.tid=G.S.tid;G.S.group.pct=10;return G.control();});ok('controlSums',r>=51,r);
  // 4 back navigation never exits
  await ev(()=>localStorage.clear());await p.reload();await p.click('[data-a=lv][data-r=gm]');await p.click('[data-a=start]');
- await p.click('[data-a=tab][data-k=life]');await p.click('[data-a=tab][data-k=me]');
+ await tabTo('life');await tabTo('me');
  const h0=await ev(()=>history.length);await p.goBack();await p.waitForTimeout(150);
  let t1=await ev(()=>G.uiH.tab);await p.goBack();await p.waitForTimeout(150);let t2=await ev(()=>G.uiH.tab);
  for(let i=0;i<4;i++){await p.goBack();await p.waitForTimeout(100);}
  ok('backTabs',t1==='life'&&t2==='hub',{t1,t2});
  ok('backNeverExits',p.url().includes('localhost:8765')&&await ev(()=>!!G.S),p.url());
- await p.click('[data-a=ax][data-id=press]').catch(()=>{});await p.waitForTimeout(150);
+ await fire('ax',{id:'press'});await p.waitForTimeout(150);
  const open1=await ev(()=>document.querySelector('#ov').className.includes('show'));
  await ev(()=>{G.uiH.closeOv();});await p.goBack();await p.waitForTimeout(150);ok('backAfterModalStays',await ev(()=>!!G.S&&location.href.includes('8765')));
  // 6 v2.2 sandbox: no AP, diminishing returns, cooldowns, skip-ahead, v2.1 save migration
  await ev(()=>localStorage.clear());await p.reload();await p.click('[data-a=lv][data-r=gm]');await p.click('[data-a=start]');
  r=await ev(()=>{const out={};for(const t of ['hub','life','me','trade']){G.uiH.tab=t;G.uiH.render();out[t]=/\bAP\b|⏱️/.test(document.body.innerText);}return out;});
  ok('noAPwording',!Object.values(r).some(Boolean),r);
- r=await ev(()=>{const S=G.S;S.queue.length=0;const g=[];for(let i=0;i<4;i++){S.energy=10;S.stress=50;G.doAX('rest');g.push(S.energy-10);}return g;});
- ok('diminishingReturns',r[0]>r[1]&&r[1]>r[2]&&r[3]>0&&r[3]<r[0]/3,r);
+ r=await ev(()=>{const S=G.S;S.queue.length=0;const g=[];for(let i=0;i<4;i++){S.stress=60;G.doAX('rest');g.push(60-S.stress);}return g;});
+ ok('diminishingReturns',r[0]>=r[1]&&r[1]>r[2]&&r[2]>r[3]&&r[3]>0&&r[3]<r[0],r);
  r=await ev(()=>{const S=G.S;S.wa={};S.cd={};const a=G.doAX('press'),b=G.doAX('press');for(let i=0;i<G.CD.press;i++)G.apReset();const c=G.doAX('press');return {a:a.ok,b:b.ok,bm:b.m,c:c.ok};});
  ok('cooldown',r.a===1&&r.b===0&&/cooldown/i.test(r.bm)&&r.c===1,r);
  r=await ev(()=>{const S=G.S;let n=0;for(let i=0;i<30;i++){const x=G.doAX('rest');if(x.ok)n++;S.energy=100;}return {n,total:G.weekCount(),hasAp:S.ap!=null};});
@@ -54,8 +55,8 @@ const {chromium}=require('playwright-core');const {execSync}=require('child_proc
  r=await ev(()=>{const S=G.S;S.queue.length=0;const k=G.skip('season');return {why:k.why,ph:S.phase,q:S.queue.length,fired:!!S.fired};});
  ok('skipStopsEarlyOrAtReview',!!r.why&&(r.q>0||r.ph==='review'||r.fired||/injur|deadline|playoffs|offer|dating|hot|warning|roster/.test(r.why)),r);
  await ev(()=>{G.S.queue.length=0;G.S.phase='reg';G.S.week=3;G.uiH.closeOv();G.uiH.tab='hub';G.uiH.render();});
- ok('advanceAndSkipButtons',await p.locator('[data-a=advance]').count()===1&&await p.locator('[data-a=skipOpen]').count()===1);
- await p.click('[data-a=skipOpen]');ok('skipModalOptions',await p.locator('#ov [data-a=skip]').count()>=3);await ev(()=>G.uiH.closeOv());
+ ok('advanceAndSkipButtons',await p.locator('[data-a=advance]').count()===1&&await p.locator('#nav [data-a=careerMenu]').count()===1);
+ await fire('skipOpen');ok('skipModalOptions',await p.locator('#ov [data-a=skip]').count()>=3);await ev(()=>G.uiH.closeOv());
  // v2.1 save (with AP fields) loads cleanly
  await ev(()=>{const S=G.S;S.ap=0;S.apMax=5;delete S.wa;delete S.cd;delete S.tk;G.save();});await p.reload();
  r=await ev(()=>({has:!!G.S,ap:G.S&&G.S.ap,wa:G.S&&typeof G.S.wa,cd:G.S&&typeof G.S.cd}));

@@ -360,7 +360,7 @@ body.v243 #app{padding-bottom:calc(11.6rem + env(safe-area-inset-bottom))}
 .opt.blue{display:block;width:100%;text-align:center;background:#2a7de1;border:1px solid #6aaeff;color:#fff;font-weight:700;border-radius:.6rem;padding:.8rem;margin:.45rem 0}.opt.blue .ol{display:none}
 .opt.blue .ot{display:block;text-align:center}
 .surp{display:block;margin:.6rem auto 0;background:none;border:0;color:#9fb6f0;font-size:.85rem;text-decoration:underline}
-.frame-result{border:3px solid #2a7de1;background:#10204a}.frame-result .ct{color:#4fd8ff}.frame-result .chips{margin:.5rem 0}.frame-result .opt{display:none}
+.frame-result{border:3px solid #2a7de1;background:#10204a}.frame-result .ct{color:#4fd8ff}.frame-result .chips{margin:.5rem 0}.frame-result .opt{background:transparent;border:1px solid #3a5fb0;color:#9fb6f0;margin-top:.6rem}
 .frame-info{border:3px solid #ff4d4d;background:#12172e}.frame-info .xb.red{background:#d63636;border-color:#ff8a8a}
 .okb{display:block;width:100%;margin-top:.8rem;padding:.8rem;border:0;border-radius:.6rem;background:#2fbf6e;color:#04210f;font-weight:800;font-size:1rem}
 .kvt{width:100%;border-collapse:collapse;margin:.5rem 0;font-size:.9rem}.kvt td{padding:.25rem .3rem;border-bottom:1px solid #26325f}.kvt td:first-child{color:#9aa6d6;width:34%}
@@ -372,3 +372,5 @@ body.v243 #app{padding-bottom:calc(11.6rem + env(safe-area-inset-bottom))}
 .mfoot{display:block;width:calc(100% - 1.2rem);margin:.8rem .6rem;padding:.9rem;border:0;border-radius:.7rem;background:#7b3fe0;color:#fff;font-weight:800;font-size:1.05rem}
 .rbar{display:inline-block;width:5rem;height:.5rem;border-radius:1rem;background:#1a2346;vertical-align:middle;overflow:hidden}.rbar u{display:block;height:100%;background:#2fbf6e}
 .pcardh{display:flex;justify-content:space-between;gap:1rem;padding:.9rem;background:#101733;border-bottom:1px solid #222d55}.prel{text-align:right;font-size:.85rem;color:#9aa6d6}
+body.v243 #hd{position:fixed;top:0;left:0;right:0;z-index:25;background:#0b1020;border-bottom:1px solid #222d55}
+body.v243 #app{padding-top:var(--hdh,4.6rem)}

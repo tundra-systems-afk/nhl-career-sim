@@ -24,3 +24,7 @@
 ## Generation 33 (2026-12-12T07:14Z)
 - Original Fictional Team Marks: Implement a function in js/marks.js that generates an SVG team mark based on a teamId and size. The function should return an SVG element with a unique shape and initials of the team name, using two colors that are rando
 - playtest score 68 (was 47); candidates 2; auto-repairs 0
+
+## Generation 35 (2026-12-12T08:01Z)
+- Implement Waiver Claims for AHL/ECHL Assignments: Add a feature that allows players sent down to the minors to clear waivers. If a player does not clear waivers, they remain with the NHL team. If they clear waivers, other NHL teams can make waiver claims. The feature sh
+- playtest score 53 (was 23); candidates 2; auto-repairs 0

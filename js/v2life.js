@@ -56,6 +56,6 @@ G.loveWeek=()=>{const S=G.S,L=S.love,p=G.partner(),w=S.week;
   if(p.rel<=12&&chance(0.5)){G.queueDyn({ti:'WE NEED TO TALK',ic:'💬',tx:`${p.n} packed a bag. "I'm not sure I want this anymore."`,o:[['Fight for it',{act:'loveSave'},''],['Let her go',{act:'loveEnd'},'']]},null,true);}};
 Object.assign(A,{loveSave:()=>{const p=G.partner();if(!p)return '';if(chance(0.5)){p.rel=35;G.fx({fm:4,st:6});return 'You talked until 4 a.m. She stays. Things have to change.';}G.breakUp('them');return 'It wasn\'t enough.';},loveEnd:()=>{G.breakUp('them');return '';}});
 // partner reactions to career events
-const fire1=G.fire;G.fire=r=>{const S=G.S;const was=!!S.fired;fire1(r);if(!was&&G.partner()){const p=G.partner();G.loveHit(p.rel>=50?3:-8,'you getting fired');}};
-const sr1=G.shadyRisk;G.shadyRisk=()=>{const n=G.S.queue.length;sr1();if(G.S.queue.length>n)G.loveHit(-6,'the scandal');};
+const fire1=G.fire;G.fire=r=>{const S=G.S;const was=!!S.fired;fire1(r);if(!was&&G.partner()){const p=G.partner();G.loveHit(p.rel>=50?3:-8,'you getting fired');}};const sr1=G.shadyRisk;G.shadyRisk=()=>{const n=G.S.queue.length;sr1();if(G.S.queue.length>n)G.loveHit(-6,'the scandal');};
+const randomEvent=()=>{const events=['loveAct','careerAct','wildcardAct'];return pick(events);};G.randomEvent=randomEvent;
 })(window.G=window.G||{});

@@ -375,9 +375,18 @@ body.v243 #app{padding-bottom:calc(11.6rem + env(safe-area-inset-bottom))}
 body.v243 #hd{position:fixed;top:0;left:0;right:0;z-index:25;background:#0b1020;border-bottom:1px solid #222d55}
 body.v243 #app{padding-top:var(--hdh,4.6rem)}
 /* v2.4.4: always-reachable settings gear, safer popups */
-#gs-gear{position:fixed;top:calc(var(--hdh,4.6rem) + 6px);right:8px;z-index:60;width:44px;height:44px;border-radius:50%;border:1px solid #2a3668;background:#0b1020d9;color:#cfd8ff;font-size:1.3rem;line-height:1;padding:0}
+#gs-gear{position:fixed;top:calc((var(--hdh,4.6rem) - 44px)/2);right:max(8px,env(safe-area-inset-right));z-index:30;width:44px;height:44px;border-radius:50%;border:1px solid #2a3668;background:#0b1020;color:#cfd8ff;font-size:1.3rem;line-height:1;padding:0}
 #gs-sheet{position:fixed;inset:0;z-index:70;background:#05081ae6;display:none;align-items:center;justify-content:center;padding:16px}
 #gs-sheet .gs-card{width:100%;max-width:420px;background:#10183a;border:1px solid #2a3668;border-radius:18px;padding:18px}
 #gs-sheet .gs-close{background:transparent;border:1px solid #3a5fb0;color:#9fb6f0}
 #ov{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-#ov .card,#ov .modal{margin-bottom:16vh}
+
+
+/* v2.4.5 layout fixes (G, Dec 12 2026). Rules: nothing fixed or sticky may cover content; popups sit ABOVE the header and nav and scroll inside #ov;
+   the settings gear lives in a slot reserved at the right end of the header (never over content). */
+body:not(.v243) #gs-gear{display:none}
+body.v243 #hd{padding-right:calc(56px + max(8px,env(safe-area-inset-right)))}
+#ov{z-index:40}
+#ov.menuov{z-index:20}
+#ov.show:not(.menuov){display:flex;flex-direction:column;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#ov.show:not(.menuov)>.card,#ov.show:not(.menuov)>.modal{margin:auto;width:100%;flex:none}

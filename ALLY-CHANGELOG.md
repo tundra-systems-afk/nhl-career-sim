@@ -32,3 +32,7 @@
 ## Generation 37 (2026-12-12T08:46Z)
 - Ensure Text is Fully Visible on Buttons and Labels: Adjust the CSS styles for buttons and labels to ensure that text does not get cut off. This may involve increasing the font size, adjusting the padding or width of the elements, or implementing a text-overflow solution s
 - playtest score 38 (was 23); candidates 2; auto-repairs 0
+
+## Generation 50 (2026-12-12T15:14Z)
+- Ensure all buttons and options are fully visible: Adjust the layout of the screen to ensure that all buttons and options are fully visible without being cut off. This includes the 'Decide how much to put in' and 'Pass' buttons, as well as the 'Surprise me' option.
+- playtest score 68 (was 68); candidates 2; auto-repairs 0

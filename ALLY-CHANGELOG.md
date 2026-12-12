@@ -4,3 +4,7 @@
 - Always-visible Settings gear (data-a="settings", above popups) opens a sheet with New Game (two-tap confirm, backs up the current save).
 - Popup overlay: overscroll-contain, pan-y touch action, extra bottom margin so the last button is reachable.
 - New test: test-v244.js. Playtest/tests all green.
+
+## Generation 27 (2026-12-12T04:29Z)
+- Improve Spacing, Type Scale, and Contrast in the Life Feed: Adjust the CSS styles for the life feed, stat bars, and navigation to enhance readability and usability. Ensure that touch targets are at least 44px and that the layout is optimized for screen sizes 390x844 and 464x1024.
+- playtest score 77 (was 53); candidates 2; auto-repairs 0

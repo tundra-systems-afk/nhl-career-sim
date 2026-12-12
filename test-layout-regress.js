@@ -51,7 +51,7 @@ for(const [W,H] of [[464,1024],[390,844]]){const T=W+'x'+H+' ';
    const probe=[[cr.left+cr.width/2,cr.top+6],[cr.left+cr.width*.15,cr.top+6]];
    const cover=L.hit(card,probe);if(cover.length)out.e.push('card top covered by '+cover[0]+' (header bottom '+Math.round(hd.bottom)+', card top '+Math.round(cr.top)+')');
    const rib=card.querySelector('.ribbon');
-   if(rib&&L.vis(rib)){const bad=L.hit(rib,L.pts(rib.getBoundingClientRect()));if(bad.length)out.e.push('ribbon "'+rib.textContent.trim()+'" covered by '+bad[0]);const rr=rib.getBoundingClientRect();if(rr.top<0||rr.right>vw+1)out.e.push('ribbon clipped by screen');}
+   if(rib&&L.vis(rib)){const bad=L.hit(rib,L.pts(rib.getBoundingClientRect()));if(bad.length)out.e.push('ribbon "'+rib.textContent.trim()+'" covered by '+bad[0]);const rr=rib.getBoundingClientRect();if(rr.top<0||rr.right>vw+1)out.e.push('ribbon clipped by screen top '+Math.round(rr.top)+' right '+Math.round(rr.right)+' vw '+vw+' card '+Math.round(cr.left)+'..'+Math.round(cr.right)+' ov '+o.className);}
    const g=document.querySelector('#gs-gear');if(g&&L.vis(g)){const gr=g.getBoundingClientRect();const top=document.elementFromPoint(gr.left+gr.width/2,gr.top+gr.height/2);if(g.contains(top)&&L.inter(gr,cr)>0)out.e.push('settings gear floats over the card');}
    if(cr.left<-1||cr.right>vw+1)out.e.push('card horizontally off screen '+Math.round(cr.left)+'..'+Math.round(cr.right));
    const fits=cr.height<=vh-8;if(!fits&&!(o.scrollHeight>o.clientHeight+4))out.e.push('card taller than screen ('+Math.round(cr.height)+') but popup does not scroll');
@@ -72,8 +72,12 @@ for(const [W,H] of [[464,1024],[390,844]]){const T=W+'x'+H+' ';
  for(let i=0;i<40&&seen<6;i++){
   if(!(await isOpen())){const adv=await p.$('.advbar2 .big,[data-a=advance],[data-a=adv]');if(!adv)break;await adv.click({timeout:3000}).catch(()=>F('popupDismiss',T+'advance button not tappable'));await p.waitForTimeout(350);continue;}
   seen++;await popupCheck('real popup '+seen);
-  for(let k=0;k<5&&(await isOpen());k++){await p.evaluate(()=>{const o=document.querySelector('#ov');const b=o.querySelector('[data-a=cont],.opt,button.okb,[data-a=close2],button');if(b){b.scrollIntoView({block:'nearest'});b.click();}else{const c=o.querySelector('.card');c&&c.click();}});await p.waitForTimeout(400);}
-  if(await isOpen())F('popupDismiss',T+'real popup '+seen+' could not be dismissed');
+  let stuck=0,chain=0,prev='';
+  for(;chain<14&&(await isOpen());chain++){const cur=await p.evaluate(()=>document.querySelector('#ov').innerText.replace(/\s+/g,' ').slice(0,160));
+   if(chain>0){await popupCheck('real popup '+seen+'.'+chain);}   // chained popups (result -> next event) are checked too
+   stuck=(cur===prev)?stuck+1:0;prev=cur;if(stuck>=2)break;
+   await p.evaluate(()=>{const o=document.querySelector('#ov');const b=o.querySelector('[data-a=cont],.opt,button.okb,[data-a=close2],button');if(b){b.scrollIntoView({block:'nearest'});b.click();}else{const c=o.querySelector('.card');c&&c.click();}});await p.waitForTimeout(400);}
+  if(stuck>=2)F('popupDismiss',T+'real popup '+seen+' is stuck (tapping does nothing): '+prev.slice(0,90));
  }
  await p.evaluate(()=>{G.uiH.closeOv();G.uiH.render();});await p.waitForTimeout(250);
  const btn=await p.$('#nav button');

@@ -50,3 +50,4 @@
 - Fix (style.css, js/v244safe.js): popups are now above header and nav (z-index 40) and centred in a flex column that scrolls inside #ov; menus stay under the header; the gear sits in a slot reserved at the right end of the header and is an inline SVG; no more extra card margin.
 - New test: test-layout-regress.js (464x1024 and 390x844; main screen, injected popups, real popups). It FAILED on ally-dev 79e7b0d and on main 61bb782 and PASSES now.
 - Studio bug found: gens 27-52 shipped only changelog and sw.js edits. The winning candidate's edits were never committed before the merge, so no code from those generations is in ally-dev. Orchestrator fixed (see studio notes).
+- Also fixed (found by the new test): RESULT popups had no positioned card, so their ribbon floated to the top-right corner of the screen. Added .card,.modal{position:relative}.

@@ -390,3 +390,4 @@ body.v243 #hd{padding-right:calc(56px + max(8px,env(safe-area-inset-right)))}
 #ov.menuov{z-index:20}
 #ov.show:not(.menuov){display:flex;flex-direction:column;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
 #ov.show:not(.menuov)>.card,#ov.show:not(.menuov)>.modal{margin:auto;width:100%;flex:none}
+.card,.modal{position:relative}   /* .frame-result had no positioned ancestor: its RESULT ribbon floated to the top-right of the screen */

@@ -28,3 +28,7 @@
 ## Generation 35 (2026-12-12T08:01Z)
 - Implement Waiver Claims for AHL/ECHL Assignments: Add a feature that allows players sent down to the minors to clear waivers. If a player does not clear waivers, they remain with the NHL team. If they clear waivers, other NHL teams can make waiver claims. The feature sh
 - playtest score 53 (was 23); candidates 2; auto-repairs 0
+
+## Generation 37 (2026-12-12T08:46Z)
+- Ensure Text is Fully Visible on Buttons and Labels: Adjust the CSS styles for buttons and labels to ensure that text does not get cut off. This may involve increasing the font size, adjusting the padding or width of the elements, or implementing a text-overflow solution s
+- playtest score 38 (was 23); candidates 2; auto-repairs 0

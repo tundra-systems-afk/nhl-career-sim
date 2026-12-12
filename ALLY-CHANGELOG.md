@@ -12,3 +12,7 @@
 ## Generation 28 (2026-12-12T04:54Z)
 - Spell out abbreviations (Reputation, Connections): Replace all instances of abbreviations such as 'rep' and 'conn' with their full words 'Reputation' and 'Connections' in the UI. Ensure that stat chips on result popups are fully readable and consistent with this change.
 - playtest score 48 (was 23); candidates 2; auto-repairs 0
+
+## Generation 29 (2026-12-12T05:18Z)
+- Enhance Event Variety: Implement a cooldown system for event repetition to ensure the event mix adheres to the 55/32/13 target. Each event type should have a cooldown period before it can occur again, preventing excessive repetition and mainta
+- playtest score 58 (was 8); candidates 2; auto-repairs 0

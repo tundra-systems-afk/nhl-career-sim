@@ -55,3 +55,7 @@
 ## Generation 61 (2026-12-12T19:49Z)
 - Enhance Event Variety: Introduce a wider variety of life events to ensure the event mix is balanced at 55% career/hockey, 32% life, and 13% wildcard. This change will reduce repetition and keep the game engaging.
 - playtest score 84 (was 23); candidates 2; auto-repairs 0
+
+## Generation 62 (2026-12-12T20:22Z)
+- Spell out abbreviations: Replace all instances of abbreviations like 'rep' and 'conn' with their full words 'Reputation' and 'Connections' in the UI. Ensure that stat chips on result popups are fully readable and descriptive.
+- playtest score 62 (was 43); candidates 2; auto-repairs 0

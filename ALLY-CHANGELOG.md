@@ -36,3 +36,7 @@
 ## Generation 50 (2026-12-12T15:14Z)
 - Ensure all buttons and options are fully visible: Adjust the layout of the screen to ensure that all buttons and options are fully visible without being cut off. This includes the 'Decide how much to put in' and 'Pass' buttons, as well as the 'Surprise me' option.
 - playtest score 68 (was 68); candidates 2; auto-repairs 0
+
+## Generation 51 (2026-12-12T15:39Z)
+- Clarify 'H' statistic: Add a tooltip or brief explanation for the 'H' statistic to improve clarity for players. The tooltip should clearly define 'H' as 'Happiness' and provide a brief description of how it impacts the game.
+- playtest score 53 (was 23); candidates 2; auto-repairs 0

@@ -59,3 +59,7 @@
 ## Generation 62 (2026-12-12T20:22Z)
 - Spell out abbreviations: Replace all instances of abbreviations like 'rep' and 'conn' with their full words 'Reputation' and 'Connections' in the UI. Ensure that stat chips on result popups are fully readable and descriptive.
 - playtest score 62 (was 43); candidates 2; auto-repairs 0
+
+## Generation 65 (2026-12-12T22:04Z)
+- Introduce Waiver Claims Mechanics: Add a feature where players sent down to the AHL must clear waivers. If a player does not clear waivers, they remain with the NHL team. If they do clear waivers, other NHL teams can make a claim. Implement this feature w
+- playtest score 54 (was 53); candidates 2; auto-repairs 0

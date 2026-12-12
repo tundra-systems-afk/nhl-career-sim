@@ -8,3 +8,7 @@
 ## Generation 27 (2026-12-12T04:29Z)
 - Improve Spacing, Type Scale, and Contrast in the Life Feed: Adjust the CSS styles for the life feed, stat bars, and navigation to enhance readability and usability. Ensure that touch targets are at least 44px and that the layout is optimized for screen sizes 390x844 and 464x1024.
 - playtest score 77 (was 53); candidates 2; auto-repairs 0
+
+## Generation 28 (2026-12-12T04:54Z)
+- Spell out abbreviations (Reputation, Connections): Replace all instances of abbreviations such as 'rep' and 'conn' with their full words 'Reputation' and 'Connections' in the UI. Ensure that stat chips on result popups are fully readable and consistent with this change.
+- playtest score 48 (was 23); candidates 2; auto-repairs 0

@@ -22,7 +22,7 @@ const HUGE='Another very long paragraph to force the popup taller than the scree
 for(const [W,H] of [[464,1024],[390,844]]){const T=W+'x'+H+' ';
  const c=await b.newContext({viewport:{width:W,height:H},isMobile:true,hasTouch:true,colorScheme:'dark',serviceWorkers:'block'});const p=await c.newPage();
  p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.addInitScript(lib);
- await p.goto(base);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);
+ await p.goto(base);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForFunction(()=>window.G&&G.newGame,null,{timeout:20000});await p.waitForTimeout(500);
  await p.evaluate(()=>{G.newGame({name:'Quinn',role:'videoCoach',age:24,god:false});G.S.queue.length=0;G.uiH.closeOv();G.uiH.tab='hub';G.uiH.ui.hubSub='story';G.uiH.render();window.scrollTo(0,0);});await p.waitForTimeout(350);
  // ===== main screen =====
  const main=await p.evaluate(()=>{const L=window.__L;const out={hdr:[],fixed:[],nav:[],sbar:[],content:[]};

@@ -6,8 +6,7 @@ const {ri,pick,cl,chance,shuf}=G;
 G.VER='2.4.2';
 const R=G.ROLES,P=id=>G.P(id);
 /* ---------- powers ---------- */
-G.POWER_LABEL={observe:'Observe and learn',opine:'Give your read',pitch:'Recommend moves to your boss',coach:'Run player meetings and drills',practice:'Set practice and tempo',lines:'Set lines, bench players, pick the goalie',roster:'Call-ups, send-downs, waivers',ahl:'Run the AHL pipeline',sign:'Sign and extend contracts',trade:'Make trades',market:'Call other GMs',scoutAssign:'Assign scouts',draft:'Run the draft board',press:'Speak for the club',pitchUp:'Pitch the owner',pitchTrade:'Pitch a deal to the GM',business:'Business: tickets, budget, arena, investors',own:'Owner calls: hire the GM, set the mandate',dept:'Run your own department'};
-const BASE=['observe','opine'];
+G.POWER_LABEL={observe:'Observe and learn',opine:'Give your read',pitch:'Recommend moves to your boss',coach:'Run player meetings and drills',practice:'Set practice and tempo',lines:'Set lines, bench players, pick the goalie',roster:'Call-ups, send-downs, waivers',ahl:'Run the AHL pipeline',sign:'Sign and extend contracts',trade:'Make trades',market:'Call other GMs',scoutAssign:'Assign scouts',draft:'Run the draft board',press:'Speak for the club',pitchUp:'Pitch the owner',pitchTrade:'Pitch a deal to the GM',business:'Business: tickets, budget, arena, investors',own:'Owner calls: hire the GM, set the mandate',dept:'Run your own department',waivers:'Manage player waivers'};const BASE=['observe','opine'];
 G.ROLE_POW={
  videoCoach:[...BASE,'pitch'],
  scout:[...BASE,'pitch','draft'],

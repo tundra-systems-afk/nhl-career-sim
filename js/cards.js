@@ -34,7 +34,7 @@ G.cashScale=G.cashScale;
 const T=(a,b)=>[a,b];
 // ===== general / coaching =====
 C({id:'film',ti:'Film Room Epiphany',ic:'🎬',t:T(1,3),tr:'c',tx:'At 2 a.m. you notice {rival}\'s D-men all cheat left on the breakout. Coach {boss} trusts "feel," not film.',
- o:[['Pitch it to {boss} in the hallway',{pf:4,rp:2,lk:1,next:'filmCredit'},'He tries it. It works. He calls it "my read."'],['Slip it to {star} directly',{lk:6,rp:-2,cn:1,pf:2},'{star} scores twice and thanks "the film guy." {boss} is not amused.'],['Sell it to a rival\'s video guy',{cx:2,rp:-8,cn:-3},'Money! And a reputation for being a guy who sells things.']]});
+ o:[['Pitch it to {boss} in the hallway',{pf:4,rp:2,lk:1,next:'filmCredit'},'He tries it. It works. He calls it "my read."'],['Slip it to {star} directly',{lk:6,rp:-2,cn:1,pf:2},'{star} scores twice and thanks "the film guy." {boss} is not amused.'],['Sell it to a rival\'s video guy',{cx:2,rp:-8,cn:-3},'Money! And a reputation for being a guy who sells things.']]});  
 C({id:'filmCredit',fu:1,ti:'The Credit Heist',ic:'🕵️',tx:'{boss} told the press the breakout trick was "gut instinct, honestly." Your gut would like a word.',
  o:[['Say nothing, take the long view',{ow:2,pf:-1,rp:3},'Humble. Invisible. Promotable.'],['Correct him gently on a podcast',{md:5,rp:-3,ow:-2},'The internet has your back. {boss} does not.'],['Leak the film clip to {reporter}',{md:7,rp:-6,cn:-2},'The clip goes viral: "VIDEO GUY SAVED THE SEASON." Your name is now trouble.']]});
 C({id:'starOut',ti:'{star} Wants Out',ic:'🚪',tx:'{agent} calls: {star} "is exploring his options and a more Mediterranean climate." The star is 40 minutes from a meltdown.',

@@ -374,3 +374,10 @@ body.v243 #app{padding-bottom:calc(11.6rem + env(safe-area-inset-bottom))}
 .pcardh{display:flex;justify-content:space-between;gap:1rem;padding:.9rem;background:#101733;border-bottom:1px solid #222d55}.prel{text-align:right;font-size:.85rem;color:#9aa6d6}
 body.v243 #hd{position:fixed;top:0;left:0;right:0;z-index:25;background:#0b1020;border-bottom:1px solid #222d55}
 body.v243 #app{padding-top:var(--hdh,4.6rem)}
+/* v2.4.4: always-reachable settings gear, safer popups */
+#gs-gear{position:fixed;top:calc(var(--hdh,4.6rem) + 6px);right:8px;z-index:60;width:44px;height:44px;border-radius:50%;border:1px solid #2a3668;background:#0b1020d9;color:#cfd8ff;font-size:1.3rem;line-height:1;padding:0}
+#gs-sheet{position:fixed;inset:0;z-index:70;background:#05081ae6;display:none;align-items:center;justify-content:center;padding:16px}
+#gs-sheet .gs-card{width:100%;max-width:420px;background:#10183a;border:1px solid #2a3668;border-radius:18px;padding:18px}
+#gs-sheet .gs-close{background:transparent;border:1px solid #3a5fb0;color:#9fb6f0}
+#ov{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#ov .card,#ov .modal{margin-bottom:16vh}

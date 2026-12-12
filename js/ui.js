@@ -22,7 +22,7 @@ function header(){
 }
 const TABS=[['hub','🏠','Hub'],['trade','🏒','Team'],['life','❤️','Life'],['chirp','🐦','Chirp'],['league','🏆','League'],['me','👤','Me']];
 function nav(){if(G.navBar&&S()){$('#nav').innerHTML=G.navBar(tab);const sb=$('#sbar');if(sb)sb.innerHTML=G.statBars();document.body.classList.add('v243');return;}$('#nav').innerHTML=S()?TABS.map(([k,i,l])=>`<button data-a="tab" data-k="${k}" class="${tab===k?'on':''}"><span>${G.ico?G.ico(i,"nv"):i}</span>${l}</button>`).join(''):'';}
-function render(){const s=S();header();nav();if(!s){startScreen();return;}$('#main').innerHTML=({hub:G.v2hub||hub,trade,life,chirp,league,me})[tab]();G.save();if(G.afterRender)G.afterRender(tab);}
+function render(){const s=S();try{header();nav();if(!s){startScreen();return;}$('#main').innerHTML=({hub:G.v2hub||hub,trade,life,chirp,league,me})[tab]();G.save();if(G.afterRender)G.afterRender(tab);}catch(e){console.error(e);if(G.renderFail)G.renderFail(e);}}
 G.render=render;
 
 /* ---------- hub ---------- */
@@ -272,7 +272,7 @@ document.addEventListener('change',e=>{const el=e.target,a=el.dataset.a,g=el.dat
   else if(a==='startgod'){st.god=el.checked;if(!st.god&&st.role==='owner')st.role='videoCoach';startScreen();}
   else if(g){if(g==='role')godSet('role',el.value);else godSet(g,el.value);}
 });
-G.init=()=>{G.hasSave=G.hasAnySave();if(G.hasSave&&G.load()){render();pump();if(G.notice)toast(G.notice);}else{G.hasSave=false;render();}if(G.navInit)G.navInit();
+G.init=()=>{try{G.hasSave=G.hasAnySave();if(G.hasSave&&G.load()){render();pump();if(G.notice)toast(G.notice);}else{G.hasSave=false;render();}}catch(e){console.error(e);try{const v=localStorage.getItem(G.SKEY);if(v)localStorage.setItem('nhlsim_backup_'+Date.now(),v);localStorage.removeItem(G.SKEY);}catch(x){}G.S=null;G.hasSave=false;try{render();}catch(x){}}if(G.navInit)G.navInit();
   if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});};
 G.pump=pump;G.act=act;
 G.uiH={toast,ov,closeOv,render,pump,bar,feedHtml,ui,get tab(){return tab;},set tab(v){tab=v;},get tsub(){return tsub;},set tsub(v){tsub=v;}};

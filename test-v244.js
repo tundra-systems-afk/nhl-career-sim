@@ -1,0 +1,22 @@
+// v2.4.4 safety tests: node test-v244.js (server on :8765 or BASE)
+const {chromium}=require('playwright-core');
+(async()=>{const base=process.env.BASE||'http://localhost:8765/index.html';const R={};
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const c=await b.newContext({viewport:{width:464,height:900},isMobile:true,hasTouch:true,serviceWorkers:'block'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const fresh=async()=>{await p.goto(base);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(400);};
+const start=()=>p.evaluate(()=>{G.newGame({name:'Q',role:'heir',age:20,god:true});G.uiH.closeOv();G.uiH.tab='hub';G.uiH.render();});
+await fresh();await start();
+R.gearReachable=await p.evaluate(()=>{const g=document.querySelector('[data-a="settings"]');if(!g)return 'FAIL no gear';const r=g.getBoundingClientRect();return r.width>=40&&r.height>=40&&r.top>=0&&r.right<=innerWidth?'PASS':'FAIL size/pos';});
+await p.evaluate(()=>{for(let i=0;i<3;i++){const a=document.querySelector('[data-a=advance]');a&&a.click();}});
+await p.evaluate(()=>document.querySelector('[data-a="settings"]').click());await p.waitForTimeout(100);
+R.settingsOverPopup=await p.evaluate(()=>getComputedStyle(document.querySelector('#gs-sheet')).display==='flex'&&!!document.querySelector('[data-a="resetGame"]')?'PASS':'FAIL');
+await p.evaluate(()=>document.querySelector('[data-a="resetGame"]').click());await p.evaluate(()=>document.querySelector('[data-a="resetGame"]').click());await p.waitForTimeout(700);
+R.newGameResets=await p.evaluate(()=>document.querySelector('[data-a=start]')&&!localStorage.getItem(G.SKEY)?'PASS':'FAIL');
+await fresh();await start();
+await p.evaluate(()=>{G.v2hub=()=>{throw new Error('boom');};G.uiH.render();});
+R.renderFailRecovers=await p.evaluate(()=>/problem/i.test(document.querySelector('#main').innerText)&&!!document.querySelector('[data-a="resetGame"]')?'PASS':'FAIL');
+await fresh();await start();
+await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem(G.SKEY));s.players=null;s.teams=null;localStorage.setItem(G.SKEY,JSON.stringify(s));});await p.reload();await p.waitForTimeout(600);
+R.brokenSaveRecovers=await p.evaluate(()=>(document.querySelector('[data-a=start]')||document.querySelector('[data-a="resetGame"]'))&&document.body.innerText.trim().length>60?'PASS':'FAIL');
+R.noPageErrors=errs.length?'FAIL '+errs.slice(0,2).join('|'):'PASS';
+console.log(JSON.stringify(R,null,1));await b.close();process.exit(Object.values(R).some(v=>v!=='PASS')?1:0);})();

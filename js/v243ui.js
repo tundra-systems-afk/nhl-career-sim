@@ -16,9 +16,10 @@ G.afterRender=tab=>{const hd=document.getElementById('hd');if(hd)document.docume
 
 /* ---------- story feed ---------- */
 const kindCls={act:'k-act',event:'k-event',game:'k-game',love:'k-love',life:'k-life',week:'k-week'};
+const kindIcons={act:'bolt',event:'flag',game:'rink',love:'heart',life:'me',week:'star'};
 G.feedRows=n=>{const s=S();const f=(s.feed2||[]).slice(-n);let last='',out='';
   f.forEach(e=>{const g=`${e.s}|${e.w}`;if(g!==last){last=g;out+=`<div class="fwk">${fmtWk(e.s,e.w)} · Age ${e.age}</div>`;}
-    out+=`<div class="fe ${kindCls[e.k]||''}">${e.t?`<b>${esc(e.t)}</b> `:''}<span>${esc(e.m)}</span></div>`;});
+    out+=`<div class="fe ${kindCls[e.k]||''}">${G.ico(kindIcons[e.k]||'dot')} ${e.t?`<b>${esc(e.t)}</b> `:''}<span>${esc(e.m)}</span></div>`;});
   return out||'<div class="mut sm">Nothing yet. Tap the green button.</div>';};
 const status=()=>{const s=S(),t=G.my(),po=s.po;if(s.phase==='po')return `${G.RN[Math.min(3,po.round)]||'Playoffs'} ${po.alive?'· still alive':'· eliminated'}`;if(s.phase==='review')return 'Season complete';
   if(s.week===0)return `Preseason · ${t.city} ${t.nick}`;const rk=s.teams.filter(x=>x.conf===t.conf).sort((a,b)=>G.pts(b)-G.pts(a)||b.w-a.w).findIndex(x=>x.id===t.id)+1;
